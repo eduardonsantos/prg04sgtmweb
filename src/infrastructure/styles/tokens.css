@@ -1,0 +1,63 @@
+/*
+ * Tokens globais do SGTM.
+ * Paleta inspirada na bandeira de Central-BA: azul cobalto, verde, dourado e branco.
+ */
+:root {
+  /* Cores institucionais */
+  --color-primary: #0B4F9F;
+  --color-primary-dark: #07356E;
+  --color-primary-soft: #E8F1FC;
+  --color-accent-green: #15803D;
+  --color-accent-gold: #D97706;
+  --color-danger: #DC2626;
+
+  /* Superfícies e texto */
+  --bg-app: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+
+  /* Variações de apoio */
+  --color-primary-100: #D7E6F9;
+  --color-primary-200: #B9D4F3;
+  --color-on-primary: #FFFFFF;
+  --color-success-soft: #DCFCE7;
+  --color-warning-soft: #FEF3C7;
+  --color-danger-soft: #FEE2E2;
+  --color-info-soft: #E0F2FE;
+  --color-neutral-soft: #F1F5F9;
+
+  /* Tipografia */
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+
+  /* Dimensões */
+  --sidebar-width: 272px;
+  --header-height: 74px;
+  --container-max: 1320px;
+
+  /* Espaçamento */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Bordas e sombras */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 12px 30px -18px rgba(7, 53, 110, 0.28);
+  --shadow-lg: 0 30px 60px -35px rgba(7, 53, 110, 0.38);
+
+  /* Movimento */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}

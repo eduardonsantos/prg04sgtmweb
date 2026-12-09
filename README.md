@@ -1,145 +1,214 @@
-# Sistema de Gerenciamento de Tributos — Web
+# SGTM · Sistema de Gestão de Tributos Municipais
 
-Interface web de um sistema para administração, consulta e emissão de tributos municipais, com foco no **Imposto Predial e Territorial Urbano (IPTU)**. O sistema permite controlar contribuintes, gerenciar imóveis e gerar guias de pagamento de forma digital.
+Front-end React do **SGTM**, o Sistema de Gestão de Tributos Municipais da **Prefeitura Municipal de Central-BA**. O foco do sistema é a administração do **IPTU** (Imposto Predial e Territorial Urbano), reunindo cadastros, lançamentos, boletos, pagamentos e indicadores em um único ambiente.
 
-Este repositório é exclusivamente o **Frontend** (camada de apresentação), construído com **React**. Toda a lógica de negócio e o banco de dados ficam em uma API Backend independente, consumida via requisições RESTful.
+Este repositório é a camada de apresentação (React + Vite). A regra de negócio fica na API REST do SGTM, consumida via HTTP/JSON.
 
-## Funcionalidades
+## Identidade visual
 
-- Portal inicial com informações do projeto e avisos do sistema
-- Tela de login e área administrativa
-- Gestão de contribuintes e imóveis
-- Geração de guias de pagamento do IPTU
-- Navegação entre páginas sem recarregar o navegador (React Router)
-- Páginas de apoio ao desenvolvimento: paleta de cores e campo de testes
+O tema usa a paleta inspirada na bandeira de Central-BA, definida em `src/infrastructure/styles/tokens.css`:
 
-> Algumas funcionalidades dependem da integração com o Backend e podem estar em desenvolvimento.
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `--color-primary` | `#0B4F9F` | Azul cobalto institucional |
+| `--color-primary-dark` | `#07356E` | Sidebar, cabeçalhos e estados de foco |
+| `--color-primary-soft` | `#E8F1FC` | Fundos de destaque suaves |
+| `--color-accent-green` | `#15803D` | PAGO / arrecadado / sucesso |
+| `--color-accent-gold` | `#D97706` | PENDENTE / atenção |
+| `--color-danger` | `#DC2626` | VENCIDO / estorno / erro |
+| `--bg-app` / `--bg-card` | `#F8FAFC` / `#FFFFFF` | Fundo da aplicação / cartões |
+| `--border-subtle` | `#E2E8F0` | Bordas discretas |
+| `--text-primary` / `--text-secondary` | `#0F172A` / `#475569` | Texto principal / apoio |
 
-## Tecnologias
+## Stack
 
-| Camada | Tecnologias |
-| --- | --- |
-| Frontend (este repositório) | React 19.3, Vite, React Router DOM 6, Bootstrap 5.3, CSS3 (global e CSS Modules) e JavaScript |
-| Backend (repositório externo) | API RESTful em Java (Spring Boot) com PostgreSQL |
+- **React 19** + **Vite**
+- **React Router DOM 6** (rotas protegidas)
+- **JavaScript + JSX + CSS** puro (tokens, CSS global e CSS por feature)
+- **API REST** do SGTM (Spring Boot + PostgreSQL) em repositório separado
+
+## Como rodar localmente
+
+Pré-requisitos: [Node.js](https://nodejs.org) em versão LTS e a API do SGTM (opcional para navegar em modo demonstração).
+
+```bash
+# clone o repositório
+git clone <url-do-repositorio>
+cd prg04sgtmweb
+
+# instale as dependências
+npm install
+
+# (opcional) configure a URL da API
+cp .env.example .env.local
+
+# suba o servidor de desenvolvimento
+npm run dev
+```
+
+Abra o endereço exibido no terminal (normalmente `http://localhost:5173`).
+
+### Variáveis de ambiente
+
+| Variável | Padrão no código | Descrição |
+| --- | --- | --- |
+| `VITE_API_URL` | `http://localhost:8080` | URL base da API do SGTM. Em produção, configure na Vercel. |
+
+O arquivo `.env.local` não é versionado. Use `.env.example` como referência.
+
+### Modo demonstração
+
+Sem a API ligada, clique em **“Entrar em modo demonstração local”** na tela de login. A sessão é gravada em `localStorage` e permite navegar por todas as telas com dados ilustrativos. O perfil usado na demonstração é `ADMIN`; nenhuma chamada real à API é feita nesse modo.
 
 ## Arquitetura
 
-Sistema distribuído em duas partes que se comunicam por HTTP/JSON:
+O projeto segue **Package by Feature + Infrastructure**:
 
-```
-[ Navegador ]  →  Frontend (React + Vite)  →  API REST (Spring Boot)  →  PostgreSQL
-```
-
-## Estrutura do Projeto
-
-O código fica organizado **por funcionalidade**: cada área do sistema tem a sua pasta, com os próprios componentes e páginas. O que é compartilhado por todo o sistema fica em `infrastructure`.
+- `src/features/<dominio>/` - tudo de um domínio de negócio (páginas, componentes, serviços e estilos próprios).
+- `src/infrastructure/` - o que é compartilhado por todo o sistema: cliente HTTP, autenticação, layout, componentes reutilizáveis, tokens e utilitários.
 
 ```
 prg04sgtmweb/
 ├── public/
-│   └── assets/
-│       ├── audio/                # background-music.mp3
-│       ├── favicon/              # Ícones do site
-│       └── images/               # Imagens responsivas (400, 700 e 1000 px)
+│   └── brasao-central-ba.svg        # Favicon / identidade
 ├── src/
-│   ├── infrastructure/           # Compartilhado por todo o sistema
-│   │   ├── components/
-│   │   │   ├── AmostraCor.jsx
-│   │   │   ├── AmostraCor.module.css
-│   │   │   ├── Avisos.jsx
-│   │   │   ├── Destaque.jsx
-│   │   │   ├── Footer.jsx
-│   │   │   ├── Header.jsx
-│   │   │   ├── Navbar.jsx
-│   │   │   └── SobreProjeto.jsx
-│   │   └── pages/
-│   │       ├── Atividade3.jsx
-│   │       ├── Home.jsx
-│   │       ├── Paleta.jsx
-│   │       └── Sandbox.jsx
-│   ├── auth/                     # Autenticação
-│   │   ├── components/
-│   │   │   └── LoginForm.jsx
-│   │   └── pages/
-│   │       └── Login.jsx
-│   ├── admin/                    # Área administrativa
-│   │   ├── components/
-│   │   │   ├── UserRow.jsx
-│   │   │   └── UserTable.jsx
-│   │   └── pages/
-│   │       └── Admin.jsx
-│   ├── App.jsx                   # Navbar, rotas e Footer
-│   ├── index.css                 # Estilos globais
-│   └── main.jsx                  # Ponto de entrada (Bootstrap e Router)
-├── .oxlintrc.json                # Configuração do linter
-├── index.html                    # Documento base da aplicação
+│   ├── app.jsx                      # Rotas da aplicação
+│   ├── main.jsx                     # Entrada (Router + Auth + estilos)
+│   ├── features/
+│   │   ├── autenticacao/
+│   │   │   ├── pages/login.jsx
+│   │   │   ├── services/autenticacao-servico.js
+│   │   │   └── styles/login.css
+│   │   ├── dashboard/
+│   │   │   ├── components/card-indicador.jsx
+│   │   │   ├── pages/painel-geral.jsx
+│   │   │   ├── services/dashboard-servico.js
+│   │   │   └── styles/painel-geral.css
+│   │   ├── usuarios/
+│   │   │   ├── pages/gerenciar-usuarios.jsx
+│   │   │   └── services/usuarios-servico.js
+│   │   ├── contribuintes/
+│   │   ├── imoveis/
+│   │   ├── impostos/
+│   │   ├── lancamentos/
+│   │   ├── boletos/
+│   │   ├── pagamentos/
+│   │   └── mapa-servicos/
+│   │       ├── pages/mapa-servicos.jsx
+│   │       ├── services/mapa-servicos-servico.js
+│   │       └── styles/mapa-servicos.css
+│   └── infrastructure/
+│       ├── api/cliente-http.js
+│       ├── auth/
+│       │   ├── contexto-autenticacao.jsx
+│       │   ├── contexto.js
+│       │   ├── perfis.js
+│       │   ├── rota-protegida.jsx
+│       │   └── use-autenticacao.js
+│       ├── components/
+│       │   ├── acesso-negado.jsx
+│       │   ├── brasao.jsx
+│       │   ├── icone.jsx
+│       │   ├── pagina-modulo.jsx
+│       │   ├── pagina-modulo.css
+│       │   └── selo.jsx
+│       ├── layout/
+│       │   ├── layout-principal.jsx
+│       │   └── layout-principal.css
+│       ├── styles/
+│       │   ├── tokens.css
+│       │   └── global.css
+│       └── utils/formatadores.js
+├── .env.example
+├── index.html
 ├── package.json
-├── vite.config.js
-├── vercel.json                   # Redirecionamento das rotas na hospedagem
-└── README.md
+├── vercel.json
+└── vite.config.js
 ```
 
-| Pasta / Arquivo | Descrição |
+Cada feature de cadastro segue o mesmo desenho: `pages/` (tela), `services/` (chamadas à API) e, quando necessário, `components/` e `styles/`. Todas as páginas de domínio usam o componente compartilhado `PaginaModulo`, que já entrega cabeçalho, busca, filtros, tabela responsiva, estado vazio e ação de novo cadastro.
+
+### Nomenclatura (kebab-case)
+
+Todo diretório e arquivo criado em `src/` usa **minúsculas com hífen**, sem acentos e sem `camelCase`:
+
+- ✅ `gerenciar-contribuintes.jsx`, `cliente-http.js`, `contexto-autenticacao.jsx`, `pagina-modulo.css`
+- ❌ `GerenciarContribuintes.jsx`, `clienteHttp.js`, `contextoAutenticacao.jsx`
+
+Dentro dos arquivos:
+
+- Componentes e páginas React exportados usam **PascalCase** (`Login`, `PainelGeral`, `LayoutPrincipal`).
+- Hooks seguem o padrão `useAlgumaCoisa` (`useAutenticacao`).
+- Funções de serviço usam **camelCase** (`listarContribuintes`, `obterValorAtualizado`).
+
+## Rotas e perfis
+
+As rotas autenticadas ficam dentro de `LayoutPrincipal` e são protegidas por `RotaProtegida`. O menu lateral é filtrado pelo `nivelAcesso` da sessão.
+
+| Rota | Tela | Perfis permitidos |
+| --- | --- | --- |
+| `/login` | Login (com modo demonstração) | Público |
+| `/` | Painel geral (dashboard) | Todos autenticados |
+| `/contribuintes` | Contribuintes | ADMIN, FISCAL, ATENDENTE |
+| `/imoveis` | Imóveis | ADMIN, FISCAL, ATENDENTE |
+| `/impostos` | Impostos | ADMIN, FISCAL |
+| `/lancamentos` | Lançamentos | ADMIN, FISCAL |
+| `/boletos` | Boletos | ADMIN, FISCAL |
+| `/pagamentos` | Pagamentos | ADMIN, FISCAL, ATENDENTE |
+| `/mapa-servicos` | Mapa de serviços | Todos autenticados |
+| `/usuarios` | Usuários | ADMIN |
+
+Perfis do sistema: `ADMIN` (administra tudo, incluindo usuários), `FISCAL` (cadastros tributários, lançamentos, boletos, estornos) e `ATENDENTE` (contribuintes, imóveis, pagamentos e leitura geral).
+
+## Autenticação e cliente HTTP
+
+- `contexto-autenticacao.jsx` gerencia a sessão `{ token, nome, nivelAcesso }` no `localStorage`, sob a chave `sgtm_sessao`, e expõe `entrar`, `entrarEmDemonstracao` e `sair`. O hook `useAutenticacao` fica em `use-autenticacao.js`.
+- `rota-protegida.jsx` redireciona visitantes para `/login` e bloqueia perfis sem permissão com a tela de acesso restrito.
+- `cliente-http.js` encapsula o `fetch`, usa `import.meta.env.VITE_API_URL || 'http://localhost:8080'`, envia `Authorization: Bearer <token>`, limpa a sessão e redireciona para `/login` em `401`, e lança `Error(dados?.mensagem || 'Erro na requisição')`.
+
+## Integração com a API
+
+Os serviços de cada feature já apontam para os recursos do back-end do SGTM:
+
+| Módulo | Endpoints principais |
 | --- | --- |
-| `public/assets/` | Recursos estáticos: áudio, favicons e imagens (acessados por `/assets/...`) |
-| `src/infrastructure/` | Componentes e páginas compartilhados: navegação, rodapé, cabeçalho, página inicial e páginas de apoio |
-| `src/auth/` | Tudo de autenticação: formulário e página de login |
-| `src/admin/` | Tudo da área administrativa: tabela de usuários e página do painel |
-| `src/App.jsx` | Define a Navbar, o Footer e as rotas da aplicação |
-| `src/index.css` | Estilos globais (fonte, cores do projeto e ajustes sobre o Bootstrap) |
+| Autenticação | `POST /usuarios/login` |
+| Usuários | `GET /usuarios/findall`, `POST /usuarios/save`, `PUT /usuarios/update`, `DELETE /usuarios/delete/{id}` |
+| Contribuintes | `/contribuintes` com `findall`, `save`, `update`, `{id}`, `delete/{id}` |
+| Imóveis | `/imoveis` (+ `GET /imoveis/contribuinte/{id}`) |
+| Impostos | `/impostos` |
+| Lançamentos | `/lancamentos` (+ `GET /lancamentos/imovel/{id}`) |
+| Boletos | `/boletos` (+ `GET /boletos/{id}/valor-atualizado`, `GET /boletos/pendentes`, `GET /boletos/lancamento/{id}`, `PATCH /boletos/{id}/status`) |
+| Pagamentos | `/pagamentos` (+ `GET /pagamentos/usuario/{id}`, `DELETE /pagamentos/delete/{id}` para estorno) |
+| Dashboard | `GET /dashboard/resumo` |
 
-### Onde colocar cada arquivo novo
+O dashboard consome `GET /dashboard/resumo` quando há sessão real (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Se a API estiver indisponível, a tela exibe dados de demonstração com um aviso, sem quebrar a navegação.
 
-- Se **uma só área** usa o componente, ele fica na pasta dessa área (por exemplo, `LoginForm` em `auth`).
-- Se **duas ou mais áreas** usam o componente, ele vai para `infrastructure` (por exemplo, `Header`, usado em Login e Admin).
-- Uma área nova do sistema (contribuintes, imóveis, guias de IPTU) ganha uma pasta própria dentro de `src/`, com `components/` e `pages/`.
-
-### Rotas
-
-| Caminho | Página |
-| --- | --- |
-| `/` | Início |
-| `/atividade-3` | Atividade 3 |
-| `/sandbox` | Campo de Testes |
-| `/paleta` | Paleta de Cores |
-| `/login` | Login |
-| `/admin` | Painel Administrativo |
-
-## Como Executar
-
-Pré-requisito: [Node.js](https://nodejs.org) em uma versão recente (LTS).
-
-1. Clone o repositório:
-   ```bash
-   git clone <url-do-repositorio>
-   cd prg04sgtmweb
-   ```
-2. Instale as dependências:
-   ```bash
-   npm install
-   ```
-3. Inicie o servidor de desenvolvimento:
-   ```bash
-   npm run dev
-   ```
-4. Abra no navegador o endereço exibido no terminal (normalmente `http://localhost:5173`).
-
-> Não abra o `index.html` com o Live Server: o React precisa ser compilado pelo servidor do Vite.
-
-Para as funcionalidades que dependem de dados, mantenha o Backend em execução. A integração com a API será configurada no código do Frontend, conforme o desenvolvimento avançar.
-
-### Outros comandos
+## Scripts
 
 | Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera a versão de produção na pasta `dist/` |
-| `npm run preview` | Abre uma prévia local da versão de produção |
+| `npm run build` | Gera a versão de produção em `dist/` |
+| `npm run preview` | Prévia local da build de produção |
+| `npm run lint` | Executa o oxlint |
 
-## Publicação
+## Deploy na Vercel
 
-Aplicação publicada na Vercel: https://prg04sgtmweb.vercel.app
+O projeto é compatível com o deploy automático da Vercel:
+
+1. Importe este repositório na Vercel. O preset **Vite** é detectado automaticamente (`npm run build`, saída `dist`).
+2. Configure `VITE_API_URL` em **Settings → Environment Variables** apontando para a API publicada do SGTM.
+3. O `vercel.json` já contém o rewrite de SPA, necessário para recarregar rotas como `/contribuintes` sem 404:
+
+```json
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
+```
+
+4. Na API, libere a origem da Vercel em `CORS_ALLOWED_ORIGINS`.
 
 ## Autor
 
-Desenvolvido por **Eduardo Nascimento Santos**.
+Desenvolvido por **Eduardo Nascimento Santos** para a Prefeitura Municipal de Central-BA.

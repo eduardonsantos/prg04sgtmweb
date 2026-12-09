@@ -1,14 +1,17 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import './index.css';
-import App from './App.jsx';
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import { ProvedorAutenticacao } from './infrastructure/auth/contexto-autenticacao.jsx'
+import { App } from './app.jsx'
+import './infrastructure/styles/tokens.css'
+import './infrastructure/styles/global.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ProvedorAutenticacao>
+        <App />
+      </ProvedorAutenticacao>
     </BrowserRouter>
-  </StrictMode>
-);
+  </StrictMode>,
+)

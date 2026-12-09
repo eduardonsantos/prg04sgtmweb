@@ -1,0 +1,227 @@
+.modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.modulo__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.modulo__identidade {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.modulo__icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--color-primary-100);
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.modulo__identidade h1 {
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  letter-spacing: -0.03em;
+}
+
+.modulo__identidade p {
+  max-width: 640px;
+  margin-top: 0.3rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.modulo__mensagem {
+  align-items: center;
+}
+
+.modulo__mensagem span {
+  flex: 1;
+}
+
+.modulo__mensagem-fechar {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+.modulo__ferramentas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.modulo__busca {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.modulo__busca:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(11, 79, 159, 0.12);
+}
+
+.modulo__busca input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.modulo__filtro .campo {
+  min-width: 150px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.88rem;
+}
+
+.modulo__contagem {
+  margin-left: auto;
+  padding-right: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.modulo__contagem strong {
+  color: var(--text-primary);
+}
+
+.modulo__tabela-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.modulo__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.modulo__tabela th {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #F8FAFC;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.modulo__tabela td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #EEF2F7;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.modulo__tabela tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.modulo__tabela tbody tr:hover {
+  background: #F8FAFC;
+}
+
+.modulo__tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabela__destaque {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tabela__documento {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.modulo__acoes-coluna {
+  width: 72px;
+  text-align: right !important;
+}
+
+.modulo__vazio {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 3rem 1.5rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.modulo__vazio-icone {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.modulo__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 10px;
+  background: #F8FAFC;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.modulo__aviso svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+@media (max-width: 720px) {
+  .modulo__cabecalho .botao {
+    width: 100%;
+  }
+
+  .modulo__tabela {
+    min-width: 720px;
+  }
+
+  .modulo__contagem {
+    width: 100%;
+    margin-left: 0;
+  }
+}
