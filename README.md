@@ -24,7 +24,7 @@ O tema usa a paleta inspirada na bandeira de Central-BA, definida em `src/infras
 
 - **React 19** + **Vite**
 - **React Router DOM 6** (rotas protegidas)
-- **Leaflet + React Leaflet** (mapa de serviços urbano)
+- **Google Maps Embed** (mapa de serviços sem chave de API)
 - **JavaScript + JSX + CSS** puro (tokens, CSS global e CSS por feature)
 - **API REST** do SGTM (Spring Boot + PostgreSQL) em repositório separado
 
@@ -225,13 +225,13 @@ Os serviços de cada feature já apontam para os recursos do back-end do SGTM:
 | Boletos | `/boletos` com `findall`, `pendentes`, `lancamento/{id}`, `{id}/valor-atualizado`, `PATCH {id}/status`, `delete/{id}` |
 | Pagamentos | `/pagamentos` com `findall`, `usuario/{id}`, `save`, `delete/{id}` (estorno) |
 | Dashboard | `GET /dashboard/resumo` |
-| Mapa de serviços | Catálogo local de pontos urbanos de Central-BA (Leaflet + OpenStreetMap) |
+| Mapa de serviços | Google Maps Embed com os endereços de Central-BA (sem chave de API) |
 
 O dashboard consome `GET /dashboard/resumo` apenas para perfis `ADMIN` e `FISCAL` (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Para `ATENDENTE`, a tela não chama o endpoint e exibe atalhos operacionais, evitando erro 403. No modo demonstração, os totais são recalculados a partir do estado mockado (lançamentos ativos, boletos em aberto, pagamentos aprovados e estornos).
 
 O pagamento de boleto envia apenas `boletoId`, `valorPago` e `dataPagamento` em `POST /pagamentos/save`. O operador é identificado pelo token JWT, nunca por `usuarioId` no payload.
 
-O mapa de serviços usa `L.divIcon` com marcadores nas cores institucionais, centralizado em `[-11.1358, -42.1128]` (zoom `15`), com filtros por categoria e lista lateral sincronizada.
+O mapa de serviços usa um iframe responsivo do Google Maps Embed (`output=embed`), com consulta por endereço, alternância entre mapa e satélite, filtros por categoria e lista lateral sincronizada.
 
 ## Scripts
 

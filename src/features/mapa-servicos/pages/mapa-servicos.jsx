@@ -1,32 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
-import L from 'leaflet'
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import { useMemo, useState } from 'react'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import {
   CATEGORIAS_SERVICOS,
-  CENTRO_MAPA,
-  ZOOM_MAPA,
   listarPontosServicos,
   obterCategoria,
 } from '../services/mapa-servicos-servico.js'
 import '../styles/mapa-servicos.css'
 
-function ControladorMapa({ ponto }) {
-  const mapa = useMap()
-
-  useEffect(() => {
-    if (!ponto) return
-    mapa.flyTo(ponto.posicao, 17, { duration: 0.8 })
-  }, [ponto, mapa])
-
-  return null
-}
-
 export function MapaServicos() {
-  const [categoriaAtiva, setCategoriaAtiva] = useState('todos')
-  const [pontoSelecionado, setPontoSelecionado] = useState(null)
   const pontos = listarPontosServicos()
+  const [categoriaAtiva, setCategoriaAtiva] = useState('todos')
+  const [pontoSelecionado, setPontoSelecionado] = useState(pontos[0] ?? null)
+  const [modoMapa, setModoMapa] = useState('mapa')
 
   const pontosFiltrados = useMemo(
     () =>
@@ -36,21 +22,23 @@ export function MapaServicos() {
     [categoriaAtiva, pontos],
   )
 
-  const icones = useMemo(() => {
-    const mapa = {}
-    CATEGORIAS_SERVICOS.filter((categoria) => categoria.id !== 'todos').forEach(
-      (categoria) => {
-        mapa[categoria.id] = L.divIcon({
-          className: 'marcador-mapa',
-          html: `<span class="marcador-mapa__pino" style="--cor:${categoria.cor}"></span>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 30],
-          popupAnchor: [0, -26],
-        })
-      },
-    )
-    return mapa
-  }, [])
+  const urlMapa = useMemo(() => {
+    if (!pontoSelecionado) return ''
+    const visao = modoMapa === 'satelite' ? '&t=k' : ''
+    return `https://maps.google.com/maps?q=${encodeURIComponent(pontoSelecionado.consultaMapa)}&z=17&output=embed${visao}`
+  }, [modoMapa, pontoSelecionado])
+
+  const urlExterna = useMemo(() => {
+    if (!pontoSelecionado) return ''
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pontoSelecionado.consultaMapa)}`
+  }, [pontoSelecionado])
+
+  function selecionarCategoria(id) {
+    setCategoriaAtiva(id)
+    const filtrados =
+      id === 'todos' ? pontos : pontos.filter((ponto) => ponto.categoria === id)
+    setPontoSelecionado(filtrados[0] ?? null)
+  }
 
   return (
     <PaginaModulo
@@ -73,10 +61,7 @@ export function MapaServicos() {
                 className={`filtro-categoria${categoriaAtiva === categoria.id ? ' filtro-categoria--ativo' : ''}`}
                 style={{ '--cor': categoria.cor }}
                 aria-pressed={categoriaAtiva === categoria.id}
-                onClick={() => {
-                  setCategoriaAtiva(categoria.id)
-                  setPontoSelecionado(null)
-                }}
+                onClick={() => selecionarCategoria(categoria.id)}
               >
                 <Icone nome={categoria.icone} tamanho={15} />
                 {categoria.rotulo}
@@ -129,42 +114,75 @@ export function MapaServicos() {
             </ul>
           </aside>
 
-          <div className="mapa-servicos__mapa">
-            <MapContainer
-              center={CENTRO_MAPA}
-              zoom={ZOOM_MAPA}
-              scrollWheelZoom={false}
-              className="mapa-leaflet"
-            >
-              <TileLayer
-                attribution="&copy; contribuidores do OpenStreetMap"
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          <section className="mapa-servicos__mapa" aria-label="Mapa do ponto selecionado">
+            <div className="mapa-servicos__mapa-cabecalho">
+              <div className="mapa-servicos__ponto">
+                <span className="mapa-servicos__ponto-rotulo">Ponto selecionado</span>
+                <strong>{pontoSelecionado?.nome || 'Selecione um ponto'}</strong>
+                <span>{pontoSelecionado?.endereco || 'Escolha um item na lista ao lado.'}</span>
+                {pontoSelecionado?.horario && (
+                  <span className="mapa-servicos__ponto-horario">
+                    <Icone nome="relogio" tamanho={12} /> {pontoSelecionado.horario}
+                  </span>
+                )}
+              </div>
+
+              <div className="mapa-servicos__controles">
+                <div className="mapa-servicos__modos" role="group" aria-label="Visão do mapa">
+                  <button
+                    type="button"
+                    className={`botao-visao${modoMapa === 'mapa' ? ' botao-visao--ativo' : ''}`}
+                    aria-pressed={modoMapa === 'mapa'}
+                    onClick={() => setModoMapa('mapa')}
+                  >
+                    Mapa
+                  </button>
+                  <button
+                    type="button"
+                    className={`botao-visao${modoMapa === 'satelite' ? ' botao-visao--ativo' : ''}`}
+                    aria-pressed={modoMapa === 'satelite'}
+                    onClick={() => setModoMapa('satelite')}
+                  >
+                    Satélite
+                  </button>
+                </div>
+
+                {urlExterna && (
+                  <a
+                    className="botao botao--secundario botao--compacto"
+                    href={urlExterna}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Icone nome="seta" tamanho={14} />
+                    Abrir no Google Maps
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {urlMapa ? (
+              <iframe
+                key={urlMapa}
+                className="mapa-google"
+                title={`Mapa de ${pontoSelecionado?.nome || 'Central-BA'}`}
+                src={urlMapa}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
               />
-
-              {pontosFiltrados.map((ponto) => (
-                <Marker
-                  key={ponto.id}
-                  position={ponto.posicao}
-                  icon={icones[ponto.categoria]}
-                  eventHandlers={{ click: () => setPontoSelecionado(ponto) }}
-                >
-                  <Popup>
-                    <div className="popup-servico">
-                      <strong>{ponto.nome}</strong>
-                      <span>{ponto.endereco}</span>
-                      <span>{ponto.horario}</span>
-                      <span>{ponto.descricao}</span>
-                    </div>
-                  </Popup>
-                </Marker>
-              ))}
-
-              <ControladorMapa ponto={pontoSelecionado} />
-            </MapContainer>
-          </div>
+            ) : (
+              <div className="modulo__vazio">
+                <span className="modulo__vazio-icone">
+                  <Icone nome="mapa" tamanho={24} />
+                </span>
+                <p>Selecione um ponto de atendimento para visualizar o mapa.</p>
+              </div>
+            )}
+          </section>
         </div>
       }
-      aviso="As coordenadas são aproximadas e servem para a visualização urbana. O mapa usa Leaflet + OpenStreetMap e não depende de chaves de API."
+      aviso="Mapa incorporado pelo Google Maps Embed, sem chave de API. Ao clicar em um ponto da lista, o mapa consulta o endereço correspondente."
     />
   )
 }
