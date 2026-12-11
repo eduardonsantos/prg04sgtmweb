@@ -121,15 +121,19 @@ function corDoStatus(status) {
 export function PainelGeral() {
   const { sessao } = useAutenticacao()
   const modoDemonstracao = Boolean(sessao?.demonstracao)
+  const nivelAcesso = sessao?.nivelAcesso
+  const podeVerIndicadores = nivelAcesso === 'ADMIN' || nivelAcesso === 'FISCAL'
+
   const [resumo, setResumo] = useState(RESUMO_INICIAL)
-  const [origem, setOrigem] = useState(modoDemonstracao ? 'demonstracao' : 'carregando')
+  const [origem, setOrigem] = useState(
+    !podeVerIndicadores ? 'restrito' : modoDemonstracao ? 'demonstracao' : 'carregando',
+  )
 
   const apiOnline = origem === 'api'
   const carregando = origem === 'carregando'
-  const nivelAcesso = sessao?.nivelAcesso
 
   useEffect(() => {
-    if (modoDemonstracao) return undefined
+    if (modoDemonstracao || !podeVerIndicadores) return undefined
 
     let ativo = true
 
@@ -152,7 +156,7 @@ export function PainelGeral() {
     return () => {
       ativo = false
     }
-  }, [modoDemonstracao])
+  }, [modoDemonstracao, podeVerIndicadores])
 
   const indicadores = [
     {
@@ -212,32 +216,54 @@ export function PainelGeral() {
         </div>
       </header>
 
-      {(modoDemonstracao || origem === 'fallback') && (
-        <p className="painel-geral__modo">
-          <Icone nome="info" tamanho={16} />
-          {modoDemonstracao
-            ? 'Modo demonstração local: os dados abaixo são ilustrativos e não vêm da API.'
-            : 'A API do SGTM não respondeu; exibindo dados de demonstração.'}
-        </p>
+      {podeVerIndicadores && (
+        <>
+          {(modoDemonstracao || origem === 'fallback') && (
+            <p className="painel-geral__modo">
+              <Icone nome="info" tamanho={16} />
+              {modoDemonstracao
+                ? 'Modo demonstração local: os dados abaixo são ilustrativos e não vêm da API.'
+                : 'A API do SGTM não respondeu; exibindo dados de demonstração.'}
+            </p>
+          )}
+
+          <section aria-labelledby="titulo-indicadores">
+            <div className="painel-geral__secao-cabecalho">
+              <h2 id="titulo-indicadores">Indicadores do exercício</h2>
+              <span>
+                {carregando
+                  ? 'Atualizando indicadores...'
+                  : apiOnline
+                    ? 'Dados atualizados pela API'
+                    : 'Dados de demonstração'}
+              </span>
+            </div>
+            <div className="painel-geral__kpis">
+              {indicadores.map((indicador) => (
+                <CardIndicador key={indicador.rotulo} {...indicador} />
+              ))}
+            </div>
+          </section>
+        </>
       )}
 
-      <section aria-labelledby="titulo-indicadores">
-        <div className="painel-geral__secao-cabecalho">
-          <h2 id="titulo-indicadores">Indicadores do exercício</h2>
-          <span>
-            {carregando
-              ? 'Atualizando indicadores...'
-              : apiOnline
-                ? 'Dados atualizados pela API'
-                : 'Dados de demonstração'}
+      {!podeVerIndicadores && (
+        <section className="painel-geral__operacional">
+          <span className="painel-geral__operacional-icone">
+            <Icone nome="contribuintes" tamanho={22} />
           </span>
-        </div>
-        <div className="painel-geral__kpis">
-          {indicadores.map((indicador) => (
-            <CardIndicador key={indicador.rotulo} {...indicador} />
-          ))}
-        </div>
-      </section>
+          <div className="painel-geral__operacional-texto">
+            <h2>Atendimento ao contribuinte</h2>
+            <p>
+              Seu perfil é operacional. Os indicadores financeiros ficam disponíveis apenas para
+              ADMIN e FISCAL.
+            </p>
+          </div>
+          <Link to="/contribuintes" className="botao botao--primario">
+            Ir para contribuintes <Icone nome="seta" tamanho={16} />
+          </Link>
+        </section>
+      )}
 
       <section aria-labelledby="titulo-atalhos">
         <div className="painel-geral__secao-cabecalho">
@@ -260,7 +286,8 @@ export function PainelGeral() {
         </div>
       </section>
 
-      <div className="painel-geral__grade">
+      <div className={`painel-geral__grade${podeVerIndicadores ? '' : ' painel-geral__grade--unica'}`}>
+        {podeVerIndicadores && (
         <section className="painel-secao" aria-labelledby="titulo-status">
           <div className="painel-secao__cabecalho">
             <div>
@@ -294,6 +321,7 @@ export function PainelGeral() {
             })}
           </ul>
         </section>
+        )}
 
         <section className="painel-secao" aria-labelledby="titulo-ambiente">
           <div className="painel-secao__cabecalho">
@@ -316,7 +344,13 @@ export function PainelGeral() {
               <dt>API do SGTM</dt>
               <dd>
                 <span className={`ponto-status${apiOnline ? ' ponto-status--online' : ''}`} />
-                {apiOnline ? 'Conectada' : modoDemonstracao ? 'Modo offline' : 'Sem resposta'}
+                {!podeVerIndicadores
+                  ? 'Consulta restrita ao perfil'
+                  : apiOnline
+                    ? 'Conectada'
+                    : modoDemonstracao
+                      ? 'Modo offline'
+                      : 'Sem resposta'}
               </dd>
             </div>
             <div>

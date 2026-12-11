@@ -1,0 +1,61 @@
+.imovel-info {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.imovel-info strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.imovel-info span {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.imovel-valor {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.previa-valor {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--color-primary-200);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.previa-valor__linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.previa-valor__rotulo {
+  color: var(--color-primary-dark);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.previa-valor__valor {
+  color: var(--color-primary-dark);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.previa-valor p {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.previa-valor__manual {
+  color: var(--color-accent-gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

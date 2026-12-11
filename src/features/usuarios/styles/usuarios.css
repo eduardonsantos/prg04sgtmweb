@@ -1,0 +1,48 @@
+.perfil-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.perfil-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.perfil-badge--admin {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.perfil-badge--fiscal {
+  color: #B45309;
+  background: var(--color-warning-soft);
+}
+
+.perfil-badge--atendente {
+  color: var(--color-accent-green);
+  background: var(--color-success-soft);
+}
+
+.usuario-info {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.usuario-info strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.usuario-info span {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}

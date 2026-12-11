@@ -2,17 +2,11 @@ import { useMemo, useState } from 'react'
 import { Icone } from './icone.jsx'
 import { Selo } from './selo.jsx'
 import { formatarData, formatarMoeda, formatarNumero } from '../utils/formatadores.js'
+import { normalizarTexto } from '../utils/texto.js'
 import './pagina-modulo.css'
 
-function normalizar(texto) {
-  return String(texto ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-}
-
 function tomDoStatus(valor) {
-  const palavras = normalizar(valor).split(/[^a-z]+/).filter(Boolean)
+  const palavras = normalizarTexto(valor).split(/[^a-z]+/).filter(Boolean)
   if (palavras.some((palavra) => ['pago', 'quitado', 'ativo', 'confirmado', 'concluido', 'disponivel'].includes(palavra))) {
     return 'pago'
   }
@@ -66,6 +60,11 @@ export function PaginaModulo({
   filtros = [],
   placeholderBusca,
   aviso,
+  alerta,
+  aoNovo,
+  acaoCabecalho,
+  ferramentas,
+  conteudo,
   children,
 }) {
   const [busca, setBusca] = useState('')
@@ -73,11 +72,12 @@ export function PaginaModulo({
   const [mensagem, setMensagem] = useState('')
 
   const linhasFiltradas = useMemo(() => {
-    const termo = normalizar(busca.trim())
+    const termo = normalizarTexto(busca.trim())
 
     return linhas.filter((linha) => {
       const combinaBusca =
-        !termo || Object.values(linha).some((valor) => normalizar(valor).includes(termo))
+        !termo ||
+        Object.values(linha).some((valor) => normalizarTexto(valor).includes(termo))
 
       const combinaFiltros = filtros.every((filtro) => {
         const selecionado = valoresFiltro[filtro.id]
@@ -107,19 +107,27 @@ export function PaginaModulo({
             <p>{descricao}</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="botao botao--primario"
-          onClick={() =>
-            setMensagem(
-              `O formulário de cadastro de ${titulo.toLowerCase()} será habilitado na próxima etapa da integração com a API.`,
-            )
-          }
-        >
-          <Icone nome="mais" tamanho={18} />
-          {rotuloNovo}
-        </button>
+        {acaoCabecalho ?? (
+          <button
+            type="button"
+            className="botao botao--primario"
+            onClick={() => {
+              if (aoNovo) {
+                aoNovo()
+                return
+              }
+              setMensagem(
+                `O formulário de cadastro de ${titulo.toLowerCase()} será habilitado na próxima etapa da integração com a API.`,
+              )
+            }}
+          >
+            <Icone nome="mais" tamanho={18} />
+            {rotuloNovo}
+          </button>
+        )}
       </header>
+
+      {alerta}
 
       {mensagem && (
         <div className="alerta alerta--info modulo__mensagem" role="status">
@@ -137,96 +145,102 @@ export function PaginaModulo({
       )}
 
       <div className="modulo__ferramentas">
-        <label className="modulo__busca">
-          <Icone nome="busca" tamanho={18} />
-          <input
-            type="search"
-            value={busca}
-            onChange={(evento) => setBusca(evento.target.value)}
-            placeholder={placeholderBusca || `Buscar em ${titulo.toLowerCase()}...`}
-            aria-label={`Buscar em ${titulo}`}
-          />
-        </label>
+        {ferramentas ?? (
+          <>
+            <label className="modulo__busca">
+              <Icone nome="busca" tamanho={18} />
+              <input
+                type="search"
+                value={busca}
+                onChange={(evento) => setBusca(evento.target.value)}
+                placeholder={placeholderBusca || `Buscar em ${titulo.toLowerCase()}...`}
+                aria-label={`Buscar em ${titulo}`}
+              />
+            </label>
 
-        {filtros.map((filtro) => (
-          <label key={filtro.id} className="modulo__filtro">
-            <span className="sr-only">{filtro.rotulo}</span>
-            <select
-              className="campo"
-              value={valoresFiltro[filtro.id] || ''}
-              onChange={(evento) =>
-                setValoresFiltro((atuais) => ({ ...atuais, [filtro.id]: evento.target.value }))
-              }
-            >
-              <option value="">{filtro.rotulo}: todos</option>
-              {filtro.opcoes.map((opcao) => (
-                <option key={opcao} value={opcao}>
-                  {opcao}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-
-        <span className="modulo__contagem">
-          <strong>{linhasFiltradas.length}</strong> registro(s)
-        </span>
-      </div>
-
-      <div className="modulo__tabela-wrapper">
-        <table className="modulo__tabela">
-          <thead>
-            <tr>
-              {colunas.map((coluna) => (
-                <th key={coluna.chave} scope="col">
-                  {coluna.rotulo}
-                </th>
-              ))}
-              <th scope="col" className="modulo__acoes-coluna">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {linhasFiltradas.map((linha, indice) => (
-              <tr key={linha.id ?? indice}>
-                {colunas.map((coluna) => (
-                  <td key={coluna.chave}>{renderizarValor(linha, coluna)}</td>
-                ))}
-                <td className="modulo__acoes-coluna">
-                  <button
-                    type="button"
-                    className="botao-icone"
-                    title="Abrir registro"
-                    aria-label="Abrir registro"
-                    onClick={() =>
-                      setMensagem(
-                        `A edição de "${linha.nome || linha.descricao || linha.codigo || linha.id}" será conectada à API na próxima etapa.`,
-                      )
-                    }
-                  >
-                    <Icone nome="lapis" tamanho={16} />
-                  </button>
-                </td>
-              </tr>
+            {filtros.map((filtro) => (
+              <label key={filtro.id} className="modulo__filtro">
+                <span className="sr-only">{filtro.rotulo}</span>
+                <select
+                  className="campo"
+                  value={valoresFiltro[filtro.id] || ''}
+                  onChange={(evento) =>
+                    setValoresFiltro((atuais) => ({ ...atuais, [filtro.id]: evento.target.value }))
+                  }
+                >
+                  <option value="">{filtro.rotulo}: todos</option>
+                  {filtro.opcoes.map((opcao) => (
+                    <option key={opcao} value={opcao}>
+                      {opcao}
+                    </option>
+                  ))}
+                </select>
+              </label>
             ))}
-          </tbody>
-        </table>
 
-        {linhasFiltradas.length === 0 && (
-          <div className="modulo__vazio">
-            <span className="modulo__vazio-icone">
-              <Icone nome="busca" tamanho={26} />
+            <span className="modulo__contagem">
+              <strong>{linhasFiltradas.length}</strong> registro(s)
             </span>
-            <p>Nenhum registro encontrado com os filtros atuais.</p>
-            {temFiltrosAtivos && (
-              <button type="button" className="botao botao--secundario" onClick={limparFiltros}>
-                Limpar busca e filtros
-              </button>
-            )}
-          </div>
+          </>
         )}
       </div>
+
+      {conteudo ?? (
+        <div className="modulo__tabela-wrapper">
+          <table className="modulo__tabela">
+            <thead>
+              <tr>
+                {colunas.map((coluna) => (
+                  <th key={coluna.chave} scope="col">
+                    {coluna.rotulo}
+                  </th>
+                ))}
+                <th scope="col" className="modulo__acoes-coluna">
+                  Ações
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {linhasFiltradas.map((linha, indice) => (
+                <tr key={linha.id ?? indice}>
+                  {colunas.map((coluna) => (
+                    <td key={coluna.chave}>{renderizarValor(linha, coluna)}</td>
+                  ))}
+                  <td className="modulo__acoes-coluna">
+                    <button
+                      type="button"
+                      className="botao-icone"
+                      title="Abrir registro"
+                      aria-label="Abrir registro"
+                      onClick={() =>
+                        setMensagem(
+                          `A edição de "${linha.nome || linha.descricao || linha.codigo || linha.id}" será conectada à API na próxima etapa.`,
+                        )
+                      }
+                    >
+                      <Icone nome="lapis" tamanho={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {linhasFiltradas.length === 0 && (
+            <div className="modulo__vazio">
+              <span className="modulo__vazio-icone">
+                <Icone nome="busca" tamanho={26} />
+              </span>
+              <p>Nenhum registro encontrado com os filtros atuais.</p>
+              {temFiltrosAtivos && (
+                <button type="button" className="botao botao--secundario" onClick={limparFiltros}>
+                  Limpar busca e filtros
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {aviso && (
         <p className="modulo__aviso">

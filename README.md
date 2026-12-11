@@ -58,7 +58,7 @@ O arquivo `.env.local` não é versionado. Use `.env.example` como referência.
 
 ### Modo demonstração
 
-Sem a API ligada, clique em **“Entrar em modo demonstração local”** na tela de login. A sessão é gravada em `localStorage` e permite navegar por todas as telas com dados ilustrativos. O perfil usado na demonstração é `ADMIN`; nenhuma chamada real à API é feita nesse modo.
+Sem a API ligada, clique em **“Entrar em modo demonstração local”** na tela de login. A sessão é gravada em `localStorage` (`sgtm_sessao`) e permite navegar por todas as telas com dados ilustrativos. O perfil usado na demonstração é `ADMIN`; nenhuma chamada real à API é feita nesse modo. Os serviços de usuários, contribuintes e imóveis têm fallback mockado persistido em `sgtm_demonstracao_dados`, o que permite testar listagem, cadastro e edição mesmo offline.
 
 ## Arquitetura
 
@@ -85,10 +85,22 @@ prg04sgtmweb/
 │   │   │   ├── services/dashboard-servico.js
 │   │   │   └── styles/painel-geral.css
 │   │   ├── usuarios/
+│   │   │   ├── components/modal-usuario.jsx
 │   │   │   ├── pages/gerenciar-usuarios.jsx
-│   │   │   └── services/usuarios-servico.js
+│   │   │   ├── services/usuario-service.js
+│   │   │   └── styles/usuarios.css
 │   │   ├── contribuintes/
+│   │   │   ├── components/
+│   │   │   │   ├── modal-contribuinte.jsx
+│   │   │   │   └── modal-imoveis-contribuinte.jsx
+│   │   │   ├── pages/gerenciar-contribuintes.jsx
+│   │   │   ├── services/contribuinte-service.js
+│   │   │   └── styles/contribuintes.css
 │   │   ├── imoveis/
+│   │   │   ├── components/modal-imovel.jsx
+│   │   │   ├── pages/gerenciar-imoveis.jsx
+│   │   │   ├── services/imovel-service.js
+│   │   │   └── styles/imoveis.css
 │   │   ├── impostos/
 │   │   ├── lancamentos/
 │   │   ├── boletos/
@@ -104,21 +116,29 @@ prg04sgtmweb/
 │       │   ├── contexto.js
 │       │   ├── perfis.js
 │       │   ├── rota-protegida.jsx
+│       │   ├── sessao-local.js
 │       │   └── use-autenticacao.js
 │       ├── components/
 │       │   ├── acesso-negado.jsx
 │       │   ├── brasao.jsx
 │       │   ├── icone.jsx
+│       │   ├── modal.jsx
+│       │   ├── modal.css
 │       │   ├── pagina-modulo.jsx
 │       │   ├── pagina-modulo.css
 │       │   └── selo.jsx
+│       ├── demonstracao/
+│       │   ├── apoio-demonstracao.js
+│       │   └── banco-demonstracao.js
 │       ├── layout/
 │       │   ├── layout-principal.jsx
 │       │   └── layout-principal.css
 │       ├── styles/
 │       │   ├── tokens.css
 │       │   └── global.css
-│       └── utils/formatadores.js
+│       └── utils/
+│           ├── formatadores.js
+│           └── texto.js
 ├── .env.example
 ├── index.html
 ├── package.json
@@ -182,7 +202,7 @@ Os serviços de cada feature já apontam para os recursos do back-end do SGTM:
 | Pagamentos | `/pagamentos` (+ `GET /pagamentos/usuario/{id}`, `DELETE /pagamentos/delete/{id}` para estorno) |
 | Dashboard | `GET /dashboard/resumo` |
 
-O dashboard consome `GET /dashboard/resumo` quando há sessão real (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Se a API estiver indisponível, a tela exibe dados de demonstração com um aviso, sem quebrar a navegação.
+O dashboard consome `GET /dashboard/resumo` apenas para perfis `ADMIN` e `FISCAL` (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Para `ATENDENTE`, a tela não chama o endpoint e exibe atalhos operacionais, evitando erro 403. Se a API estiver indisponível, o painel exibe dados de demonstração com um aviso, sem quebrar a navegação.
 
 ## Scripts
 

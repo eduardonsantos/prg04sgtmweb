@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAutenticacao } from '../auth/use-autenticacao.js'
 import { ROTULOS_PERFIL } from '../auth/perfis.js'
 import { urlApi } from '../api/cliente-http.js'
 import { Brasao } from '../components/brasao.jsx'
 import { Icone } from '../components/icone.jsx'
+import { Modal } from '../components/modal.jsx'
 import './layout-principal.css'
 
 const GRUPOS_NAVEGACAO = [
@@ -40,58 +41,38 @@ const GRUPOS_NAVEGACAO = [
 
 function ModalInformacoesSistema({ sessao, aoFechar }) {
   return (
-    <div
-      className="modal"
-      role="presentation"
-      onMouseDown={(evento) => {
-        if (evento.target === evento.currentTarget) aoFechar()
-      }}
-    >
-      <div className="modal__caixa" role="dialog" aria-modal="true" aria-labelledby="titulo-info-sistema">
-        <header className="modal__cabecalho">
-          <div>
-            <span className="modal__sobretitulo">SGTM</span>
-            <h2 id="titulo-info-sistema">Informações do sistema</h2>
-          </div>
-          <button type="button" className="botao-icone" onClick={aoFechar} aria-label="Fechar">
-            <Icone nome="fechar" tamanho={18} />
-          </button>
-        </header>
-
-        <div className="modal__corpo">
-          <dl className="lista-informacoes">
-            <div>
-              <dt>Município</dt>
-              <dd>Central · Bahia</dd>
-            </div>
-            <div>
-              <dt>Versão</dt>
-              <dd>1.0.0 · etapa inicial</dd>
-            </div>
-            <div>
-              <dt>Perfil da sessão</dt>
-              <dd>{ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso || '—'}</dd>
-            </div>
-            <div>
-              <dt>Modo</dt>
-              <dd>{sessao?.demonstracao ? 'Demonstração local (offline)' : 'Conectado à API'}</dd>
-            </div>
-            <div>
-              <dt>API</dt>
-              <dd>
-                <code>{urlApi}</code>
-              </dd>
-            </div>
-          </dl>
-
-          <p className="modal__nota">
-            Sistema de Gestão de Tributos Municipais (IPTU) para a administração tributária de
-            Central-BA. Front-end em React + Vite, organizado por funcionalidade (Package by
-            Feature) e preparado para consumir a API REST do SGTM.
-          </p>
+    <Modal titulo="Informações do sistema" sobretitulo="SGTM" aoFechar={aoFechar}>
+      <dl className="lista-informacoes">
+        <div>
+          <dt>Município</dt>
+          <dd>Central · Bahia</dd>
         </div>
-      </div>
-    </div>
+        <div>
+          <dt>Versão</dt>
+          <dd>1.0.0 · etapa inicial</dd>
+        </div>
+        <div>
+          <dt>Perfil da sessão</dt>
+          <dd>{ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso || '—'}</dd>
+        </div>
+        <div>
+          <dt>Modo</dt>
+          <dd>{sessao?.demonstracao ? 'Demonstração local (offline)' : 'Conectado à API'}</dd>
+        </div>
+        <div>
+          <dt>API</dt>
+          <dd>
+            <code>{urlApi}</code>
+          </dd>
+        </div>
+      </dl>
+
+      <p className="modal__nota">
+        Sistema de Gestão de Tributos Municipais (IPTU) para a administração tributária de
+        Central-BA. Front-end em React + Vite, organizado por funcionalidade (Package by Feature)
+        e preparado para consumir a API REST do SGTM.
+      </p>
+    </Modal>
   )
 }
 
@@ -100,17 +81,6 @@ export function LayoutPrincipal() {
   const [menuAberto, setMenuAberto] = useState(false)
   const [modalAberto, setModalAberto] = useState(false)
   const navegar = useNavigate()
-
-  useEffect(() => {
-    if (!modalAberto) return undefined
-
-    function aoTeclar(evento) {
-      if (evento.key === 'Escape') setModalAberto(false)
-    }
-
-    window.addEventListener('keydown', aoTeclar)
-    return () => window.removeEventListener('keydown', aoTeclar)
-  }, [modalAberto])
 
   function aoSair() {
     sair()

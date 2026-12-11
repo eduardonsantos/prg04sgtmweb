@@ -1,21 +1,39 @@
+import { lerSessaoLocal, removerSessaoLocal } from '../auth/sessao-local.js'
+
 /**
  * Cliente HTTP único do SGTM.
  * Centraliza a URL da API, o token JWT e o tratamento de erros/401.
  */
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
-const CHAVE_SESSAO = 'sgtm_sessao'
+
+const ROTULOS_CAMPOS = {
+  nome: 'Nome',
+  login: 'Login',
+  senha: 'Senha',
+  nivelAcesso: 'Nível de acesso',
+  cpfCnpj: 'CPF/CNPJ',
+  telefone: 'Telefone',
+  email: 'E-mail',
+  inscricaoImobiliaria: 'Inscrição imobiliária',
+  areaTerreno: 'Área do terreno',
+  areaConstruida: 'Área construída',
+  valorVenal: 'Valor venal',
+  contribuinteId: 'Contribuinte',
+  'endereco.logradouro': 'Logradouro',
+  'endereco.numero': 'Número',
+  'endereco.complemento': 'Complemento',
+  'endereco.bairro': 'Bairro',
+  'endereco.cidade': 'Cidade',
+  'endereco.estado': 'UF',
+  'endereco.cep': 'CEP',
+}
 
 function obterToken() {
-  try {
-    const sessao = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null')
-    return sessao?.token || null
-  } catch {
-    return null
-  }
+  return lerSessaoLocal()?.token || null
 }
 
 function redirecionarParaLogin() {
-  localStorage.removeItem(CHAVE_SESSAO)
+  removerSessaoLocal()
   if (window.location.pathname !== '/login') {
     window.location.assign('/login')
   }
@@ -28,6 +46,17 @@ function converterResposta(texto) {
   } catch {
     return texto
   }
+}
+
+function formatarCamposInvalidos(camposInvalidos) {
+  if (!camposInvalidos || typeof camposInvalidos !== 'object') return ''
+
+  return Object.entries(camposInvalidos)
+    .map(([campo, mensagem]) => {
+      const rotulo = ROTULOS_CAMPOS[campo] || campo
+      return `• ${rotulo}: ${mensagem}`
+    })
+    .join('\n')
 }
 
 async function requisitar(caminho, opcoes = {}) {
@@ -54,18 +83,27 @@ async function requisitar(caminho, opcoes = {}) {
       body: corpo !== undefined && corpo !== null ? JSON.stringify(corpo) : undefined,
     })
   } catch {
-    throw new Error('Não foi possível conectar à API do SGTM. Verifique sua conexão.')
+    const erro = new Error('Não foi possível conectar à API do SGTM. Verifique sua conexão.')
+    erro.semConexao = true
+    throw erro
   }
 
   if (resposta.status === 401) {
     redirecionarParaLogin()
-    throw new Error('Sessão expirada. Faça login novamente.')
+    const erro = new Error('Sessão expirada. Faça login novamente.')
+    erro.status = 401
+    throw erro
   }
 
   const dados = converterResposta(await resposta.text())
 
   if (!resposta.ok) {
-    throw new Error(dados?.mensagem || 'Erro na requisição')
+    const mensagemPrincipal = dados?.message || 'Erro na requisição'
+    const detalhes = formatarCamposInvalidos(dados?.camposInvalidos)
+    const erro = new Error(detalhes ? `${mensagemPrincipal}\n${detalhes}` : mensagemPrincipal)
+    erro.status = resposta.status
+    erro.camposInvalidos = dados?.camposInvalidos || null
+    throw erro
   }
 
   return dados

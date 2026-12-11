@@ -1,17 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { ContextoAutenticacao } from './contexto.js'
-
-const CHAVE_SESSAO = 'sgtm_sessao'
+import { lerSessaoLocal, removerSessaoLocal, salvarSessaoLocal } from './sessao-local.js'
 
 function lerSessaoInicial() {
-  try {
-    const sessao = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null')
-    if (!sessao || typeof sessao !== 'object') return null
-    if (!sessao.token || !sessao.nivelAcesso) return null
-    return sessao
-  } catch {
-    return null
-  }
+  const sessao = lerSessaoLocal()
+  if (!sessao?.token || !sessao?.nivelAcesso) return null
+  return sessao
 }
 
 export function ProvedorAutenticacao({ children }) {
@@ -24,7 +18,7 @@ export function ProvedorAutenticacao({ children }) {
       nivelAcesso: dados.nivelAcesso,
       demonstracao: Boolean(dados.demonstracao),
     }
-    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(novaSessao))
+    salvarSessaoLocal(novaSessao)
     setSessao(novaSessao)
     return novaSessao
   }, [])
@@ -39,7 +33,7 @@ export function ProvedorAutenticacao({ children }) {
   }, [entrar])
 
   const sair = useCallback(() => {
-    localStorage.removeItem(CHAVE_SESSAO)
+    removerSessaoLocal()
     setSessao(null)
   }, [])
 
