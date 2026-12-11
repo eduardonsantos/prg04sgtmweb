@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAutenticacao } from '../auth/use-autenticacao.js'
 import { ROTULOS_PERFIL } from '../auth/perfis.js'
@@ -39,6 +39,27 @@ const GRUPOS_NAVEGACAO = [
   },
 ]
 
+const CONSULTA_MOBILE = '(max-width: 768px)'
+
+function useEhMobile() {
+  const [ehMobile, setEhMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(CONSULTA_MOBILE).matches,
+  )
+
+  useEffect(() => {
+    const consulta = window.matchMedia(CONSULTA_MOBILE)
+
+    function aoMudar(evento) {
+      setEhMobile(evento.matches)
+    }
+
+    consulta.addEventListener('change', aoMudar)
+    return () => consulta.removeEventListener('change', aoMudar)
+  }, [])
+
+  return ehMobile
+}
+
 function ModalInformacoesSistema({ sessao, aoFechar }) {
   return (
     <Modal titulo="Informações do sistema" sobretitulo="SGTM" aoFechar={aoFechar}>
@@ -78,18 +99,37 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
 
 export function LayoutPrincipal() {
   const { sessao, sair } = useAutenticacao()
+  const ehMobile = useEhMobile()
   const [menuAberto, setMenuAberto] = useState(false)
+  const [sidebarRecolhida, setSidebarRecolhida] = useState(false)
   const [modalAberto, setModalAberto] = useState(false)
   const navegar = useNavigate()
+
+  const sidebarRecolhidaVisivel = !ehMobile && sidebarRecolhida
 
   function aoSair() {
     sair()
     navegar('/login', { replace: true })
   }
 
+  function alternarMenuLateral() {
+    if (ehMobile) {
+      setMenuAberto((aberto) => !aberto)
+    } else {
+      setSidebarRecolhida((recolhida) => !recolhida)
+    }
+  }
+
   return (
-    <div className="layout-principal">
-      <aside className={`sidebar${menuAberto ? ' sidebar--aberta' : ''}`} aria-label="Menu principal">
+    <div
+      className={`layout-principal${sidebarRecolhidaVisivel ? ' layout-principal--recolhido' : ''}`}
+    >
+      <aside
+        className={`sidebar${ehMobile && menuAberto ? ' sidebar--aberta' : ''}${
+          sidebarRecolhidaVisivel ? ' sidebar--recolhida' : ''
+        }`}
+        aria-label="Menu principal"
+      >
         <div className="sidebar__marca">
           <Brasao tamanho={42} />
           <div>
@@ -118,7 +158,10 @@ export function LayoutPrincipal() {
                     key={item.rota}
                     to={item.rota}
                     end={item.fim}
-                    onClick={() => setMenuAberto(false)}
+                    title={item.rotulo}
+                    onClick={() => {
+                      if (ehMobile) setMenuAberto(false)
+                    }}
                     className={({ isActive }) =>
                       `sidebar__link${isActive ? ' sidebar__link--ativo' : ''}`
                     }
@@ -138,7 +181,7 @@ export function LayoutPrincipal() {
         </div>
       </aside>
 
-      {menuAberto && (
+      {ehMobile && menuAberto && (
         <button
           type="button"
           className="layout-principal__sobreposicao"
@@ -153,11 +196,19 @@ export function LayoutPrincipal() {
             <button
               type="button"
               className="cabecalho-principal__menu botao-icone"
-              aria-label="Abrir menu"
-              aria-expanded={menuAberto}
-              onClick={() => setMenuAberto((aberto) => !aberto)}
+              aria-label={
+                ehMobile
+                  ? menuAberto
+                    ? 'Fechar menu'
+                    : 'Abrir menu'
+                  : sidebarRecolhida
+                    ? 'Expandir menu lateral'
+                    : 'Recolher menu lateral'
+              }
+              aria-expanded={ehMobile ? menuAberto : !sidebarRecolhida}
+              onClick={alternarMenuLateral}
             >
-              <Icone nome={menuAberto ? 'fechar' : 'menu'} tamanho={20} />
+              <Icone nome={ehMobile && menuAberto ? 'fechar' : 'menu'} tamanho={20} />
             </button>
 
             <div className="cabecalho-principal__saudacao">
