@@ -12,16 +12,8 @@ export const CATEGORIAS_SERVICOS = [
 
 export const PONTOS_SERVICOS = [
   {
-    id: 'prefeitura-sede',
-    nome: 'Prefeitura Municipal de Central (Sede)',
-    categoria: 'administracao',
-    endereco: 'Praça José de Castro Dourado, 22, Centro, Central - BA',
-    horario: 'Seg–Sex 08h–12h e 13h–17h',
-    consultaMapa: 'Praça José de Castro Dourado, 22, Centro, Central - BA',
-  },
-  {
-    id: 'prefeitura-acm',
-    nome: 'Prefeitura Municipal de Central (Unidade Av. ACM)',
+    id: 'prefeitura',
+    nome: 'Prefeitura Municipal de Central',
     categoria: 'administracao',
     endereco: 'Av. Antônio Carlos Magalhães, 1180, Central - BA',
     horario: 'Seg–Sex 08h–12h e 13h–17h',
@@ -82,6 +74,14 @@ export const PONTOS_SERVICOS = [
     endereco: 'Centro, Central - BA',
     horario: 'Acesso livre',
     consultaMapa: 'Praça José de Castro Dourado, Centro, Central - BA',
+  },
+  {
+    id: 'museu-arqueologico',
+    nome: 'Museu Arqueológico de Central',
+    categoria: 'lazer',
+    endereco: 'Praça do Mercado, Central - BA',
+    horario: 'Horário de visitação: consultar',
+    consultaMapa: 'Museu Arqueológico de Central, Praça do Mercado, Central - BA',
   },
 ]
 
