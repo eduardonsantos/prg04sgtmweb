@@ -1,0 +1,81 @@
+.codigo-barras__celula {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 260px;
+}
+
+.codigo-barras__celula .codigo-barras {
+  flex: 1;
+}
+
+.boleto-valor {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagamento-boleto__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.pagamento-boleto__rotulo {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pagamento-boleto__cabecalho strong {
+  font-size: 0.9rem;
+}
+
+.valores-boleto {
+  display: grid;
+  gap: 0.2rem;
+  margin: 1rem 0;
+}
+
+.valores-boleto > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--border-subtle);
+  font-size: 0.85rem;
+}
+
+.valores-boleto dt {
+  color: var(--text-secondary);
+}
+
+.valores-boleto dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.valores-boleto__total {
+  margin-top: 0.3rem;
+  padding: 0.75rem !important;
+  border: 0 !important;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+}
+
+.valores-boleto__total dt {
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.valores-boleto__total dd {
+  color: var(--color-primary-dark);
+  font-size: 1.05rem;
+}

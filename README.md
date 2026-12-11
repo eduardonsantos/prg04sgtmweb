@@ -24,6 +24,7 @@ O tema usa a paleta inspirada na bandeira de Central-BA, definida em `src/infras
 
 - **React 19** + **Vite**
 - **React Router DOM 6** (rotas protegidas)
+- **Leaflet + React Leaflet** (mapa de serviços urbano)
 - **JavaScript + JSX + CSS** puro (tokens, CSS global e CSS por feature)
 - **API REST** do SGTM (Spring Boot + PostgreSQL) em repositório separado
 
@@ -58,7 +59,7 @@ O arquivo `.env.local` não é versionado. Use `.env.example` como referência.
 
 ### Modo demonstração
 
-Sem a API ligada, clique em **“Entrar em modo demonstração local”** na tela de login. A sessão é gravada em `localStorage` (`sgtm_sessao`) e permite navegar por todas as telas com dados ilustrativos. O perfil usado na demonstração é `ADMIN`; nenhuma chamada real à API é feita nesse modo. Os serviços de usuários, contribuintes e imóveis têm fallback mockado persistido em `sgtm_demonstracao_dados`, o que permite testar listagem, cadastro e edição mesmo offline.
+Sem a API ligada, clique em **“Entrar em modo demonstração local”** na tela de login. A sessão é gravada em `localStorage` (`sgtm_sessao`) e permite navegar por todas as telas com dados ilustrativos. O perfil usado na demonstração é `ADMIN`; nenhuma chamada real à API é feita nesse modo. O estado mockado compartilhado fica em `sgtm_demonstracao_dados` e cobre usuários, contribuintes, imóveis, impostos, lançamentos, boletos e pagamentos. Com ele é possível testar listagem, cadastro, edição, geração de parcelas, baixa de pagamento, estorno e o recálculo dos indicadores do painel.
 
 ## Arquitetura
 
@@ -102,15 +103,34 @@ prg04sgtmweb/
 │   │   │   ├── services/imovel-service.js
 │   │   │   └── styles/imoveis.css
 │   │   ├── impostos/
+│   │   │   ├── components/modal-iptu.jsx
+│   │   │   ├── pages/gerenciar-impostos.jsx
+│   │   │   ├── services/imposto-service.js
+│   │   │   └── styles/impostos.css
 │   │   ├── lancamentos/
+│   │   │   ├── components/
+│   │   │   │   ├── modal-boletos-lancamento.jsx
+│   │   │   │   └── modal-lancamento.jsx
+│   │   │   ├── pages/gerenciar-lancamentos.jsx
+│   │   │   ├── services/lancamento-service.js
+│   │   │   └── styles/lancamentos.css
 │   │   ├── boletos/
+│   │   │   ├── components/modal-pagamento-boleto.jsx
+│   │   │   ├── pages/consultar-boletos.jsx
+│   │   │   ├── services/boleto-service.js
+│   │   │   └── styles/boletos.css
 │   │   ├── pagamentos/
+│   │   │   ├── pages/gerenciar-pagamentos.jsx
+│   │   │   ├── services/pagamento-service.js
+│   │   │   └── styles/pagamentos.css
 │   │   └── mapa-servicos/
 │   │       ├── pages/mapa-servicos.jsx
 │   │       ├── services/mapa-servicos-servico.js
 │   │       └── styles/mapa-servicos.css
 │   └── infrastructure/
-│       ├── api/cliente-http.js
+│       ├── api/
+│       │   ├── cliente-http.js
+│       │   └── resposta-api.js
 │       ├── auth/
 │       │   ├── contexto-autenticacao.jsx
 │       │   ├── contexto.js
@@ -137,6 +157,9 @@ prg04sgtmweb/
 │       │   ├── tokens.css
 │       │   └── global.css
 │       └── utils/
+│           ├── calculo-tributario.js
+│           ├── codigo-barras.js
+│           ├── datas.js
 │           ├── formatadores.js
 │           └── texto.js
 ├── .env.example
@@ -171,9 +194,9 @@ As rotas autenticadas ficam dentro de `LayoutPrincipal` e são protegidas por `R
 | `/` | Painel geral (dashboard) | Todos autenticados |
 | `/contribuintes` | Contribuintes | ADMIN, FISCAL, ATENDENTE |
 | `/imoveis` | Imóveis | ADMIN, FISCAL, ATENDENTE |
-| `/impostos` | Impostos | ADMIN, FISCAL |
-| `/lancamentos` | Lançamentos | ADMIN, FISCAL |
-| `/boletos` | Boletos | ADMIN, FISCAL |
+| `/impostos` | Impostos (consulta para ATENDENTE) | Todos autenticados |
+| `/lancamentos` | Lançamentos (consulta para ATENDENTE) | Todos autenticados |
+| `/boletos` | Boletos (pagamento liberado a todos) | Todos autenticados |
 | `/pagamentos` | Pagamentos | ADMIN, FISCAL, ATENDENTE |
 | `/mapa-servicos` | Mapa de serviços | Todos autenticados |
 | `/usuarios` | Usuários | ADMIN |
@@ -184,7 +207,8 @@ Perfis do sistema: `ADMIN` (administra tudo, incluindo usuários), `FISCAL` (cad
 
 - `contexto-autenticacao.jsx` gerencia a sessão `{ token, nome, nivelAcesso }` no `localStorage`, sob a chave `sgtm_sessao`, e expõe `entrar`, `entrarEmDemonstracao` e `sair`. O hook `useAutenticacao` fica em `use-autenticacao.js`.
 - `rota-protegida.jsx` redireciona visitantes para `/login` e bloqueia perfis sem permissão com a tela de acesso restrito.
-- `cliente-http.js` encapsula o `fetch`, usa `import.meta.env.VITE_API_URL || 'http://localhost:8080'`, envia `Authorization: Bearer <token>`, limpa a sessão e redireciona para `/login` em `401`, e lança `Error(dados?.mensagem || 'Erro na requisição')`.
+- `cliente-http.js` encapsula o `fetch`, usa `import.meta.env.VITE_API_URL || 'http://localhost:8080'`, envia `Authorization: Bearer <token>`, limpa a sessão e redireciona para `/login` em `401`, e lança `Error` com `dados.message` + a lista formatada de `dados.camposInvalidos` quando houver erro de validação.
+- Os services normalizam respostas paginadas do Spring (`content`) para arrays e usam `comFallbackDemonstracao` quando a API está offline ou a sessão é local.
 
 ## Integração com a API
 
@@ -196,13 +220,18 @@ Os serviços de cada feature já apontam para os recursos do back-end do SGTM:
 | Usuários | `GET /usuarios/findall`, `POST /usuarios/save`, `PUT /usuarios/update`, `DELETE /usuarios/delete/{id}` |
 | Contribuintes | `/contribuintes` com `findall`, `save`, `update`, `{id}`, `delete/{id}` |
 | Imóveis | `/imoveis` (+ `GET /imoveis/contribuinte/{id}`) |
-| Impostos | `/impostos` |
-| Lançamentos | `/lancamentos` (+ `GET /lancamentos/imovel/{id}`) |
-| Boletos | `/boletos` (+ `GET /boletos/{id}/valor-atualizado`, `GET /boletos/pendentes`, `GET /boletos/lancamento/{id}`, `PATCH /boletos/{id}/status`) |
-| Pagamentos | `/pagamentos` (+ `GET /pagamentos/usuario/{id}`, `DELETE /pagamentos/delete/{id}` para estorno) |
+| Impostos | `/impostos` com `findall`, `save`, `update`, `delete/{id}` |
+| Lançamentos | `/lancamentos` com `findall`, `imovel/{id}`, `save`, `update`, `delete/{id}` |
+| Boletos | `/boletos` com `findall`, `pendentes`, `lancamento/{id}`, `{id}/valor-atualizado`, `PATCH {id}/status`, `delete/{id}` |
+| Pagamentos | `/pagamentos` com `findall`, `usuario/{id}`, `save`, `delete/{id}` (estorno) |
 | Dashboard | `GET /dashboard/resumo` |
+| Mapa de serviços | Catálogo local de pontos urbanos de Central-BA (Leaflet + OpenStreetMap) |
 
-O dashboard consome `GET /dashboard/resumo` apenas para perfis `ADMIN` e `FISCAL` (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Para `ATENDENTE`, a tela não chama o endpoint e exibe atalhos operacionais, evitando erro 403. Se a API estiver indisponível, o painel exibe dados de demonstração com um aviso, sem quebrar a navegação.
+O dashboard consome `GET /dashboard/resumo` apenas para perfis `ADMIN` e `FISCAL` (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Para `ATENDENTE`, a tela não chama o endpoint e exibe atalhos operacionais, evitando erro 403. No modo demonstração, os totais são recalculados a partir do estado mockado (lançamentos ativos, boletos em aberto, pagamentos aprovados e estornos).
+
+O pagamento de boleto envia apenas `boletoId`, `valorPago` e `dataPagamento` em `POST /pagamentos/save`. O operador é identificado pelo token JWT, nunca por `usuarioId` no payload.
+
+O mapa de serviços usa `L.divIcon` com marcadores nas cores institucionais, centralizado em `[-11.1358, -42.1128]` (zoom `15`), com filtros por categoria e lista lateral sincronizada.
 
 ## Scripts
 

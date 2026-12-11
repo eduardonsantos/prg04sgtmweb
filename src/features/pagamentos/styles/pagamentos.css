@@ -1,0 +1,11 @@
+.pagamento-valor {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo--filtro {
+  min-width: 140px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.88rem;
+}

@@ -18,14 +18,14 @@ const GRUPOS_NAVEGACAO = [
     itens: [
       { rota: '/contribuintes', rotulo: 'Contribuintes', icone: 'contribuintes' },
       { rota: '/imoveis', rotulo: 'Imóveis', icone: 'imoveis' },
-      { rota: '/impostos', rotulo: 'Impostos', icone: 'impostos', perfis: ['ADMIN', 'FISCAL'] },
+      { rota: '/impostos', rotulo: 'Impostos', icone: 'impostos' },
     ],
   },
   {
     titulo: 'Tributação',
     itens: [
-      { rota: '/lancamentos', rotulo: 'Lançamentos', icone: 'lancamentos', perfis: ['ADMIN', 'FISCAL'] },
-      { rota: '/boletos', rotulo: 'Boletos', icone: 'boletos', perfis: ['ADMIN', 'FISCAL'] },
+      { rota: '/lancamentos', rotulo: 'Lançamentos', icone: 'lancamentos' },
+      { rota: '/boletos', rotulo: 'Boletos', icone: 'boletos' },
       { rota: '/pagamentos', rotulo: 'Pagamentos', icone: 'pagamentos' },
     ],
   },

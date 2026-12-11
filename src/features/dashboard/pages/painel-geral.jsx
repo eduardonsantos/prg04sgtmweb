@@ -125,20 +125,18 @@ export function PainelGeral() {
   const podeVerIndicadores = nivelAcesso === 'ADMIN' || nivelAcesso === 'FISCAL'
 
   const [resumo, setResumo] = useState(RESUMO_INICIAL)
-  const [origem, setOrigem] = useState(
-    !podeVerIndicadores ? 'restrito' : modoDemonstracao ? 'demonstracao' : 'carregando',
-  )
+  const [origem, setOrigem] = useState(podeVerIndicadores ? 'carregando' : 'restrito')
 
   const apiOnline = origem === 'api'
   const carregando = origem === 'carregando'
 
   useEffect(() => {
-    if (modoDemonstracao || !podeVerIndicadores) return undefined
+    if (!podeVerIndicadores) return undefined
 
     let ativo = true
 
     obterResumoDashboard()
-      .then((dados) => {
+      .then(({ resumo: dados, origem: origemDados }) => {
         if (!ativo) return
         const normalizado = normalizarResumo(dados)
         if (normalizado) {
@@ -146,7 +144,7 @@ export function PainelGeral() {
             ...normalizado,
             boletosPorStatus: normalizado.boletosPorStatus || RESUMO_INICIAL.boletosPorStatus,
           })
-          setOrigem('api')
+          setOrigem(origemDados)
         }
       })
       .catch(() => {

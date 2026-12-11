@@ -1,4 +1,5 @@
 import { clienteHttp } from '../../../infrastructure/api/cliente-http.js'
+import { extrairLista } from '../../../infrastructure/api/resposta-api.js'
 import { comFallbackDemonstracao } from '../../../infrastructure/demonstracao/apoio-demonstracao.js'
 import { bancoDemonstracao } from '../../../infrastructure/demonstracao/banco-demonstracao.js'
 
@@ -6,14 +7,14 @@ const RECURSO = '/imoveis'
 
 export function listarImoveis() {
   return comFallbackDemonstracao(
-    () => clienteHttp.get(`${RECURSO}/findall`),
+    async () => extrairLista(await clienteHttp.get(`${RECURSO}/findall`)),
     () => bancoDemonstracao.imoveis.listar(),
   )
 }
 
 export function listarImoveisPorContribuinte(idContribuinte) {
   return comFallbackDemonstracao(
-    () => clienteHttp.get(`${RECURSO}/contribuinte/${idContribuinte}`),
+    async () => extrairLista(await clienteHttp.get(`${RECURSO}/contribuinte/${idContribuinte}`)),
     () =>
       bancoDemonstracao.imoveis
         .listar()

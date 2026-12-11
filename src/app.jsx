@@ -8,7 +8,7 @@ import { GerenciarContribuintes } from './features/contribuintes/pages/gerenciar
 import { GerenciarImoveis } from './features/imoveis/pages/gerenciar-imoveis.jsx'
 import { GerenciarImpostos } from './features/impostos/pages/gerenciar-impostos.jsx'
 import { GerenciarLancamentos } from './features/lancamentos/pages/gerenciar-lancamentos.jsx'
-import { GerenciarBoletos } from './features/boletos/pages/gerenciar-boletos.jsx'
+import { ConsultarBoletos } from './features/boletos/pages/consultar-boletos.jsx'
 import { GerenciarPagamentos } from './features/pagamentos/pages/gerenciar-pagamentos.jsx'
 import { MapaServicos } from './features/mapa-servicos/pages/mapa-servicos.jsx'
 
@@ -22,14 +22,11 @@ export function App() {
           <Route index element={<PainelGeral />} />
           <Route path="contribuintes" element={<GerenciarContribuintes />} />
           <Route path="imoveis" element={<GerenciarImoveis />} />
+          <Route path="impostos" element={<GerenciarImpostos />} />
+          <Route path="lancamentos" element={<GerenciarLancamentos />} />
+          <Route path="boletos" element={<ConsultarBoletos />} />
           <Route path="pagamentos" element={<GerenciarPagamentos />} />
           <Route path="mapa-servicos" element={<MapaServicos />} />
-
-          <Route element={<RotaProtegida perfis={['ADMIN', 'FISCAL']} />}>
-            <Route path="impostos" element={<GerenciarImpostos />} />
-            <Route path="lancamentos" element={<GerenciarLancamentos />} />
-            <Route path="boletos" element={<GerenciarBoletos />} />
-          </Route>
 
           <Route element={<RotaProtegida perfis={['ADMIN']} />}>
             <Route path="usuarios" element={<GerenciarUsuarios />} />

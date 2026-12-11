@@ -241,7 +241,7 @@ svg {
 }
 
 .selo--pendente {
-  color: #B45309;
+  color: var(--color-accent-gold);
   background: var(--color-warning-soft);
 }
 
@@ -394,6 +394,29 @@ svg {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.35rem;
+}
+
+.botao--compacto {
+  padding: 0.42rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.campo--compacto {
+  width: auto;
+  padding: 0.42rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.codigo-barras {
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+
+.codigo-barras--compacto {
+  font-size: 0.66rem;
 }
 
 @media (max-width: 640px) {

@@ -3,6 +3,8 @@
  * ou quando a sessão está em modo demonstração local.
  * Os dados persistem no localStorage apenas para facilitar os testes de tela.
  */
+import { gerarCodigoBarras } from '../utils/codigo-barras.js'
+
 const CHAVE_ARMAZENAMENTO = 'sgtm_demonstracao_dados'
 
 const USUARIOS = [
@@ -162,6 +164,125 @@ const IMOVEIS = [
   },
 ]
 
+const IMPOSTOS = [
+  {
+    id: 1,
+    descricao: 'IPTU - Exercício 2026',
+    anoExercicio: 2026,
+    aliquotaTerreno: 0.8,
+    aliquotaConstrucao: 1.2,
+    ativo: true,
+  },
+  {
+    id: 2,
+    descricao: 'IPTU - Exercício 2025',
+    anoExercicio: 2025,
+    aliquotaTerreno: 0.7,
+    aliquotaConstrucao: 1,
+    ativo: false,
+  },
+]
+
+const LANCAMENTOS = [
+  {
+    id: 1,
+    ano: 2026,
+    valorTotalCalculado: 5112,
+    dataLancamento: '2026-01-10',
+    ativo: true,
+    imovelId: 1,
+    imovelInscricao: '01.002.003.0001',
+    impostoId: 1,
+    impostoDescricao: 'IPTU - Exercício 2026',
+    quantidadeBoletos: 4,
+  },
+  {
+    id: 2,
+    ano: 2026,
+    valorTotalCalculado: 1680,
+    dataLancamento: '2026-02-12',
+    ativo: true,
+    imovelId: 3,
+    imovelInscricao: '01.002.004.0003',
+    impostoId: 1,
+    impostoDescricao: 'IPTU - Exercício 2026',
+    quantidadeBoletos: 2,
+  },
+  {
+    id: 3,
+    ano: 2026,
+    valorTotalCalculado: 2480,
+    dataLancamento: '2026-03-05',
+    ativo: true,
+    imovelId: 4,
+    imovelInscricao: '02.003.001.0004',
+    impostoId: 1,
+    impostoDescricao: 'IPTU - Exercício 2026',
+    quantidadeBoletos: 1,
+  },
+]
+
+function criarBoletoInicial({
+  id,
+  lancamentoId,
+  parcela,
+  valorBoleto,
+  dataVencimento,
+  status,
+  imovelId,
+  impostoId,
+  ano = 2026,
+}) {
+  return {
+    id,
+    numeroCodigoBarras: gerarCodigoBarras({
+      lancamentoId,
+      parcela,
+      ano,
+      imovelId,
+      impostoId,
+    }),
+    valorBoleto,
+    dataVencimento,
+    status,
+    ativo: true,
+    lancamentoId,
+  }
+}
+
+const BOLETOS = [
+  criarBoletoInicial({ id: 1, lancamentoId: 1, parcela: 1, valorBoleto: 1278, dataVencimento: '2026-06-10', status: 'PAGO', imovelId: 1, impostoId: 1 }),
+  criarBoletoInicial({ id: 2, lancamentoId: 1, parcela: 2, valorBoleto: 1278, dataVencimento: '2026-07-10', status: 'VENCIDO', imovelId: 1, impostoId: 1 }),
+  criarBoletoInicial({ id: 3, lancamentoId: 1, parcela: 3, valorBoleto: 1278, dataVencimento: '2026-12-10', status: 'VENCIDO', imovelId: 1, impostoId: 1 }),
+  criarBoletoInicial({ id: 4, lancamentoId: 1, parcela: 4, valorBoleto: 1278, dataVencimento: '2027-01-10', status: 'PENDENTE', imovelId: 1, impostoId: 1 }),
+  criarBoletoInicial({ id: 5, lancamentoId: 2, parcela: 1, valorBoleto: 840, dataVencimento: '2026-11-10', status: 'VENCIDO', imovelId: 3, impostoId: 1 }),
+  criarBoletoInicial({ id: 6, lancamentoId: 2, parcela: 2, valorBoleto: 840, dataVencimento: '2027-02-10', status: 'PENDENTE', imovelId: 3, impostoId: 1 }),
+  criarBoletoInicial({ id: 7, lancamentoId: 3, parcela: 1, valorBoleto: 2480, dataVencimento: '2027-03-10', status: 'PENDENTE', imovelId: 4, impostoId: 1 }),
+]
+
+const PAGAMENTOS = [
+  {
+    id: 1,
+    dataPagamento: '2026-06-05',
+    valorPago: 1278,
+    status: 'APROVADO',
+    ativo: true,
+    boletoId: 1,
+    usuarioId: 1,
+    usuarioNome: 'Ana Beatriz Souza',
+  },
+  {
+    id: 2,
+    dataPagamento: '2026-08-01',
+    valorPago: 840,
+    status: 'ESTORNADO',
+    ativo: false,
+    boletoId: 5,
+    usuarioId: 2,
+    usuarioNome: 'Carlos Mendes',
+  },
+]
+
 function clonar(valor) {
   if (typeof structuredClone === 'function') return structuredClone(valor)
   return JSON.parse(JSON.stringify(valor))
@@ -175,13 +296,27 @@ function semSegredos(registro) {
 }
 
 function dadosIniciais() {
-  return clonar({ usuarios: USUARIOS, contribuintes: CONTRIBUINTES, imoveis: IMOVEIS })
+  return clonar({
+    usuarios: USUARIOS,
+    contribuintes: CONTRIBUINTES,
+    imoveis: IMOVEIS,
+    impostos: IMPOSTOS,
+    lancamentos: LANCAMENTOS,
+    boletos: BOLETOS,
+    pagamentos: PAGAMENTOS,
+  })
 }
 
 function lerBanco() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE_ARMAZENAMENTO) || 'null')
-    if (salvo && typeof salvo === 'object') return salvo
+    if (salvo && typeof salvo === 'object') {
+      const iniciais = dadosIniciais()
+      Object.keys(iniciais).forEach((colecao) => {
+        if (!Array.isArray(salvo[colecao])) salvo[colecao] = iniciais[colecao]
+      })
+      return salvo
+    }
   } catch {
     // Em caso de dado corrompido, recomeça com a massa inicial.
   }
@@ -247,4 +382,8 @@ export const bancoDemonstracao = {
   usuarios: criarRepositorio('usuarios'),
   contribuintes: criarRepositorio('contribuintes'),
   imoveis: criarRepositorio('imoveis'),
+  impostos: criarRepositorio('impostos'),
+  lancamentos: criarRepositorio('lancamentos'),
+  boletos: criarRepositorio('boletos'),
+  pagamentos: criarRepositorio('pagamentos'),
 }

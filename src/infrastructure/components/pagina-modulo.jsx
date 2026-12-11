@@ -107,7 +107,9 @@ export function PaginaModulo({
             <p>{descricao}</p>
           </div>
         </div>
-        {acaoCabecalho ?? (
+        {acaoCabecalho !== undefined ? (
+          acaoCabecalho
+        ) : (
           <button
             type="button"
             className="botao botao--primario"

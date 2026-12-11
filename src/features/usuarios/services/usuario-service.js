@@ -1,4 +1,5 @@
 import { clienteHttp } from '../../../infrastructure/api/cliente-http.js'
+import { extrairLista } from '../../../infrastructure/api/resposta-api.js'
 import { comFallbackDemonstracao } from '../../../infrastructure/demonstracao/apoio-demonstracao.js'
 import { bancoDemonstracao } from '../../../infrastructure/demonstracao/banco-demonstracao.js'
 
@@ -6,7 +7,7 @@ const RECURSO = '/usuarios'
 
 export function listarUsuarios() {
   return comFallbackDemonstracao(
-    () => clienteHttp.get(`${RECURSO}/findall`),
+    async () => extrairLista(await clienteHttp.get(`${RECURSO}/findall`)),
     () => bancoDemonstracao.usuarios.listar(),
   )
 }
