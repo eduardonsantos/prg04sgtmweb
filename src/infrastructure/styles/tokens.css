@@ -33,8 +33,8 @@
   --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
 
   /* Dimensões */
-  --sidebar-width: 272px;
-  --sidebar-width-recolhida: 84px;
+  --sidebar-width: 260px;
+  --sidebar-width-recolhida: 72px;
   --header-height: 74px;
   --container-max: 1320px;
 

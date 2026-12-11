@@ -21,11 +21,32 @@
     width var(--transition-base);
 }
 
+.sidebar__topo {
+  position: relative;
+  padding: 1rem 1rem 0.65rem;
+}
+
+.sidebar__botao-menu {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.sidebar__botao-menu:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
 .sidebar__marca {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 1.5rem 1.35rem 0.7rem;
+  padding-top: 2.6rem;
 }
 
 .sidebar__marca strong {
@@ -126,9 +147,13 @@
   width: var(--sidebar-width-recolhida);
 }
 
+.sidebar--recolhida .sidebar__topo {
+  padding-inline: 0.5rem;
+}
+
 .sidebar--recolhida .sidebar__marca {
   justify-content: center;
-  padding: 1.5rem 0.5rem 0.7rem;
+  padding-top: 2.6rem;
 }
 
 .sidebar--recolhida .sidebar__marca > div,
@@ -194,7 +219,7 @@
 }
 
 .cabecalho-principal__menu {
-  display: inline-flex;
+  display: none;
 }
 
 .cabecalho-principal__saudacao > span {
@@ -292,6 +317,10 @@
 
   .sidebar--aberta {
     transform: translateX(0);
+  }
+
+  .cabecalho-principal__menu {
+    display: inline-flex;
   }
 
   .layout-principal__conteudo,

@@ -120,6 +120,15 @@ export function LayoutPrincipal() {
     }
   }
 
+  const rotuloBotaoMenu = ehMobile
+    ? menuAberto
+      ? 'Fechar menu'
+      : 'Abrir menu'
+    : sidebarRecolhida
+      ? 'Expandir menu lateral'
+      : 'Recolher menu lateral'
+  const iconeBotaoMenu = ehMobile && menuAberto ? 'fechar' : 'menu'
+
   return (
     <div
       className={`layout-principal${sidebarRecolhidaVisivel ? ' layout-principal--recolhido' : ''}`}
@@ -130,15 +139,28 @@ export function LayoutPrincipal() {
         }`}
         aria-label="Menu principal"
       >
-        <div className="sidebar__marca">
-          <Brasao tamanho={42} />
-          <div>
-            <strong>SGTM</strong>
-            <span>Tributos municipais</span>
+        <div className="sidebar__topo">
+          <button
+            type="button"
+            className="sidebar__botao-menu botao-icone"
+            aria-label={rotuloBotaoMenu}
+            aria-expanded={ehMobile ? menuAberto : !sidebarRecolhida}
+            title={rotuloBotaoMenu}
+            onClick={alternarMenuLateral}
+          >
+            <Icone nome={iconeBotaoMenu} tamanho={20} />
+          </button>
+
+          <div className="sidebar__marca">
+            <Brasao tamanho={sidebarRecolhidaVisivel ? 26 : 42} />
+            <div>
+              <strong>SGTM</strong>
+              <span>Tributos municipais</span>
+            </div>
           </div>
         </div>
 
-        <div className="sidebar__municipio">
+        <div className="sidebar__municipio" title="Central · Bahia">
           <Icone nome="local" tamanho={15} />
           <span>Central · Bahia</span>
         </div>
@@ -196,19 +218,11 @@ export function LayoutPrincipal() {
             <button
               type="button"
               className="cabecalho-principal__menu botao-icone"
-              aria-label={
-                ehMobile
-                  ? menuAberto
-                    ? 'Fechar menu'
-                    : 'Abrir menu'
-                  : sidebarRecolhida
-                    ? 'Expandir menu lateral'
-                    : 'Recolher menu lateral'
-              }
-              aria-expanded={ehMobile ? menuAberto : !sidebarRecolhida}
-              onClick={alternarMenuLateral}
+              aria-label="Abrir menu"
+              aria-expanded={menuAberto}
+              onClick={() => setMenuAberto(true)}
             >
-              <Icone nome={ehMobile && menuAberto ? 'fechar' : 'menu'} tamanho={20} />
+              <Icone nome="menu" tamanho={20} />
             </button>
 
             <div className="cabecalho-principal__saudacao">
