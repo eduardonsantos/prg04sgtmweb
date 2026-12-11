@@ -8,35 +8,16 @@ import { Icone } from '../components/icone.jsx'
 import { Modal } from '../components/modal.jsx'
 import './layout-principal.css'
 
-const GRUPOS_NAVEGACAO = [
-  {
-    titulo: 'Visão geral',
-    itens: [{ rota: '/', rotulo: 'Painel geral', icone: 'painel', fim: true }],
-  },
-  {
-    titulo: 'Cadastros',
-    itens: [
-      { rota: '/contribuintes', rotulo: 'Contribuintes', icone: 'contribuintes' },
-      { rota: '/imoveis', rotulo: 'Imóveis', icone: 'imoveis' },
-      { rota: '/impostos', rotulo: 'Impostos', icone: 'impostos' },
-    ],
-  },
-  {
-    titulo: 'Tributação',
-    itens: [
-      { rota: '/lancamentos', rotulo: 'Lançamentos', icone: 'lancamentos' },
-      { rota: '/boletos', rotulo: 'Boletos', icone: 'boletos' },
-      { rota: '/pagamentos', rotulo: 'Pagamentos', icone: 'pagamentos' },
-    ],
-  },
-  {
-    titulo: 'Serviços',
-    itens: [{ rota: '/mapa-servicos', rotulo: 'Mapa de serviços', icone: 'mapa' }],
-  },
-  {
-    titulo: 'Administração',
-    itens: [{ rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', perfis: ['ADMIN'] }],
-  },
+const ITENS_NAVEGACAO = [
+  { rota: '/', rotulo: 'Painel Geral', icone: 'painel', fim: true },
+  { rota: '/contribuintes', rotulo: 'Contribuintes', icone: 'contribuintes' },
+  { rota: '/imoveis', rotulo: 'Imóveis', icone: 'imoveis' },
+  { rota: '/impostos', rotulo: 'Impostos', icone: 'impostos' },
+  { rota: '/lancamentos', rotulo: 'Lançamentos', icone: 'lancamentos' },
+  { rota: '/boletos', rotulo: 'Boletos / DAM', icone: 'boletos' },
+  { rota: '/pagamentos', rotulo: 'Pagamentos', icone: 'pagamentos' },
+  { rota: '/mapa-servicos', rotulo: 'Mapa de Serviços', icone: 'mapa' },
+  { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', perfis: ['ADMIN'] },
 ]
 
 const CONSULTA_MOBILE = '(max-width: 768px)'
@@ -63,6 +44,15 @@ function useEhMobile() {
 function ModalInformacoesSistema({ sessao, aoFechar }) {
   return (
     <Modal titulo="Informações do sistema" sobretitulo="SGTM" aoFechar={aoFechar}>
+      <div className="informacoes-sistema__identidade">
+        <Brasao tamanho={56} />
+        <div>
+          <strong>SGTM</strong>
+          <span>Sistema de Gerenciamento de Tributos Municipais</span>
+          <span>Prefeitura Municipal de Central · Bahia</span>
+        </div>
+      </div>
+
       <dl className="lista-informacoes">
         <div>
           <dt>Município</dt>
@@ -70,7 +60,7 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
         </div>
         <div>
           <dt>Versão</dt>
-          <dd>1.0.0 · etapa inicial</dd>
+          <dd>1.2.4</dd>
         </div>
         <div>
           <dt>Perfil da sessão</dt>
@@ -105,20 +95,10 @@ export function LayoutPrincipal() {
   const [modalAberto, setModalAberto] = useState(false)
   const navegar = useNavigate()
 
-  const sidebarRecolhidaVisivel = !ehMobile && sidebarRecolhida
-
-  function aoSair() {
-    sair()
-    navegar('/login', { replace: true })
-  }
-
-  function alternarMenuLateral() {
-    if (ehMobile) {
-      setMenuAberto((aberto) => !aberto)
-    } else {
-      setSidebarRecolhida((recolhida) => !recolhida)
-    }
-  }
+  const recolhidaVisivel = !ehMobile && sidebarRecolhida
+  const itensVisiveis = ITENS_NAVEGACAO.filter(
+    (item) => !item.perfis || item.perfis.includes(sessao?.nivelAcesso),
+  )
 
   const rotuloBotaoMenu = ehMobile
     ? menuAberto
@@ -129,140 +109,161 @@ export function LayoutPrincipal() {
       : 'Recolher menu lateral'
   const iconeBotaoMenu = ehMobile && menuAberto ? 'fechar' : 'menu'
 
+  function alternarMenuLateral() {
+    if (ehMobile) {
+      setMenuAberto((aberto) => !aberto)
+    } else {
+      setMenuAberto(false)
+      setSidebarRecolhida((recolhida) => !recolhida)
+    }
+  }
+
+  function aoSair() {
+    setMenuAberto(false)
+    sair()
+    navegar('/login', { replace: true })
+  }
+
   return (
     <div
-      className={`layout-principal${sidebarRecolhidaVisivel ? ' layout-principal--recolhido' : ''}`}
+      className={`layout-principal${recolhidaVisivel ? ' layout-principal--recolhido' : ''}`}
     >
-      <aside
-        className={`sidebar${ehMobile && menuAberto ? ' sidebar--aberta' : ''}${
-          sidebarRecolhidaVisivel ? ' sidebar--recolhida' : ''
-        }`}
-        aria-label="Menu principal"
-      >
-        <div className="sidebar__topo">
-          <button
-            type="button"
-            className="sidebar__botao-menu botao-icone"
-            aria-label={rotuloBotaoMenu}
-            aria-expanded={ehMobile ? menuAberto : !sidebarRecolhida}
-            title={rotuloBotaoMenu}
-            onClick={alternarMenuLateral}
-          >
-            <Icone nome={iconeBotaoMenu} tamanho={20} />
-          </button>
-
-          <div className="sidebar__marca">
-            <Brasao tamanho={sidebarRecolhidaVisivel ? 26 : 42} />
-            <div>
-              <strong>SGTM</strong>
-              <span>Tributos municipais</span>
+      <header className="topbar-institucional">
+        <div className="topbar-institucional__conteudo">
+          <div className="topbar-institucional__marca">
+            <Brasao tamanho={54} />
+            <div className="topbar-institucional__textos">
+              <span className="topbar-institucional__orgao">
+                Prefeitura Municipal de Central · Bahia
+              </span>
+              <p className="topbar-institucional__titulo">
+                SGTM <span>— Sistema de Gerenciamento de Tributos Municipais</span>
+              </p>
+              <p className="topbar-institucional__secretaria">
+                Secretaria Municipal da Fazenda | Departamento de Tributação e Arrecadação
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="sidebar__municipio" title="Central · Bahia">
-          <Icone nome="local" tamanho={15} />
-          <span>Central · Bahia</span>
-        </div>
-
-        <nav className="sidebar__navegacao">
-          {GRUPOS_NAVEGACAO.map((grupo) => {
-            const itens = grupo.itens.filter(
-              (item) => !item.perfis || item.perfis.includes(sessao?.nivelAcesso),
-            )
-            if (itens.length === 0) return null
-
-            return (
-              <div className="sidebar__grupo" key={grupo.titulo}>
-                <span className="sidebar__grupo-titulo">{grupo.titulo}</span>
-                {itens.map((item) => (
-                  <NavLink
-                    key={item.rota}
-                    to={item.rota}
-                    end={item.fim}
-                    title={item.rotulo}
-                    onClick={() => {
-                      if (ehMobile) setMenuAberto(false)
-                    }}
-                    className={({ isActive }) =>
-                      `sidebar__link${isActive ? ' sidebar__link--ativo' : ''}`
-                    }
-                  >
-                    <Icone nome={item.icone} tamanho={19} />
-                    <span>{item.rotulo}</span>
-                  </NavLink>
-                ))}
+          <div className="topbar-institucional__usuario">
+            <div className="usuario-institucional">
+              <div className="usuario-institucional__dados">
+                <strong>{sessao?.nome || 'Servidor municipal'}</strong>
+                <span>{ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso}</span>
               </div>
-            )
-          })}
-        </nav>
+              <button type="button" className="botao botao--claro" onClick={aoSair}>
+                Sair
+              </button>
+            </div>
 
-        <div className="sidebar__rodape">
-          <span>Versão 1.0.0</span>
-          <span>Central-BA</span>
-        </div>
-      </aside>
-
-      {ehMobile && menuAberto && (
-        <button
-          type="button"
-          className="layout-principal__sobreposicao"
-          aria-label="Fechar menu"
-          onClick={() => setMenuAberto(false)}
-        />
-      )}
-
-      <div className="layout-principal__conteudo">
-        <header className="cabecalho-principal">
-          <div className="cabecalho-principal__inicio">
             <button
               type="button"
-              className="cabecalho-principal__menu botao-icone"
-              aria-label="Abrir menu"
+              className="botao botao--menu"
               aria-expanded={menuAberto}
+              aria-controls="menu-lateral"
               onClick={() => setMenuAberto(true)}
             >
-              <Icone nome="menu" tamanho={20} />
+              <Icone nome="menu" tamanho={18} />
+              Menu
+            </button>
+          </div>
+        </div>
+        <div className="topbar-institucional__faixa" />
+      </header>
+
+      <div className="layout-principal__corpo">
+        <aside
+          id="menu-lateral"
+          className={`sidebar${ehMobile && menuAberto ? ' sidebar--aberta' : ''}${
+            recolhidaVisivel ? ' sidebar--recolhida' : ''
+          }`}
+          aria-label="Menu principal"
+        >
+          <div className="sidebar__topo">
+            <button
+              type="button"
+              className="sidebar__botao-menu botao-icone"
+              aria-label={rotuloBotaoMenu}
+              aria-expanded={ehMobile ? menuAberto : !sidebarRecolhida}
+              title={rotuloBotaoMenu}
+              onClick={alternarMenuLateral}
+            >
+              <Icone nome={iconeBotaoMenu} tamanho={19} />
             </button>
 
-            <div className="cabecalho-principal__saudacao">
-              <span>
-                Olá, <strong>{sessao?.nome || 'servidor'}</strong>
-              </span>
-              <div className="cabecalho-principal__etiquetas">
-                <span className="etiqueta-perfil">
-                  {ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso}
-                </span>
-                {sessao?.demonstracao && <span className="etiqueta-demonstracao">Demonstração</span>}
+            <div className="sidebar__marca">
+              <Brasao tamanho={recolhidaVisivel ? 26 : 40} />
+              <div>
+                <strong>SGTM</strong>
+                <span>Tributos municipais</span>
               </div>
             </div>
           </div>
 
-          <div className="cabecalho-principal__acoes">
-            <button
-              type="button"
-              className="botao botao--fantasma"
-              onClick={() => setModalAberto(true)}
-            >
-              <Icone nome="info" tamanho={18} />
-              <span className="cabecalho-principal__rotulo-acao">Informações</span>
-            </button>
-            <button type="button" className="botao botao--secundario" onClick={aoSair}>
-              <Icone nome="sair" tamanho={18} />
-              <span>Sair</span>
+          <nav className="sidebar__navegacao">
+            {itensVisiveis.map((item) => (
+              <NavLink
+                key={item.rota}
+                to={item.rota}
+                end={item.fim}
+                title={item.rotulo}
+                onClick={() => {
+                  if (ehMobile) setMenuAberto(false)
+                }}
+                className={({ isActive }) =>
+                  `sidebar__link${isActive ? ' sidebar__link--ativo' : ''}`
+                }
+              >
+                <Icone nome={item.icone} tamanho={18} />
+                <span>{item.rotulo}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="sidebar__usuario">
+            <div className="sidebar__usuario-dados">
+              <strong>{sessao?.nome || 'Servidor municipal'}</strong>
+              <span>{ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso}</span>
+            </div>
+            <button type="button" className="botao botao--claro" onClick={aoSair}>
+              <Icone nome="sair" tamanho={15} />
+              Sair
             </button>
           </div>
-        </header>
 
-        <main className="layout-principal__pagina">
+          <div className="sidebar__rodape">
+            <span>SGTM v1.2.4</span>
+            <span>Central-BA</span>
+          </div>
+        </aside>
+
+        {ehMobile && menuAberto && (
+          <button
+            type="button"
+            className="layout-principal__sobreposicao"
+            aria-label="Fechar menu"
+            onClick={() => setMenuAberto(false)}
+          />
+        )}
+
+        <main className="layout-principal__conteudo">
           <Outlet />
         </main>
-
-        <footer className="layout-principal__rodape">
-          <span>SGTM · Sistema de Gestão de Tributos Municipais</span>
-          <span>Prefeitura Municipal de Central · Bahia</span>
-        </footer>
       </div>
+
+      <footer className="rodape-institucional">
+        <div className="rodape-institucional__conteudo">
+          <button
+            type="button"
+            className="rodape-institucional__versao"
+            title="Informações do sistema"
+            onClick={() => setModalAberto(true)}
+          >
+            SGTM v1.2.4
+          </button>
+          <span>Prefeitura Municipal de Central · Bahia — Secretaria da Fazenda</span>
+        </div>
+      </footer>
 
       {modalAberto && (
         <ModalInformacoesSistema sessao={sessao} aoFechar={() => setModalAberto(false)} />

@@ -41,7 +41,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.65rem 0.8rem;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--color-primary-soft);
   color: var(--color-primary-dark);
   font-size: 0.78rem;

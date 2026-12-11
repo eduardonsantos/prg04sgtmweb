@@ -8,12 +8,23 @@ import { obterValorAtualizado } from '../services/boleto-service.js'
 import { registrarPagamento } from '../../pagamentos/services/pagamento-service.js'
 
 const TONS_STATUS = { PAGO: 'pago', PENDENTE: 'pendente', VENCIDO: 'vencido' }
+const MEIOS_PAGAMENTO = {
+  PIX: 'PIX',
+  BOLETO: 'Boleto',
+  DINHEIRO: 'Dinheiro',
+  CARTAO: 'Cartão',
+  TRANSFERENCIA: 'Transferência',
+  BALCAO: 'Balcão',
+}
 
 export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
   const [valor, setValor] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
+  const [dataPagamento, setDataPagamento] = useState(hojeIso())
+  const [meioPagamento, setMeioPagamento] = useState('PIX')
+  const [codigoAutenticacao, setCodigoAutenticacao] = useState('')
 
   useEffect(() => {
     let ativo = true
@@ -38,13 +49,29 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
   async function confirmarPagamento() {
     if (!valor) return
     setErro('')
+
+    if (!dataPagamento) {
+      setErro('Informe a data do pagamento.')
+      return
+    }
+    if (dataPagamento > hojeIso()) {
+      setErro('A data do pagamento não pode ser futura.')
+      return
+    }
+    if (!meioPagamento) {
+      setErro('Selecione o meio de pagamento.')
+      return
+    }
+
     setSalvando(true)
 
     try {
       await registrarPagamento({
         boletoId: boleto.id,
         valorPago: valor.valorTotal,
-        dataPagamento: hojeIso(),
+        dataPagamento,
+        meioPagamento,
+        codigoAutenticacao: codigoAutenticacao.trim() || undefined,
       })
       aoPagar()
       aoFechar()
@@ -69,6 +96,14 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
       )}
 
       <div className="pagamento-boleto__cabecalho">
+        <div>
+          <span className="pagamento-boleto__rotulo">Boleto</span>
+          <strong>#{boleto.id}</strong>
+        </div>
+        <div>
+          <span className="pagamento-boleto__rotulo">Parcela</span>
+          <strong>{boleto.numeroParcela ?? 'Única'}</strong>
+        </div>
         <div>
           <span className="pagamento-boleto__rotulo">Vencimento</span>
           <strong>{formatarData(boleto.dataVencimento)}</strong>
@@ -104,6 +139,46 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
               <dd>{formatarMoeda(valor.valorTotal)}</dd>
             </div>
           </dl>
+
+          <div className="formulario__grade">
+            <label className="grupo-campo">
+              <span className="rotulo">Data do pagamento *</span>
+              <input
+                className="campo"
+                type="date"
+                max={hojeIso()}
+                value={dataPagamento}
+                onChange={(evento) => setDataPagamento(evento.target.value)}
+              />
+            </label>
+
+            <label className="grupo-campo">
+              <span className="rotulo">Meio de pagamento *</span>
+              <select
+                className="campo"
+                value={meioPagamento}
+                onChange={(evento) => setMeioPagamento(evento.target.value)}
+              >
+                {Object.entries(MEIOS_PAGAMENTO).map(([chave, rotulo]) => (
+                  <option key={chave} value={chave}>
+                    {rotulo}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="grupo-campo formulario__campo--largo">
+              <span className="rotulo">Código de autenticação (opcional)</span>
+              <input
+                className="campo"
+                type="text"
+                maxLength={100}
+                value={codigoAutenticacao}
+                onChange={(evento) => setCodigoAutenticacao(evento.target.value)}
+                placeholder="Comprovante, NSU ou identificador da transação"
+              />
+            </label>
+          </div>
 
           <p className="formulario__dica">
             <Icone nome="escudo" tamanho={14} /> O operador do pagamento é identificado pelo token

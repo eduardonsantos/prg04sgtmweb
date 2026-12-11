@@ -199,6 +199,16 @@ export function PainelGeral() {
 
   return (
     <div className="painel-geral">
+      <nav className="trilha-pagina" aria-label="Você está em">
+        <span className="trilha-pagina__item">Início</span>
+        <span className="trilha-pagina__separador" aria-hidden="true">
+          &gt;
+        </span>
+        <span className="trilha-pagina__item">
+          <strong>Painel Geral</strong>
+        </span>
+      </nav>
+
       <header className="painel-geral__cabecalho">
         <div>
           <span className="painel-geral__sobretitulo">Central · Bahia</span>

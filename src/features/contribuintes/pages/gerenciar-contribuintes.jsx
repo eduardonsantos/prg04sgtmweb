@@ -3,6 +3,7 @@ import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.j
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import {
   formatarCpfCnpj,
   formatarTelefone,
@@ -26,6 +27,7 @@ export function GerenciarContribuintes() {
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [busca, setBusca] = useState('')
+  const [situacaoFiltro, setSituacaoFiltro] = useState('TODOS')
   const [modalAberto, setModalAberto] = useState(false)
   const [contribuinteEmEdicao, setContribuinteEmEdicao] = useState(null)
   const [contribuinteImoveis, setContribuinteImoveis] = useState(null)
@@ -63,10 +65,15 @@ export function GerenciarContribuintes() {
         const combinaNome = normalizarTexto(contribuinte.nome).includes(termo)
         const combinaDocumento =
           digitos.length > 0 && somenteDigitos(contribuinte.cpfCnpj).includes(digitos)
-        return combinaNome || combinaDocumento
+        const combinaSituacao =
+          situacaoFiltro === 'TODOS' ||
+          (situacaoFiltro === 'ATIVO'
+            ? contribuinte.ativo !== false
+            : contribuinte.ativo === false)
+        return (combinaNome || combinaDocumento) && combinaSituacao
       })
       .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
-  }, [busca, contribuintes])
+  }, [busca, contribuintes, situacaoFiltro])
 
   function recarregar() {
     setCarregando(true)
@@ -105,6 +112,7 @@ export function GerenciarContribuintes() {
         titulo="Contribuintes"
         descricao="Pessoas físicas e jurídicas vinculadas aos imóveis e tributos do município."
         icone="contribuintes"
+        trilha={['Início', 'Cadastros', 'Contribuintes']}
         acaoCabecalho={
           <button
             type="button"
@@ -133,6 +141,22 @@ export function GerenciarContribuintes() {
             <span className="modulo__contagem">
               <strong>{contribuintesFiltrados.length}</strong> contribuinte(s)
             </span>
+            <label className="modulo__filtro">
+              <span className="sr-only">Situação</span>
+              <select
+                className="campo"
+                value={situacaoFiltro}
+                onChange={(evento) => setSituacaoFiltro(evento.target.value)}
+              >
+                <option value="TODOS">Situação: todas</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="INATIVO">Inativo</option>
+              </select>
+            </label>
+            <button type="button" className="botao botao--primario" onClick={recarregar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
           </>
         }
         alerta={
@@ -150,105 +174,87 @@ export function GerenciarContribuintes() {
           </>
         }
         conteudo={
-          <div className="modulo__tabela-wrapper">
-            {carregando ? (
-              <div className="modulo__vazio">
-                <p>Carregando contribuintes...</p>
-              </div>
-            ) : contribuintesFiltrados.length === 0 ? (
-              <div className="modulo__vazio">
-                <span className="modulo__vazio-icone">
-                  <Icone nome="contribuintes" tamanho={26} />
-                </span>
-                <p>Nenhum contribuinte encontrado.</p>
-              </div>
-            ) : (
-              <table className="modulo__tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Contribuinte</th>
-                    <th scope="col">CPF / CNPJ</th>
-                    <th scope="col">Telefone</th>
-                    <th scope="col">Endereço</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col" className="modulo__acoes-coluna">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {contribuintesFiltrados.map((contribuinte) => (
-                    <tr key={contribuinte.id}>
-                      <td>
-                        <div className="contribuinte-info">
-                          <strong>{contribuinte.nome}</strong>
-                          <span>{contribuinte.email}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="documento-identificacao">
-                          {formatarCpfCnpj(contribuinte.cpfCnpj)}
-                        </span>
-                      </td>
-                      <td>{formatarTelefone(contribuinte.telefone)}</td>
-                      <td>
-                        <span
-                          className="endereco-resumido"
-                          title={`${contribuinte.endereco?.logradouro}, ${contribuinte.endereco?.numero} · ${contribuinte.endereco?.bairro}`}
-                        >
-                          {contribuinte.endereco?.logradouro}, {contribuinte.endereco?.numero}
-                          {contribuinte.endereco?.bairro
-                            ? ` · ${contribuinte.endereco.bairro}`
-                            : ''}
-                        </span>
-                      </td>
-                      <td>
-                        <Selo tom={contribuinte.ativo === false ? 'vencido' : 'pago'}>
-                          {contribuinte.ativo === false ? 'Inativo' : 'Ativo'}
-                        </Selo>
-                      </td>
-                      <td className="modulo__acoes-coluna">
-                        <div className="acoes-tabela">
-                          <button
-                            type="button"
-                            className="botao-icone"
-                            title="Ver imóveis"
-                            aria-label={`Ver imóveis de ${contribuinte.nome}`}
-                            onClick={() => setContribuinteImoveis(contribuinte)}
-                          >
-                            <Icone nome="imoveis" tamanho={16} />
-                          </button>
-                          <button
-                            type="button"
-                            className="botao-icone"
-                            title="Editar contribuinte"
-                            aria-label={`Editar ${contribuinte.nome}`}
-                            onClick={() => {
-                              setContribuinteEmEdicao(contribuinte)
-                              setModalAberto(true)
-                            }}
-                          >
-                            <Icone nome="lapis" tamanho={16} />
-                          </button>
-                          {podeInativar && contribuinte.ativo !== false && (
-                            <button
-                              type="button"
-                              className="botao-icone"
-                              title="Inativar contribuinte"
-                              aria-label={`Inativar ${contribuinte.nome}`}
-                              onClick={() => inativarContribuinte(contribuinte)}
-                            >
-                              <Icone nome="bloqueado" tamanho={16} />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <TabelaFiscal
+            colunas={[
+              {
+                chave: 'nome',
+                rotulo: 'Contribuinte',
+                renderizar: (contribuinte) => (
+                  <div className="contribuinte-info">
+                    <strong>{contribuinte.nome}</strong>
+                    <span>{contribuinte.email}</span>
+                  </div>
+                ),
+              },
+              {
+                chave: 'cpfCnpj',
+                rotulo: 'CPF / CNPJ',
+                renderizar: (contribuinte) => (
+                  <span className="documento-identificacao">
+                    {formatarCpfCnpj(contribuinte.cpfCnpj)}
+                  </span>
+                ),
+              },
+              {
+                chave: 'telefone',
+                rotulo: 'Telefone',
+                renderizar: (contribuinte) => formatarTelefone(contribuinte.telefone),
+              },
+              {
+                chave: 'endereco',
+                rotulo: 'Endereço',
+                renderizar: (contribuinte) => (
+                  <span
+                    className="endereco-resumido"
+                    title={`${contribuinte.endereco?.logradouro}, ${contribuinte.endereco?.numero} · ${contribuinte.endereco?.bairro}`}
+                  >
+                    {contribuinte.endereco?.logradouro}, {contribuinte.endereco?.numero}
+                    {contribuinte.endereco?.bairro
+                      ? ` · ${contribuinte.endereco.bairro}`
+                      : ''}
+                  </span>
+                ),
+              },
+              {
+                chave: 'ativo',
+                rotulo: 'Situação',
+                renderizar: (contribuinte) => (
+                  <Selo tom={contribuinte.ativo === false ? 'vencido' : 'pago'}>
+                    {contribuinte.ativo === false ? 'Inativo' : 'Ativo'}
+                  </Selo>
+                ),
+              },
+            ]}
+            linhas={contribuintesFiltrados}
+            carregando={carregando}
+            mensagemVazia="Nenhum contribuinte encontrado."
+            iconeVazio="contribuintes"
+            tituloCard={(contribuinte) =>
+              `#${contribuinte.id} · ${formatarCpfCnpj(contribuinte.cpfCnpj)}`
+            }
+            acoes={(contribuinte) => [
+              {
+                rotulo: 'Imóveis',
+                icone: 'imoveis',
+                onClick: () => setContribuinteImoveis(contribuinte),
+              },
+              {
+                rotulo: 'Editar',
+                icone: 'lapis',
+                onClick: () => {
+                  setContribuinteEmEdicao(contribuinte)
+                  setModalAberto(true)
+                },
+              },
+              {
+                rotulo: 'Inativar',
+                icone: 'bloqueado',
+                variante: 'perigo',
+                ocultar: !podeInativar || contribuinte.ativo === false,
+                onClick: () => inativarContribuinte(contribuinte),
+              },
+            ]}
+          />
         }
         aviso="A listagem usa GET /contribuintes/findall. O perfil ATENDENTE pode cadastrar e editar, mas não inativar contribuintes."
       />

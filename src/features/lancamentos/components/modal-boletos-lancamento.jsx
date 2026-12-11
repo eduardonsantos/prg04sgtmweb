@@ -75,7 +75,10 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
                 <tr key={boleto.id}>
                   <td>
                     <strong className="tabela__destaque">#{boleto.id}</strong>
-                    <span className="texto-secundario"> · parcela {indice + 1}</span>
+                    <span className="texto-secundario">
+                      {' '}
+                      · parcela {boleto.numeroParcela ?? indice + 1}
+                    </span>
                   </td>
                   <td>
                     <code className="codigo-barras codigo-barras--compacto">

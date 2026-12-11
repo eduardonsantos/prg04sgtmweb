@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { ModalIptu } from '../components/modal-iptu.jsx'
 import {
@@ -29,6 +30,7 @@ export function GerenciarImpostos() {
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [busca, setBusca] = useState('')
+  const [exercicioFiltro, setExercicioFiltro] = useState('TODOS')
   const [modalAberto, setModalAberto] = useState(false)
   const [impostoEmEdicao, setImpostoEmEdicao] = useState(null)
   const [versao, setVersao] = useState(0)
@@ -54,16 +56,26 @@ export function GerenciarImpostos() {
     }
   }, [versao])
 
+  const exercicios = useMemo(
+    () =>
+      [...new Set(impostos.map((imposto) => imposto.anoExercicio).filter(Boolean))].sort(
+        (a, b) => Number(b) - Number(a),
+      ),
+    [impostos],
+  )
+
   const impostosFiltrados = useMemo(() => {
     const termo = normalizarTexto(busca.trim())
     return [...impostos]
       .filter(
         (imposto) =>
           imposto.ativo !== false &&
-          normalizarTexto(`${imposto.descricao} ${imposto.anoExercicio}`).includes(termo),
+          normalizarTexto(`${imposto.descricao} ${imposto.anoExercicio}`).includes(termo) &&
+          (exercicioFiltro === 'TODOS' ||
+            String(imposto.anoExercicio) === exercicioFiltro),
       )
       .sort((a, b) => Number(b.anoExercicio) - Number(a.anoExercicio))
-  }, [busca, impostos])
+  }, [busca, exercicioFiltro, impostos])
 
   function recarregar() {
     setCarregando(true)
@@ -102,6 +114,7 @@ export function GerenciarImpostos() {
         titulo="Impostos"
         descricao="Configuração do IPTU municipal: exercício, alíquota do terreno e alíquota da construção."
         icone="impostos"
+        trilha={['Início', 'Cadastros', 'Impostos']}
         acaoCabecalho={
           podeGerenciar ? (
             <button
@@ -132,6 +145,25 @@ export function GerenciarImpostos() {
             <span className="modulo__contagem">
               <strong>{impostosFiltrados.length}</strong> imposto(s) ativo(s)
             </span>
+            <label className="modulo__filtro">
+              <span className="sr-only">Exercício</span>
+              <select
+                className="campo"
+                value={exercicioFiltro}
+                onChange={(evento) => setExercicioFiltro(evento.target.value)}
+              >
+                <option value="TODOS">Exercício: todos</option>
+                {exercicios.map((exercicio) => (
+                  <option key={exercicio} value={exercicio}>
+                    {exercicio}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="botao botao--primario" onClick={recarregar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
           </>
         }
         alerta={
@@ -154,86 +186,62 @@ export function GerenciarImpostos() {
           </>
         }
         conteudo={
-          <div className="modulo__tabela-wrapper">
-            {carregando ? (
-              <div className="modulo__vazio">
-                <p>Carregando impostos...</p>
-              </div>
-            ) : impostosFiltrados.length === 0 ? (
-              <div className="modulo__vazio">
-                <span className="modulo__vazio-icone">
-                  <Icone nome="impostos" tamanho={26} />
-                </span>
-                <p>Nenhum imposto ativo encontrado.</p>
-              </div>
-            ) : (
-              <table className="modulo__tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Descrição</th>
-                    <th scope="col">Exercício</th>
-                    <th scope="col">Alíq. terreno</th>
-                    <th scope="col">Alíq. construção</th>
-                    {podeGerenciar && (
-                      <th scope="col" className="modulo__acoes-coluna">
-                        Ações
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {impostosFiltrados.map((imposto) => (
-                    <tr key={imposto.id}>
-                      <td>
-                        <div className="imposto-info">
-                          <strong>{imposto.descricao}</strong>
-                          <span>ID {imposto.id}</span>
-                        </div>
-                      </td>
-                      <td>{imposto.anoExercicio}</td>
-                      <td>
-                        <span className="percentual">
-                          {formatarPercentual(imposto.aliquotaTerreno)}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="percentual">
-                          {formatarPercentual(imposto.aliquotaConstrucao)}
-                        </span>
-                      </td>
-                      {podeGerenciar && (
-                        <td className="modulo__acoes-coluna">
-                          <div className="acoes-tabela">
-                            <button
-                              type="button"
-                              className="botao-icone"
-                              title="Editar imposto"
-                              aria-label={`Editar ${imposto.descricao}`}
-                              onClick={() => {
-                                setImpostoEmEdicao(imposto)
-                                setModalAberto(true)
-                              }}
-                            >
-                              <Icone nome="lapis" tamanho={16} />
-                            </button>
-                            <button
-                              type="button"
-                              className="botao-icone"
-                              title="Inativar imposto"
-                              aria-label={`Inativar ${imposto.descricao}`}
-                              onClick={() => inativarImposto(imposto)}
-                            >
-                              <Icone nome="bloqueado" tamanho={16} />
-                            </button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <TabelaFiscal
+            colunas={[
+              {
+                chave: 'descricao',
+                rotulo: 'Descrição',
+                renderizar: (imposto) => (
+                  <div className="imposto-info">
+                    <strong>{imposto.descricao}</strong>
+                    <span>ID {imposto.id}</span>
+                  </div>
+                ),
+              },
+              { chave: 'anoExercicio', rotulo: 'Exercício' },
+              {
+                chave: 'aliquotaTerreno',
+                rotulo: 'Alíq. terreno',
+                renderizar: (imposto) => (
+                  <span className="percentual">{formatarPercentual(imposto.aliquotaTerreno)}</span>
+                ),
+              },
+              {
+                chave: 'aliquotaConstrucao',
+                rotulo: 'Alíq. construção',
+                renderizar: (imposto) => (
+                  <span className="percentual">
+                    {formatarPercentual(imposto.aliquotaConstrucao)}
+                  </span>
+                ),
+              },
+            ]}
+            linhas={impostosFiltrados}
+            carregando={carregando}
+            mensagemVazia="Nenhum imposto ativo encontrado."
+            iconeVazio="impostos"
+            tituloCard={(imposto) => `#${imposto.id} · ${imposto.descricao}`}
+            acoes={(imposto) =>
+              podeGerenciar
+                ? [
+                    {
+                      rotulo: 'Editar',
+                      icone: 'lapis',
+                      onClick: () => {
+                        setImpostoEmEdicao(imposto)
+                        setModalAberto(true)
+                      },
+                    },
+                    {
+                      rotulo: 'Inativar',
+                      icone: 'bloqueado',
+                      variante: 'perigo',
+                      onClick: () => inativarImposto(imposto),
+                    },
+                  ]
+                : []
+            }
+          />
         }
         aviso="A listagem usa GET /impostos/findall. Ações de cadastro e inativação exigem perfil ADMIN ou FISCAL."
       />

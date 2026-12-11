@@ -57,6 +57,7 @@ export function MapaServicos() {
       titulo="Mapa de serviços"
       descricao="Pontos de atendimento público de Central-BA: administração, saúde, educação e lazer em um só lugar."
       icone="mapa"
+      trilha={['Início', 'Serviços', 'Mapa de Serviços']}
       acaoCabecalho={null}
       ferramentas={
         <>

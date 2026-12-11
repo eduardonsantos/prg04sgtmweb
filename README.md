@@ -70,9 +70,9 @@ O projeto segue **Package by Feature + Infrastructure**:
 
 ```
 prg04sgtmweb/
-├── public/
-│   └── brasao-central-ba.svg        # Favicon / identidade
 ├── src/
+│   ├── assets/
+│   │   └── brasao-central.png       # Brasão oficial de Central-BA
 │   ├── app.jsx                      # Rotas da aplicação
 │   ├── main.jsx                     # Entrada (Router + Auth + estilos)
 │   ├── features/
@@ -186,7 +186,7 @@ Dentro dos arquivos:
 
 ## Rotas e perfis
 
-As rotas autenticadas ficam dentro de `LayoutPrincipal` e são protegidas por `RotaProtegida`. O menu lateral é filtrado pelo `nivelAcesso` da sessão.
+As rotas autenticadas ficam dentro de `LayoutPrincipal` e são protegidas por `RotaProtegida`. O menu de navegação é filtrado pelo `nivelAcesso` da sessão.
 
 | Rota | Tela | Perfis permitidos |
 | --- | --- | --- |

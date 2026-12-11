@@ -19,6 +19,35 @@
   font-variant-numeric: tabular-nums;
 }
 
+.confirmacao-debitos {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-sm);
+  background: #FFFBEB;
+}
+
+.confirmacao-debitos label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: #92400E;
+  font-size: 0.8rem;
+}
+
+.confirmacao-debitos input {
+  margin-top: 0.2rem;
+}
+
+.confirmacao-debitos code {
+  padding: 0.05rem 0.25rem;
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  font-size: 0.7rem;
+}
+
 .previa-valor {
   display: grid;
   gap: 0.35rem;

@@ -4,6 +4,72 @@
   font-variant-numeric: tabular-nums;
 }
 
+.pagamento-meio {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.pagamento-meio strong {
+  color: var(--text-primary);
+  font-size: 0.74rem;
+}
+
+.pagamento-meio span {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.pagamento-status {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.pagamento-status__estorno {
+  display: grid;
+  gap: 0.02rem;
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+}
+
+.estorno-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-soft);
+}
+
+.estorno-resumo > div {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.estorno-resumo span {
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.estorno-resumo strong {
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .estorno-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .pagamento-boleto__cabecalho {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .campo--filtro {
   min-width: 140px;
   padding: 0.55rem 0.7rem;

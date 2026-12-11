@@ -33,7 +33,14 @@ function enderecoDoImovel(imovel) {
   }
 }
 
-export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
+export function ModalImovel({
+  imovel,
+  contribuintes,
+  possuiDebitosEmAberto = false,
+  podeAlterarContribuinte = true,
+  aoFechar,
+  aoSalvar,
+}) {
   const editando = Boolean(imovel?.id)
   const [formulario, setFormulario] = useState({
     inscricaoImobiliaria: imovel?.inscricaoImobiliaria || '',
@@ -43,6 +50,7 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
     contribuinteId: imovel?.contribuinteId ? String(imovel.contribuinteId) : '',
     endereco: enderecoDoImovel(imovel),
   })
+  const [transferirComDebitos, setTransferirComDebitos] = useState(false)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
 
@@ -51,6 +59,11 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
   const valorCalculado = areaTerreno * VALOR_M2_TERRENO + areaConstruida * VALOR_M2_CONSTRUCAO
   const valorManual = Number(formulario.valorVenalManual) || 0
   const valorEfetivo = valorManual > 0 ? valorManual : valorCalculado
+  const contribuinteAlterado =
+    editando &&
+    String(formulario.contribuinteId) !== String(imovel?.contribuinteId ?? '')
+  const exibirConfirmacaoDebitos =
+    contribuinteAlterado && possuiDebitosEmAberto && podeAlterarContribuinte
 
   function alterar(campo, valor) {
     setFormulario((atual) => ({ ...atual, [campo]: valor }))
@@ -68,7 +81,9 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
     if (!formulario.contribuinteId) return 'Selecione o contribuinte proprietário.'
     if (areaTerreno <= 0) return 'A área do terreno deve ser maior que zero.'
     if (areaConstruida < 0) return 'A área construída não pode ser negativa.'
-    if (valorEfetivo <= 0) return 'Informe o valor venal ou as áreas para calculá-lo.'
+    if (valorManual <= 0 && valorCalculado <= 0) {
+      return 'Informe o valor venal ou ao menos uma área maior que zero.'
+    }
     if (!formulario.endereco.logradouro.trim()) return 'Informe o logradouro do imóvel.'
     if (!formulario.endereco.numero.trim()) return 'Informe o número do imóvel.'
     if (!formulario.endereco.bairro.trim()) return 'Informe o bairro do imóvel.'
@@ -94,7 +109,7 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
         inscricaoImobiliaria: formulario.inscricaoImobiliaria.trim(),
         areaTerreno,
         areaConstruida,
-        valorVenal: valorEfetivo,
+        valorVenal: valorManual > 0 ? valorManual : null,
         contribuinteId: Number(formulario.contribuinteId),
         endereco: {
           logradouro: formulario.endereco.logradouro.trim(),
@@ -108,6 +123,9 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
       }
 
       if (editando) dados.id = imovel.id
+      if (exibirConfirmacaoDebitos && transferirComDebitos) {
+        dados.transferirComDebitos = true
+      }
 
       await aoSalvar(dados)
       aoFechar()
@@ -151,6 +169,7 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
               className="campo"
               value={formulario.contribuinteId}
               onChange={(evento) => alterar('contribuinteId', evento.target.value)}
+              disabled={editando && !podeAlterarContribuinte}
             >
               <option value="">Selecione um contribuinte ativo...</option>
               {contribuintes.map((contribuinte) => (
@@ -159,6 +178,11 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
                 </option>
               ))}
             </select>
+            {editando && !podeAlterarContribuinte && (
+              <span className="formulario__dica">
+                Somente perfis ADMIN ou FISCAL podem alterar o proprietário do imóvel.
+              </span>
+            )}
             {contribuintes.length === 0 && (
               <span className="formulario__dica">
                 Nenhum contribuinte ativo disponível. Cadastre um contribuinte antes de criar o
@@ -166,6 +190,26 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
               </span>
             )}
           </label>
+
+          {exibirConfirmacaoDebitos && (
+            <div className="confirmacao-debitos formulario__campo--largo">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={transferirComDebitos}
+                  onChange={(evento) => setTransferirComDebitos(evento.target.checked)}
+                />
+                <span>
+                  Este imóvel possui débitos em aberto. Confirmo a transferência de propriedade
+                  mesmo assim.
+                </span>
+              </label>
+              <p className="formulario__dica">
+                O back-end exige <code>transferirComDebitos=true</code> quando há boletos em
+                aberto para o imóvel.
+              </p>
+            </div>
+          )}
 
           <label className="grupo-campo">
             <span className="rotulo">Área do terreno (m²) *</span>
@@ -202,7 +246,7 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
               step="0.01"
               value={formulario.valorVenalManual}
               onChange={(evento) => alterar('valorVenalManual', evento.target.value)}
-              placeholder="Deixe em branco para calcular pelas áreas"
+              placeholder="Deixe em branco para o back-end calcular via PGV"
             />
           </label>
         </div>
@@ -210,7 +254,7 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
         <div className="previa-valor" aria-live="polite">
           <div className="previa-valor__linha">
             <span className="previa-valor__rotulo">
-              {valorManual > 0 ? 'Valor venal informado' : 'Valor venal calculado'}
+              {valorManual > 0 ? 'Valor venal informado' : 'Valor venal estimado (PGV)'}
             </span>
             <strong className="previa-valor__valor">{formatarMoeda(valorEfetivo)}</strong>
           </div>
@@ -218,9 +262,13 @@ export function ModalImovel({ imovel, contribuintes, aoFechar, aoSalvar }) {
             Cálculo estimado: área do terreno × R$ 500,00 + área construída × R$ 800,00 ={' '}
             {formatarMoeda(valorCalculado)}
           </p>
-          {valorManual > 0 && (
+          {valorManual > 0 ? (
             <span className="previa-valor__manual">
               O valor manual prevalece sobre o cálculo automático.
+            </span>
+          ) : (
+            <span className="previa-valor__manual">
+              Sem valor manual, a API calcula o valor venal pelas áreas (PGV por m²).
             </span>
           )}
         </div>

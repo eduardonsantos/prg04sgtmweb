@@ -11,119 +11,85 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 3rem;
-  overflow: hidden;
-  padding: clamp(2rem, 5vw, 4.5rem);
+  gap: 2.5rem;
+  padding: clamp(2rem, 5vw, 4rem);
+  border-bottom: 3px solid var(--color-gold);
+  background: var(--color-navy);
   color: #FFFFFF;
-  background:
-    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.14), transparent 42%),
-    linear-gradient(145deg, var(--color-primary-dark), var(--color-primary) 56%, #0A5FBE);
-}
-
-.login__apresentacao::before {
-  content: "";
-  position: absolute;
-  right: -80px;
-  bottom: -120px;
-  width: 360px;
-  height: 360px;
-  border: 60px solid rgba(255, 255, 255, 0.06);
-  border-radius: 50%;
-}
-
-.login__apresentacao::after {
-  content: "";
-  position: absolute;
-  top: -120px;
-  right: -80px;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: rgba(217, 119, 6, 0.18);
-  filter: blur(10px);
 }
 
 .login__marca {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .login__marca strong {
   display: block;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  letter-spacing: 0.18em;
+  font-size: 1.35rem;
+  letter-spacing: 0.16em;
 }
 
 .login__marca span {
   display: block;
   margin-top: 0.1rem;
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 0.78rem;
-  letter-spacing: 0.03em;
+  color: #94A3B8;
+  font-size: 0.72rem;
 }
 
 .login__titulo {
-  position: relative;
-  z-index: 1;
-  max-width: 540px;
+  max-width: 560px;
 }
 
 .login__sobretitulo {
-  margin-bottom: 0.9rem;
-  color: #FCD34D;
-  font-size: 0.72rem;
+  margin-bottom: 0.8rem;
+  color: var(--color-gold);
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .login__titulo h1 {
-  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
   letter-spacing: -0.03em;
-  line-height: 1.08;
+  line-height: 1.12;
 }
 
 .login__titulo h1 span {
-  color: #FCD34D;
+  color: var(--color-gold);
 }
 
 .login__titulo > p:not(.login__sobretitulo) {
   max-width: 460px;
-  margin-top: 1.15rem;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 0.98rem;
+  margin-top: 1rem;
+  color: #CBD5E1;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 
 .login__destaques {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.6rem;
+  gap: 0.45rem;
+  margin-top: 1.35rem;
 }
 
 .login__destaques li {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.09);
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 0.76rem;
+  gap: 0.4rem;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  color: #E2E8F0;
+  font-size: 0.72rem;
 }
 
 .login__rodape {
-  position: relative;
-  z-index: 1;
-  color: rgba(255, 255, 255, 0.56);
-  font-size: 0.76rem;
-  letter-spacing: 0.02em;
+  color: #64748B;
+  font-size: 0.72rem;
 }
 
 /* Formulário */
@@ -136,48 +102,49 @@
 
 .login__cartao {
   width: min(440px, 100%);
-  padding: clamp(1.75rem, 4vw, 2.75rem);
+  padding: clamp(1.6rem, 4vw, 2.5rem);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-sm);
   background: var(--bg-card);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .login__selo {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-  padding: 0.28rem 0.65rem;
-  border-radius: var(--radius-full);
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--color-primary-100);
+  border-radius: var(--radius-sm);
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .login__cabecalho h2 {
-  font-size: 1.6rem;
-  letter-spacing: -0.03em;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
 }
 
 .login__cabecalho p {
-  margin-top: 0.45rem;
+  margin-top: 0.35rem;
   color: var(--text-secondary);
-  font-size: 0.92rem;
-  line-height: 1.55;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .login__erro {
-  margin-top: 1.1rem;
+  margin-top: 1rem;
 }
 
 .login__formulario {
   display: grid;
-  gap: 1.1rem;
-  margin-top: 1.7rem;
+  gap: 0.95rem;
+  margin-top: 1.35rem;
 }
 
 .login__campo-senha {
@@ -186,34 +153,34 @@
 }
 
 .login__campo-senha .campo {
-  padding-right: 2.7rem;
+  padding-right: 2.5rem;
 }
 
 .login__mostrar-senha {
   position: absolute;
   top: 50%;
-  right: 0.35rem;
-  padding: 0.35rem;
+  right: 0.25rem;
+  padding: 0.3rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   transform: translateY(-50%);
 }
 
 .login__mostrar-senha:hover {
-  color: var(--color-primary);
   background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .login__alternativa {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 1.5rem 0 1rem;
-  color: var(--text-secondary);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
+  gap: 0.7rem;
+  margin: 1.2rem 0 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -226,9 +193,9 @@
 }
 
 .login__demo p {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
   color: var(--text-secondary);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 
@@ -236,10 +203,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  margin-top: 1.4rem;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
+  gap: 0.3rem;
+  margin-top: 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.68rem;
 }
 
 @media (max-width: 900px) {
@@ -248,13 +215,12 @@
   }
 
   .login__apresentacao {
-    min-height: auto;
-    gap: 1.5rem;
-    padding: 1.75rem 1.25rem;
+    gap: 1.25rem;
+    padding: 1.5rem 1.15rem;
   }
 
   .login__titulo h1 {
-    font-size: clamp(1.5rem, 6vw, 2rem);
+    font-size: clamp(1.4rem, 6vw, 1.9rem);
   }
 
   .login__titulo > p:not(.login__sobretitulo) {
@@ -262,7 +228,7 @@
   }
 
   .login__destaques {
-    margin-top: 1rem;
+    margin-top: 0.9rem;
   }
 
   .login__rodape {
@@ -270,12 +236,11 @@
   }
 
   .login__painel {
-    padding: 1.5rem 1rem 2.75rem;
+    padding: 1.25rem 0.85rem 2.25rem;
   }
 
   .login__cartao {
-    padding: 1.5rem;
-    border-radius: var(--radius-lg);
+    padding: 1.35rem;
   }
 }
 

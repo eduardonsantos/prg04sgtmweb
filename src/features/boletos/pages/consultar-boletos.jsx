@@ -3,6 +3,7 @@ import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.j
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
@@ -154,6 +155,7 @@ export function ConsultarBoletos() {
         titulo="Boletos"
         descricao="Consulta dos débitos emitidos, códigos de barras, valores atualizados e baixa de pagamentos."
         icone="boletos"
+        trilha={['Início', 'Tributação', 'Boletos / DAM']}
         acaoCabecalho={null}
         ferramentas={
           <>
@@ -199,6 +201,10 @@ export function ConsultarBoletos() {
             <span className="modulo__contagem">
               <strong>{boletosFiltrados.length}</strong> boleto(s)
             </span>
+            <button type="button" className="botao botao--primario" onClick={recarregar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
           </>
         }
         alerta={
@@ -216,98 +222,102 @@ export function ConsultarBoletos() {
           </>
         }
         conteudo={
-          <div className="modulo__tabela-wrapper">
-            {carregando ? (
-              <div className="modulo__vazio">
-                <p>Carregando boletos...</p>
-              </div>
-            ) : boletosFiltrados.length === 0 ? (
-              <div className="modulo__vazio">
-                <span className="modulo__vazio-icone">
-                  <Icone nome="boletos" tamanho={26} />
-                </span>
-                <p>Nenhum boleto encontrado com os filtros atuais.</p>
-              </div>
-            ) : (
-              <table className="modulo__tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Boleto</th>
-                    <th scope="col">Inscrição</th>
-                    <th scope="col">Código de barras</th>
-                    <th scope="col">Valor</th>
-                    <th scope="col">Vencimento</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" className="modulo__acoes-coluna">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {boletosFiltrados.map((boleto) => (
-                    <tr key={boleto.id}>
-                      <td>
-                        <strong className="tabela__destaque">#{boleto.id}</strong>
-                      </td>
-                      <td>{inscricaoDoBoleto(boleto)}</td>
-                      <td>
-                        <div className="codigo-barras__celula">
-                          <code className="codigo-barras">{boleto.numeroCodigoBarras}</code>
-                          <button
-                            type="button"
-                            className="botao-icone"
-                            title="Copiar código de barras"
-                            aria-label={`Copiar código de barras do boleto ${boleto.id}`}
-                            onClick={() => copiarCodigo(boleto)}
-                          >
-                            <Icone
-                              nome={codigoCopiado === boleto.id ? 'check' : 'copiar'}
-                              tamanho={15}
-                            />
-                          </button>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="boleto-valor">{formatarMoeda(boleto.valorBoleto)}</span>
-                      </td>
-                      <td>{formatarData(boleto.dataVencimento)}</td>
-                      <td>
-                        <Selo tom={TONS_STATUS[boleto.status] || 'neutro'}>
-                          {boleto.status}
-                        </Selo>
-                      </td>
-                      <td className="modulo__acoes-coluna">
-                        <div className="acoes-tabela">
-                          {(boleto.status === 'PENDENTE' || boleto.status === 'VENCIDO') && (
-                            <button
-                              type="button"
-                              className="botao botao--secundario botao--compacto"
-                              onClick={() => setBoletoPagamento(boleto)}
-                            >
-                              <Icone nome="cifrao" tamanho={15} />
-                              Registrar Pagamento
-                            </button>
-                          )}
-
-                          {podeGerenciar && boleto.status !== 'PAGO' && (
-                            <select
-                              className="campo campo--compacto"
-                              value={boleto.status}
-                              aria-label={`Alterar status do boleto ${boleto.id}`}
-                              onChange={(evento) => trocarStatus(boleto, evento.target.value)}
-                            >
-                              <option value="PENDENTE">PENDENTE</option>
-                              <option value="VENCIDO">VENCIDO</option>
-                            </select>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <TabelaFiscal
+            colunas={[
+              {
+                chave: 'id',
+                rotulo: 'Boleto',
+                renderizar: (boleto) => (
+                  <strong className="tabela__destaque">#{boleto.id}</strong>
+                ),
+              },
+              {
+                chave: 'numeroParcela',
+                rotulo: 'Parcela',
+                renderizar: (boleto) => boleto.numeroParcela ?? 'Única',
+              },
+              {
+                chave: 'lancamentoId',
+                rotulo: 'Inscrição',
+                renderizar: (boleto) => inscricaoDoBoleto(boleto),
+              },
+              {
+                chave: 'numeroCodigoBarras',
+                rotulo: 'Código de barras',
+                renderizar: (boleto) => (
+                  <div className="codigo-barras__celula">
+                    <code className="codigo-barras">{boleto.numeroCodigoBarras}</code>
+                    <button
+                      type="button"
+                      className="botao-tabela"
+                      title="Copiar código de barras"
+                      aria-label={`Copiar código de barras do boleto ${boleto.id}`}
+                      onClick={() => copiarCodigo(boleto)}
+                    >
+                      <Icone
+                        nome={codigoCopiado === boleto.id ? 'check' : 'copiar'}
+                        tamanho={13}
+                      />
+                      {codigoCopiado === boleto.id ? 'Copiado' : 'Copiar'}
+                    </button>
+                  </div>
+                ),
+              },
+              {
+                chave: 'valorBoleto',
+                rotulo: 'Valor',
+                renderizar: (boleto) => (
+                  <span className="boleto-valor">{formatarMoeda(boleto.valorBoleto)}</span>
+                ),
+              },
+              {
+                chave: 'dataVencimento',
+                rotulo: 'Vencimento',
+                renderizar: (boleto) => formatarData(boleto.dataVencimento),
+              },
+              {
+                chave: 'status',
+                rotulo: 'Status',
+                renderizar: (boleto) => (
+                  <Selo tom={TONS_STATUS[boleto.status] || 'neutro'}>{boleto.status}</Selo>
+                ),
+              },
+            ]}
+            linhas={boletosFiltrados}
+            carregando={carregando}
+            mensagemVazia="Nenhum boleto encontrado com os filtros atuais."
+            iconeVazio="boletos"
+            tituloCard={(boleto) => `#${boleto.id} · ${inscricaoDoBoleto(boleto)}`}
+            acoes={(boleto) => [
+              ...(boleto.status === 'PENDENTE' || boleto.status === 'VENCIDO'
+                ? [
+                    {
+                      rotulo: 'Registrar Pagamento',
+                      icone: 'cifrao',
+                      variante: 'primario',
+                      onClick: () => setBoletoPagamento(boleto),
+                    },
+                  ]
+                : []),
+              ...(podeGerenciar && boleto.status !== 'PAGO'
+                ? [
+                    {
+                      elemento: (
+                        <select
+                          className="campo campo--compacto"
+                          value={boleto.status}
+                          aria-label={`Alterar status do boleto ${boleto.id}`}
+                          onChange={(evento) => trocarStatus(boleto, evento.target.value)}
+                        >
+                          <option value="PENDENTE">PENDENTE</option>
+                          <option value="VENCIDO">VENCIDO</option>
+                        </select>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         }
         aviso="Código de barras com 44 dígitos em layout simulado. O atalho Pendentes/vencidos usa GET /boletos/pendentes e complementa os boletos VENCIDOS já listados."
       />

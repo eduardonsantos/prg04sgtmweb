@@ -1,54 +1,12 @@
 import { useMemo, useState } from 'react'
+import { CelulaTabela } from './celula-tabela.jsx'
 import { Icone } from './icone.jsx'
-import { Selo } from './selo.jsx'
-import { formatarData, formatarMoeda, formatarNumero } from '../utils/formatadores.js'
 import { normalizarTexto } from '../utils/texto.js'
 import './pagina-modulo.css'
 
-function tomDoStatus(valor) {
-  const palavras = normalizarTexto(valor).split(/[^a-z]+/).filter(Boolean)
-  if (palavras.some((palavra) => ['pago', 'quitado', 'ativo', 'confirmado', 'concluido', 'disponivel'].includes(palavra))) {
-    return 'pago'
-  }
-  if (palavras.some((palavra) => ['vencido', 'cancelado', 'inativo', 'estornado', 'bloqueado'].includes(palavra))) {
-    return 'vencido'
-  }
-  if (palavras.some((palavra) => ['pendente', 'aberto', 'emitido', 'aguardando', 'analise'].includes(palavra))) {
-    return 'pendente'
-  }
-  if (palavras.some((palavra) => ['isento', 'administrativo', 'informativo'].includes(palavra))) {
-    return 'info'
-  }
-  return 'neutro'
-}
-
-function renderizarValor(linha, coluna) {
-  const bruto = linha[coluna.chave]
-
-  if (coluna.renderizar) return coluna.renderizar(linha)
-
-  switch (coluna.tipo) {
-    case 'moeda':
-      return formatarMoeda(bruto)
-    case 'data':
-      return formatarData(bruto)
-    case 'numero':
-      return formatarNumero(bruto)
-    case 'status':
-      return <Selo tom={tomDoStatus(bruto)}>{bruto}</Selo>
-    case 'destaque':
-      return <strong className="tabela__destaque">{bruto}</strong>
-    case 'documento':
-      return <span className="tabela__documento">{bruto}</span>
-    default:
-      return bruto ?? '—'
-  }
-}
-
 /**
- * Página-base dos módulos de cadastro.
- * Entrega cabeçalho, busca, filtros, tabela e ação de novo cadastro já estruturados,
- * pronta para receber os formulários e a integração com a API.
+ * Estrutura-base das telas do SGTM: trilha, cabeçalho da página,
+ * barra de filtros fiscais e área de conteúdo.
  */
 export function PaginaModulo({
   titulo,
@@ -65,6 +23,8 @@ export function PaginaModulo({
   acaoCabecalho,
   ferramentas,
   conteudo,
+  trilha,
+  aoFiltrar,
   children,
 }) {
   const [busca, setBusca] = useState('')
@@ -89,6 +49,7 @@ export function PaginaModulo({
   }, [busca, linhas, filtros, valoresFiltro])
 
   const temFiltrosAtivos = Boolean(busca) || Object.values(valoresFiltro).some(Boolean)
+  const caminho = trilha?.length ? trilha : ['Início', titulo]
 
   function limparFiltros() {
     setBusca('')
@@ -97,22 +58,38 @@ export function PaginaModulo({
 
   return (
     <section className="modulo">
+      <nav className="trilha-pagina" aria-label="Você está em">
+        {caminho.map((item, indice) => (
+          <span key={`${item}-${indice}`} className="trilha-pagina__item">
+            {indice > 0 && (
+              <span className="trilha-pagina__separador" aria-hidden="true">
+                &gt;
+              </span>
+            )}
+            {indice === caminho.length - 1 ? <strong>{item}</strong> : <span>{item}</span>}
+          </span>
+        ))}
+      </nav>
+
       <header className="modulo__cabecalho">
         <div className="modulo__identidade">
-          <span className="modulo__icone">
-            <Icone nome={icone} tamanho={24} />
-          </span>
+          {icone && (
+            <span className="modulo__icone">
+              <Icone nome={icone} tamanho={22} />
+            </span>
+          )}
           <div>
             <h1>{titulo}</h1>
             <p>{descricao}</p>
           </div>
         </div>
+
         {acaoCabecalho !== undefined ? (
-          acaoCabecalho
+          acaoCabecalho ? <div className="modulo__acao">{acaoCabecalho}</div> : null
         ) : (
           <button
             type="button"
-            className="botao botao--primario"
+            className="botao botao--primario modulo__acao-principal"
             onClick={() => {
               if (aoNovo) {
                 aoNovo()
@@ -123,7 +100,7 @@ export function PaginaModulo({
               )
             }}
           >
-            <Icone nome="mais" tamanho={18} />
+            <Icone nome="mais" tamanho={17} />
             {rotuloNovo}
           </button>
         )}
@@ -133,7 +110,7 @@ export function PaginaModulo({
 
       {mensagem && (
         <div className="alerta alerta--info modulo__mensagem" role="status">
-          <Icone nome="info" tamanho={18} />
+          <Icone nome="info" tamanho={16} />
           <span>{mensagem}</span>
           <button
             type="button"
@@ -141,7 +118,7 @@ export function PaginaModulo({
             onClick={() => setMensagem('')}
             aria-label="Fechar aviso"
           >
-            <Icone nome="fechar" tamanho={16} />
+            <Icone nome="fechar" tamanho={15} />
           </button>
         </div>
       )}
@@ -150,7 +127,7 @@ export function PaginaModulo({
         {ferramentas ?? (
           <>
             <label className="modulo__busca">
-              <Icone nome="busca" tamanho={18} />
+              <Icone nome="busca" tamanho={17} />
               <input
                 type="search"
                 value={busca}
@@ -180,6 +157,11 @@ export function PaginaModulo({
               </label>
             ))}
 
+            <button type="button" className="botao botao--primario" onClick={aoFiltrar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
+
             <span className="modulo__contagem">
               <strong>{linhasFiltradas.length}</strong> registro(s)
             </span>
@@ -206,12 +188,14 @@ export function PaginaModulo({
               {linhasFiltradas.map((linha, indice) => (
                 <tr key={linha.id ?? indice}>
                   {colunas.map((coluna) => (
-                    <td key={coluna.chave}>{renderizarValor(linha, coluna)}</td>
+                    <td key={coluna.chave}>
+                      <CelulaTabela linha={linha} coluna={coluna} />
+                    </td>
                   ))}
                   <td className="modulo__acoes-coluna">
                     <button
                       type="button"
-                      className="botao-icone"
+                      className="botao-tabela"
                       title="Abrir registro"
                       aria-label="Abrir registro"
                       onClick={() =>
@@ -220,7 +204,8 @@ export function PaginaModulo({
                         )
                       }
                     >
-                      <Icone nome="lapis" tamanho={16} />
+                      <Icone nome="lapis" tamanho={14} />
+                      Detalhar
                     </button>
                   </td>
                 </tr>
@@ -231,7 +216,7 @@ export function PaginaModulo({
           {linhasFiltradas.length === 0 && (
             <div className="modulo__vazio">
               <span className="modulo__vazio-icone">
-                <Icone nome="busca" tamanho={26} />
+                <Icone nome="busca" tamanho={24} />
               </span>
               <p>Nenhum registro encontrado com os filtros atuais.</p>
               {temFiltrosAtivos && (
@@ -246,7 +231,7 @@ export function PaginaModulo({
 
       {aviso && (
         <p className="modulo__aviso">
-          <Icone nome="info" tamanho={16} />
+          <Icone nome="info" tamanho={14} />
           <span>{aviso}</span>
         </p>
       )}

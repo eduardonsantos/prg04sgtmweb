@@ -1,32 +1,41 @@
 /*
  * Tokens globais do SGTM.
- * Paleta inspirada na bandeira de Central-BA: azul cobalto, verde, dourado e branco.
+ * Design system institucional inspirado no padrão Gov.br e em ERPs tributários,
+ * com a paleta do brasão de Central-BA.
  */
 :root {
   /* Cores institucionais */
-  --color-primary: #0B4F9F;
-  --color-primary-dark: #07356E;
-  --color-primary-soft: #E8F1FC;
+  --color-primary: #1D4ED8;
+  --color-primary-dark: #1E40AF;
+  --color-primary-soft: #EFF6FF;
+  --color-navy: #0A2540;
+  --color-navy-soft: #112F4F;
+  --color-gold: #D99B26;
   --color-accent-green: #15803D;
   --color-accent-gold: #D97706;
   --color-danger: #DC2626;
 
   /* Superfícies e texto */
-  --bg-app: #F8FAFC;
+  --bg-app: #F1F5F9;
   --bg-card: #FFFFFF;
-  --border-subtle: #E2E8F0;
+  --border-subtle: #CBD5E1;
+  --border-strong: #94A3B8;
   --text-primary: #0F172A;
   --text-secondary: #475569;
+  --text-muted: #64748B;
 
   /* Variações de apoio */
-  --color-primary-100: #D7E6F9;
-  --color-primary-200: #B9D4F3;
+  --color-primary-100: #DBEAFE;
+  --color-primary-200: #BFDBFE;
   --color-on-primary: #FFFFFF;
   --color-success-soft: #DCFCE7;
+  --color-success-text: #166534;
   --color-warning-soft: #FEF3C7;
+  --color-warning-text: #92400E;
   --color-danger-soft: #FEE2E2;
+  --color-danger-text: #991B1B;
   --color-info-soft: #E0F2FE;
-  --color-neutral-soft: #F1F5F9;
+  --color-neutral-soft: #F8FAFC;
 
   /* Tipografia */
   --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -36,7 +45,7 @@
   --sidebar-width: 260px;
   --sidebar-width-recolhida: 72px;
   --header-height: 74px;
-  --container-max: 1320px;
+  --container-max: 1400px;
 
   /* Espaçamento */
   --space-1: 0.25rem;
@@ -49,16 +58,16 @@
   --space-10: 2.5rem;
 
   /* Bordas e sombras */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-full: 999px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 12px 30px -18px rgba(7, 53, 110, 0.28);
-  --shadow-lg: 0 30px 60px -35px rgba(7, 53, 110, 0.38);
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-full: 2px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 30px -18px rgba(10, 37, 64, 0.35);
 
   /* Movimento */
-  --transition-fast: 150ms ease;
-  --transition-base: 220ms ease;
+  --transition-fast: 150ms ease-out;
+  --transition-base: 150ms ease-out;
 }

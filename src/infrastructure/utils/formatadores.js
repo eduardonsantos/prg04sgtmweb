@@ -15,6 +15,13 @@ export function formatarData(valor) {
   return data.toLocaleDateString('pt-BR')
 }
 
+export function formatarDataHora(valor) {
+  if (!valor) return '—'
+  const data = new Date(valor)
+  if (Number.isNaN(data.getTime())) return formatarData(valor)
+  return data.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+}
+
 export function formatarNumero(valor) {
   if (valor === null || valor === undefined || valor === '') return '—'
   const numero = typeof valor === 'number' ? valor : Number(valor)

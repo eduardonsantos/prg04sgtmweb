@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
@@ -17,8 +18,6 @@ import {
 } from '../services/lancamento-service.js'
 import '../styles/lancamentos.css'
 
-const ANO_ATUAL = new Date().getFullYear()
-
 export function GerenciarLancamentos() {
   const { sessao } = useAutenticacao()
   const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
@@ -31,6 +30,8 @@ export function GerenciarLancamentos() {
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [busca, setBusca] = useState('')
+  const [exercicioFiltro, setExercicioFiltro] = useState('TODOS')
+  const [tributoFiltro, setTributoFiltro] = useState('TODOS')
   const [modalAberto, setModalAberto] = useState(false)
   const [lancamentoEmEdicao, setLancamentoEmEdicao] = useState(null)
   const [lancamentoBoletos, setLancamentoBoletos] = useState(null)
@@ -78,12 +79,8 @@ export function GerenciarLancamentos() {
     [imoveis],
   )
 
-  const impostosDoExercicio = useMemo(
-    () =>
-      impostos.filter(
-        (imposto) =>
-          imposto.ativo !== false && Number(imposto.anoExercicio) === ANO_ATUAL,
-      ),
+  const impostosAtivos = useMemo(
+    () => impostos.filter((imposto) => imposto.ativo !== false),
     [impostos],
   )
 
@@ -104,6 +101,22 @@ export function GerenciarLancamentos() {
     )
   }
 
+  const exercicios = useMemo(
+    () =>
+      [...new Set(lancamentos.map((lancamento) => lancamento.ano).filter(Boolean))].sort(
+        (a, b) => Number(b) - Number(a),
+      ),
+    [lancamentos],
+  )
+
+  const tributos = useMemo(
+    () =>
+      [...new Set(lancamentos.map((lancamento) => lancamento.impostoDescricao).filter(Boolean))].sort(
+        (a, b) => a.localeCompare(b, 'pt-BR'),
+      ),
+    [lancamentos],
+  )
+
   const lancamentosFiltrados = useMemo(() => {
     const termo = normalizarTexto(busca.trim())
     return [...lancamentos]
@@ -112,10 +125,12 @@ export function GerenciarLancamentos() {
           lancamento.ativo !== false &&
           normalizarTexto(
             `${lancamento.imovelInscricao} ${lancamento.impostoDescricao} ${lancamento.ano}`,
-          ).includes(termo),
+          ).includes(termo) &&
+          (exercicioFiltro === 'TODOS' || String(lancamento.ano) === exercicioFiltro) &&
+          (tributoFiltro === 'TODOS' || lancamento.impostoDescricao === tributoFiltro),
       )
       .sort((a, b) => Number(b.id) - Number(a.id))
-  }, [busca, lancamentos])
+  }, [busca, exercicioFiltro, lancamentos, tributoFiltro])
 
   function recarregar() {
     setCarregando(true)
@@ -154,6 +169,7 @@ export function GerenciarLancamentos() {
         titulo="Lançamentos"
         descricao="Lançamentos tributários por imóvel e imposto, com geração automática das parcelas de boleto."
         icone="lancamentos"
+        trilha={['Início', 'Tributação', 'Lançamentos']}
         acaoCabecalho={
           podeGerenciar ? (
             <button
@@ -184,6 +200,40 @@ export function GerenciarLancamentos() {
             <span className="modulo__contagem">
               <strong>{lancamentosFiltrados.length}</strong> lançamento(s)
             </span>
+            <label className="modulo__filtro">
+              <span className="sr-only">Exercício</span>
+              <select
+                className="campo"
+                value={exercicioFiltro}
+                onChange={(evento) => setExercicioFiltro(evento.target.value)}
+              >
+                <option value="TODOS">Exercício: todos</option>
+                {exercicios.map((exercicio) => (
+                  <option key={exercicio} value={exercicio}>
+                    {exercicio}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="modulo__filtro">
+              <span className="sr-only">Tributo</span>
+              <select
+                className="campo"
+                value={tributoFiltro}
+                onChange={(evento) => setTributoFiltro(evento.target.value)}
+              >
+                <option value="TODOS">Tributo: todos</option>
+                {tributos.map((tributo) => (
+                  <option key={tributo} value={tributo}>
+                    {tributo}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="botao botao--primario" onClick={recarregar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
           </>
         }
         alerta={
@@ -206,121 +256,104 @@ export function GerenciarLancamentos() {
           </>
         }
         conteudo={
-          <div className="modulo__tabela-wrapper">
-            {carregando ? (
-              <div className="modulo__vazio">
-                <p>Carregando lançamentos...</p>
-              </div>
-            ) : lancamentosFiltrados.length === 0 ? (
-              <div className="modulo__vazio">
-                <span className="modulo__vazio-icone">
-                  <Icone nome="lancamentos" tamanho={26} />
-                </span>
-                <p>Nenhum lançamento ativo encontrado.</p>
-              </div>
-            ) : (
-              <table className="modulo__tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Nº</th>
-                    <th scope="col">Imóvel</th>
-                    <th scope="col">Imposto</th>
-                    <th scope="col">Exercício</th>
-                    <th scope="col">Valor total</th>
-                    <th scope="col">Boletos</th>
-                    <th scope="col">Lançado em</th>
-                    <th scope="col" className="modulo__acoes-coluna">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lancamentosFiltrados.map((lancamento) => {
-                    const listaBoletos =
-                      boletosPorLancamento.get(String(lancamento.id)) || []
-                    const boletoPago = possuiBoletoPago(lancamento.id)
+          <TabelaFiscal
+            colunas={[
+              {
+                chave: 'id',
+                rotulo: 'Nº',
+                renderizar: (lancamento) => (
+                  <strong className="tabela__destaque">#{lancamento.id}</strong>
+                ),
+              },
+              {
+                chave: 'imovelInscricao',
+                rotulo: 'Imóvel',
+                renderizar: (lancamento) => (
+                  <div className="lancamento-info">
+                    <strong>{lancamento.imovelInscricao || '—'}</strong>
+                    <span>Imóvel #{lancamento.imovelId ?? '—'}</span>
+                  </div>
+                ),
+              },
+              { chave: 'impostoDescricao', rotulo: 'Imposto' },
+              { chave: 'ano', rotulo: 'Exercício' },
+              {
+                chave: 'valorTotalCalculado',
+                rotulo: 'Valor total',
+                renderizar: (lancamento) => (
+                  <span className="lancamento-valor">
+                    {formatarMoeda(lancamento.valorTotalCalculado)}
+                  </span>
+                ),
+              },
+              {
+                chave: 'quantidadeBoletos',
+                rotulo: 'Boletos',
+                renderizar: (lancamento) => (
+                  <span className="contador-boletos">
+                    {(boletosPorLancamento.get(String(lancamento.id)) || []).length ||
+                      lancamento.quantidadeBoletos ||
+                      0}
+                  </span>
+                ),
+              },
+              {
+                chave: 'dataLancamento',
+                rotulo: 'Lançado em',
+                renderizar: (lancamento) => formatarData(lancamento.dataLancamento),
+              },
+            ]}
+            linhas={lancamentosFiltrados}
+            carregando={carregando}
+            mensagemVazia="Nenhum lançamento ativo encontrado."
+            iconeVazio="lancamentos"
+            tituloCard={(lancamento) =>
+              `#${lancamento.id} · ${lancamento.imovelInscricao || 'Sem inscrição'}`
+            }
+            acoes={(lancamento) => {
+              const listaBoletos = boletosPorLancamento.get(String(lancamento.id)) || []
+              const boletoPago = possuiBoletoPago(lancamento.id)
 
-                    return (
-                      <tr key={lancamento.id}>
-                        <td>
-                          <strong className="tabela__destaque">#{lancamento.id}</strong>
-                        </td>
-                        <td>
-                          <div className="lancamento-info">
-                            <strong>{lancamento.imovelInscricao || '—'}</strong>
-                            <span>Imóvel #{lancamento.imovelId ?? '—'}</span>
-                          </div>
-                        </td>
-                        <td>{lancamento.impostoDescricao || '—'}</td>
-                        <td>{lancamento.ano}</td>
-                        <td>
-                          <span className="lancamento-valor">
-                            {formatarMoeda(lancamento.valorTotalCalculado)}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="contador-boletos">
-                            {listaBoletos.length || lancamento.quantidadeBoletos || 0}
-                          </span>
-                        </td>
-                        <td>{formatarData(lancamento.dataLancamento)}</td>
-                        <td className="modulo__acoes-coluna">
-                          <div className="acoes-tabela">
-                            <button
-                              type="button"
-                              className="botao-icone"
-                              title="Visualizar boletos"
-                              aria-label={`Visualizar boletos do lançamento ${lancamento.id}`}
-                              disabled={listaBoletos.length === 0}
-                              onClick={() => setLancamentoBoletos(lancamento)}
-                            >
-                              <Icone nome="boletos" tamanho={16} />
-                            </button>
-
-                            {podeGerenciar && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="botao-icone"
-                                  title={
-                                    boletoPago
-                                      ? 'Não é possível editar: há boleto pago'
-                                      : 'Editar lançamento'
-                                  }
-                                  aria-label={`Editar lançamento ${lancamento.id}`}
-                                  disabled={boletoPago}
-                                  onClick={() => {
-                                    setLancamentoEmEdicao(lancamento)
-                                    setModalAberto(true)
-                                  }}
-                                >
-                                  <Icone nome="lapis" tamanho={16} />
-                                </button>
-                                <button
-                                  type="button"
-                                  className="botao-icone"
-                                  title={
-                                    boletoPago
-                                      ? 'Não é possível inativar: há boleto pago'
-                                      : 'Inativar lançamento'
-                                  }
-                                  aria-label={`Inativar lançamento ${lancamento.id}`}
-                                  disabled={boletoPago}
-                                  onClick={() => inativarLancamento(lancamento)}
-                                >
-                                  <Icone nome="bloqueado" tamanho={16} />
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            )}
-          </div>
+              return [
+                {
+                  rotulo: 'Boletos',
+                  icone: 'boletos',
+                  onClick: () => setLancamentoBoletos(lancamento),
+                  desabilitado: listaBoletos.length === 0,
+                  titulo:
+                    listaBoletos.length === 0
+                      ? 'Nenhum boleto gerado para este lançamento'
+                      : 'Visualizar boletos',
+                },
+                ...(podeGerenciar
+                  ? [
+                      {
+                        rotulo: 'Editar',
+                        icone: 'lapis',
+                        desabilitado: boletoPago,
+                        titulo: boletoPago
+                          ? 'Não é possível editar: há boleto pago'
+                          : 'Editar lançamento',
+                        onClick: () => {
+                          setLancamentoEmEdicao(lancamento)
+                          setModalAberto(true)
+                        },
+                      },
+                      {
+                        rotulo: 'Inativar',
+                        icone: 'bloqueado',
+                        variante: 'perigo',
+                        desabilitado: boletoPago,
+                        titulo: boletoPago
+                          ? 'Não é possível inativar: há boleto pago'
+                          : 'Inativar lançamento',
+                        onClick: () => inativarLancamento(lancamento),
+                      },
+                    ]
+                  : []),
+              ]
+            }}
+          />
         }
         aviso="Ações de criar, editar e inativar exigem ADMIN ou FISCAL. Lançamentos com boleto PAGO não podem ser editados nem inativados."
       />
@@ -329,7 +362,7 @@ export function GerenciarLancamentos() {
         <ModalLancamento
           lancamento={lancamentoEmEdicao}
           imoveis={imoveisAtivos}
-          impostos={impostosDoExercicio}
+          impostos={impostosAtivos}
           aoFechar={() => {
             setModalAberto(false)
             setLancamentoEmEdicao(null)

@@ -3,9 +3,12 @@ import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.j
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
+import { listarBoletos } from '../../boletos/services/boleto-service.js'
+import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
 import { ModalImovel } from '../components/modal-imovel.jsx'
 import {
   atualizarImovel,
@@ -19,10 +22,13 @@ export function GerenciarImoveis() {
   const { sessao } = useAutenticacao()
   const [imoveis, setImoveis] = useState([])
   const [contribuintes, setContribuintes] = useState([])
+  const [lancamentos, setLancamentos] = useState([])
+  const [boletos, setBoletos] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [busca, setBusca] = useState('')
+  const [situacaoFiltro, setSituacaoFiltro] = useState('TODOS')
   const [modalAberto, setModalAberto] = useState(false)
   const [imovelEmEdicao, setImovelEmEdicao] = useState(null)
   const [versao, setVersao] = useState(0)
@@ -32,8 +38,18 @@ export function GerenciarImoveis() {
   useEffect(() => {
     let ativo = true
 
-    Promise.allSettled([listarImoveis(), listarContribuintes()]).then(
-      ([resultadoImoveis, resultadoContribuintes]) => {
+    Promise.allSettled([
+      listarImoveis(),
+      listarContribuintes(),
+      listarLancamentos(),
+      listarBoletos(),
+    ]).then(
+      ([
+        resultadoImoveis,
+        resultadoContribuintes,
+        resultadoLancamentos,
+        resultadoBoletos,
+      ]) => {
         if (!ativo) return
 
         if (resultadoImoveis.status === 'fulfilled') {
@@ -50,6 +66,16 @@ export function GerenciarImoveis() {
           setErro('Não foi possível carregar os contribuintes.')
         }
 
+        if (resultadoLancamentos.status === 'fulfilled') {
+          setLancamentos(
+            Array.isArray(resultadoLancamentos.value) ? resultadoLancamentos.value : [],
+          )
+        }
+
+        if (resultadoBoletos.status === 'fulfilled') {
+          setBoletos(Array.isArray(resultadoBoletos.value) ? resultadoBoletos.value : [])
+        }
+
         setCarregando(false)
       },
     )
@@ -64,19 +90,44 @@ export function GerenciarImoveis() {
     [contribuintes],
   )
 
+  const imovelPossuiDebitosEmAberto = useMemo(() => {
+    const lancamentosPorImovel = new Map()
+    lancamentos
+      .filter((lancamento) => lancamento.ativo !== false)
+      .forEach((lancamento) => {
+        const lista = lancamentosPorImovel.get(String(lancamento.imovelId)) || []
+        lista.push(String(lancamento.id))
+        lancamentosPorImovel.set(String(lancamento.imovelId), lista)
+      })
+
+    return (imovelId) => {
+      const idsLancamentos = new Set(lancamentosPorImovel.get(String(imovelId)) || [])
+      return boletos.some(
+        (boleto) =>
+          boleto.ativo !== false &&
+          ['PENDENTE', 'VENCIDO'].includes(boleto.status) &&
+          idsLancamentos.has(String(boleto.lancamentoId)),
+      )
+    }
+  }, [boletos, lancamentos])
+
   const imoveisFiltrados = useMemo(() => {
     const termo = normalizarTexto(busca.trim())
 
     return [...imoveis]
-      .filter((imovel) =>
-        normalizarTexto(
+      .filter((imovel) => {
+        const combinaBusca = normalizarTexto(
           `${imovel.inscricaoImobiliaria} ${imovel.contribuinteNome || ''} ${imovel.endereco?.bairro || ''}`,
-        ).includes(termo),
-      )
+        ).includes(termo)
+        const combinaSituacao =
+          situacaoFiltro === 'TODOS' ||
+          (situacaoFiltro === 'ATIVO' ? imovel.ativo !== false : imovel.ativo === false)
+        return combinaBusca && combinaSituacao
+      })
       .sort((a, b) =>
         String(a.inscricaoImobiliaria).localeCompare(String(b.inscricaoImobiliaria), 'pt-BR'),
       )
-  }, [busca, imoveis])
+  }, [busca, imoveis, situacaoFiltro])
 
   function recarregar() {
     setCarregando(true)
@@ -115,6 +166,7 @@ export function GerenciarImoveis() {
         titulo="Imóveis"
         descricao="Cadastro imobiliário do município, com proprietário, áreas e valor venal."
         icone="imoveis"
+        trilha={['Início', 'Cadastros', 'Imóveis']}
         acaoCabecalho={
           <button
             type="button"
@@ -143,6 +195,22 @@ export function GerenciarImoveis() {
             <span className="modulo__contagem">
               <strong>{imoveisFiltrados.length}</strong> imóvel(is)
             </span>
+            <label className="modulo__filtro">
+              <span className="sr-only">Situação</span>
+              <select
+                className="campo"
+                value={situacaoFiltro}
+                onChange={(evento) => setSituacaoFiltro(evento.target.value)}
+              >
+                <option value="TODOS">Situação: todas</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="INATIVO">Inativo</option>
+              </select>
+            </label>
+            <button type="button" className="botao botao--primario" onClick={recarregar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
           </>
         }
         alerta={
@@ -160,86 +228,64 @@ export function GerenciarImoveis() {
           </>
         }
         conteudo={
-          <div className="modulo__tabela-wrapper">
-            {carregando ? (
-              <div className="modulo__vazio">
-                <p>Carregando imóveis...</p>
-              </div>
-            ) : imoveisFiltrados.length === 0 ? (
-              <div className="modulo__vazio">
-                <span className="modulo__vazio-icone">
-                  <Icone nome="imoveis" tamanho={26} />
-                </span>
-                <p>Nenhum imóvel encontrado.</p>
-              </div>
-            ) : (
-              <table className="modulo__tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Inscrição</th>
-                    <th scope="col">Proprietário</th>
-                    <th scope="col">Bairro</th>
-                    <th scope="col">Valor venal</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col" className="modulo__acoes-coluna">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {imoveisFiltrados.map((imovel) => (
-                    <tr key={imovel.id}>
-                      <td>
-                        <strong className="tabela__destaque">{imovel.inscricaoImobiliaria}</strong>
-                      </td>
-                      <td>
-                        <div className="imovel-info">
-                          <strong>{imovel.contribuinteNome || 'Não informado'}</strong>
-                          <span>Contribuinte #{imovel.contribuinteId ?? '—'}</span>
-                        </div>
-                      </td>
-                      <td>{imovel.endereco?.bairro || '—'}</td>
-                      <td>
-                        <span className="imovel-valor">{formatarMoeda(imovel.valorVenal)}</span>
-                      </td>
-                      <td>
-                        <Selo tom={imovel.ativo === false ? 'vencido' : 'pago'}>
-                          {imovel.ativo === false ? 'Inativo' : 'Ativo'}
-                        </Selo>
-                      </td>
-                      <td className="modulo__acoes-coluna">
-                        <div className="acoes-tabela">
-                          <button
-                            type="button"
-                            className="botao-icone"
-                            title="Editar imóvel"
-                            aria-label={`Editar imóvel ${imovel.inscricaoImobiliaria}`}
-                            onClick={() => {
-                              setImovelEmEdicao(imovel)
-                              setModalAberto(true)
-                            }}
-                          >
-                            <Icone nome="lapis" tamanho={16} />
-                          </button>
-                          {podeInativar && imovel.ativo !== false && (
-                            <button
-                              type="button"
-                              className="botao-icone"
-                              title="Inativar imóvel"
-                              aria-label={`Inativar imóvel ${imovel.inscricaoImobiliaria}`}
-                              onClick={() => inativarImovel(imovel)}
-                            >
-                              <Icone nome="bloqueado" tamanho={16} />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <TabelaFiscal
+            colunas={[
+              { chave: 'inscricaoImobiliaria', rotulo: 'Inscrição', tipo: 'destaque' },
+              {
+                chave: 'contribuinteNome',
+                rotulo: 'Proprietário',
+                renderizar: (imovel) => (
+                  <div className="imovel-info">
+                    <strong>{imovel.contribuinteNome || 'Não informado'}</strong>
+                    <span>Contribuinte #{imovel.contribuinteId ?? '—'}</span>
+                  </div>
+                ),
+              },
+              {
+                chave: 'endereco',
+                rotulo: 'Bairro',
+                renderizar: (imovel) => imovel.endereco?.bairro || '—',
+              },
+              {
+                chave: 'valorVenal',
+                rotulo: 'Valor venal',
+                renderizar: (imovel) => (
+                  <span className="imovel-valor">{formatarMoeda(imovel.valorVenal)}</span>
+                ),
+              },
+              {
+                chave: 'ativo',
+                rotulo: 'Situação',
+                renderizar: (imovel) => (
+                  <Selo tom={imovel.ativo === false ? 'vencido' : 'pago'}>
+                    {imovel.ativo === false ? 'Inativo' : 'Ativo'}
+                  </Selo>
+                ),
+              },
+            ]}
+            linhas={imoveisFiltrados}
+            carregando={carregando}
+            mensagemVazia="Nenhum imóvel encontrado."
+            iconeVazio="imoveis"
+            tituloCard={(imovel) => `#${imovel.id} · ${imovel.inscricaoImobiliaria}`}
+            acoes={(imovel) => [
+              {
+                rotulo: 'Editar',
+                icone: 'lapis',
+                onClick: () => {
+                  setImovelEmEdicao(imovel)
+                  setModalAberto(true)
+                },
+              },
+              {
+                rotulo: 'Inativar',
+                icone: 'bloqueado',
+                variante: 'perigo',
+                ocultar: !podeInativar || imovel.ativo === false,
+                onClick: () => inativarImovel(imovel),
+              },
+            ]}
+          />
         }
         aviso="Quando o valor venal não é informado manualmente, o sistema usa areaTerreno × R$ 500,00 + areaConstruida × R$ 800,00."
       />
@@ -248,6 +294,10 @@ export function GerenciarImoveis() {
         <ModalImovel
           imovel={imovelEmEdicao}
           contribuintes={contribuintesAtivos}
+          possuiDebitosEmAberto={
+            imovelEmEdicao ? imovelPossuiDebitosEmAberto(imovelEmEdicao.id) : false
+          }
+          podeAlterarContribuinte={['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)}
           aoFechar={() => {
             setModalAberto(false)
             setImovelEmEdicao(null)

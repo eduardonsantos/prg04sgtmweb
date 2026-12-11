@@ -3,10 +3,12 @@ import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.j
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
-import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { formatarData, formatarDataHora, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
+import { ModalEstornoPagamento } from '../components/modal-estorno-pagamento.jsx'
 import { estornarPagamento, listarPagamentos } from '../services/pagamento-service.js'
 import '../styles/pagamentos.css'
 
@@ -28,6 +30,7 @@ export function GerenciarPagamentos() {
   const [operadorFiltro, setOperadorFiltro] = useState('')
   const [buscaBoleto, setBuscaBoleto] = useState('')
   const [statusFiltro, setStatusFiltro] = useState('TODOS')
+  const [pagamentoEstorno, setPagamentoEstorno] = useState(null)
   const [versao, setVersao] = useState(0)
 
   useEffect(() => {
@@ -120,31 +123,26 @@ export function GerenciarPagamentos() {
     setVersao((atual) => atual + 1)
   }
 
-  async function estornar(pagamento) {
-    if (
-      !window.confirm(
-        `Estornar o pagamento #${pagamento.id}? O boleto vinculado será reaberto.`,
-      )
-    ) {
-      return
-    }
-
+  async function estornar(id, motivo) {
     setErro('')
     setSucesso('')
     try {
-      await estornarPagamento(pagamento.id)
-      setSucesso(`Pagamento #${pagamento.id} estornado com sucesso.`)
+      await estornarPagamento(id, motivo)
+      setSucesso(`Pagamento #${id} estornado com sucesso.`)
       recarregar()
     } catch (error) {
       setErro(error.message || 'Não foi possível estornar o pagamento.')
+      throw error
     }
   }
 
   return (
-    <PaginaModulo
+    <>
+      <PaginaModulo
       titulo="Pagamentos"
       descricao="Baixas registradas pelos operadores, com estorno controlado e rastreabilidade por boleto."
       icone="pagamentos"
+      trilha={['Início', 'Tributação', 'Pagamentos']}
       acaoCabecalho={null}
       ferramentas={
         <>
@@ -203,6 +201,10 @@ export function GerenciarPagamentos() {
           <span className="modulo__contagem">
             <strong>{pagamentosFiltrados.length}</strong> pagamento(s)
           </span>
+          <button type="button" className="botao botao--primario" onClick={recarregar}>
+            <Icone nome="filtro" tamanho={15} />
+            Filtrar
+          </button>
         </>
       }
       alerta={
@@ -225,77 +227,100 @@ export function GerenciarPagamentos() {
         </>
       }
       conteudo={
-        <div className="modulo__tabela-wrapper">
-          {carregando ? (
-            <div className="modulo__vazio">
-              <p>Carregando pagamentos...</p>
-            </div>
-          ) : pagamentosFiltrados.length === 0 ? (
-            <div className="modulo__vazio">
-              <span className="modulo__vazio-icone">
-                <Icone nome="pagamentos" tamanho={26} />
-              </span>
-              <p>Nenhum pagamento encontrado com os filtros atuais.</p>
-            </div>
-          ) : (
-            <table className="modulo__tabela">
-              <thead>
-                <tr>
-                  <th scope="col">Recibo</th>
-                  <th scope="col">Boleto</th>
-                  <th scope="col">Inscrição</th>
-                  <th scope="col">Operador</th>
-                  <th scope="col">Data</th>
-                  <th scope="col">Valor</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="modulo__acoes-coluna">
-                    Ações
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagamentosFiltrados.map((pagamento) => {
-                  const estornado = estaEstornado(pagamento)
-                  return (
-                    <tr key={pagamento.id}>
-                      <td>
-                        <strong className="tabela__destaque">#{pagamento.id}</strong>
-                      </td>
-                      <td>#{pagamento.boletoId ?? '—'}</td>
-                      <td>{inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—'}</td>
-                      <td>{pagamento.usuarioNome || 'Operador não informado'}</td>
-                      <td>{formatarData(pagamento.dataPagamento)}</td>
-                      <td>
-                        <span className="pagamento-valor">
-                          {formatarMoeda(pagamento.valorPago)}
-                        </span>
-                      </td>
-                      <td>
-                        <Selo tom={estornado ? 'vencido' : 'pago'}>
-                          {estornado ? 'ESTORNADO' : pagamento.status || 'APROVADO'}
-                        </Selo>
-                      </td>
-                      <td className="modulo__acoes-coluna">
-                        {podeEstornar && !estornado && (
-                          <button
-                            type="button"
-                            className="botao botao--secundario botao--compacto"
-                            onClick={() => estornar(pagamento)}
-                          >
-                            <Icone nome="alerta" tamanho={15} />
-                            Estornar
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <TabelaFiscal
+          colunas={[
+            {
+              chave: 'id',
+              rotulo: 'Recibo',
+              renderizar: (pagamento) => (
+                <strong className="tabela__destaque">#{pagamento.id}</strong>
+              ),
+            },
+            {
+              chave: 'boletoId',
+              rotulo: 'Boleto',
+              renderizar: (pagamento) => `#${pagamento.boletoId ?? '—'}`,
+            },
+            {
+              chave: 'inscricao',
+              rotulo: 'Inscrição',
+              renderizar: (pagamento) =>
+                inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—',
+            },
+            {
+              chave: 'usuarioNome',
+              rotulo: 'Operador',
+              renderizar: (pagamento) => pagamento.usuarioNome || 'Operador não informado',
+            },
+            {
+              chave: 'dataPagamento',
+              rotulo: 'Data',
+              renderizar: (pagamento) => formatarData(pagamento.dataPagamento),
+            },
+            {
+              chave: 'valorPago',
+              rotulo: 'Valor',
+              renderizar: (pagamento) => (
+                <span className="pagamento-valor">{formatarMoeda(pagamento.valorPago)}</span>
+              ),
+            },
+            {
+              chave: 'meioPagamento',
+              rotulo: 'Meio / autenticação',
+              renderizar: (pagamento) => (
+                <div className="pagamento-meio">
+                  <strong>{pagamento.meioPagamento || 'BALCAO'}</strong>
+                  <span>{pagamento.codigoAutenticacao || 'Sem código'}</span>
+                </div>
+              ),
+            },
+            {
+              chave: 'status',
+              rotulo: 'Status',
+              renderizar: (pagamento) => (
+                <div className="pagamento-status">
+                  <Selo tom={estaEstornado(pagamento) ? 'vencido' : 'pago'}>
+                    {estaEstornado(pagamento) ? 'ESTORNADO' : pagamento.status || 'APROVADO'}
+                  </Selo>
+                  {estaEstornado(pagamento) && (
+                    <div className="pagamento-status__estorno">
+                      <span>Motivo: {pagamento.motivoEstorno || '—'}</span>
+                      <span>Por: {pagamento.estornadoPor || '—'}</span>
+                      <span>Em: {formatarDataHora(pagamento.estornadoEm)}</span>
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+          linhas={pagamentosFiltrados}
+          carregando={carregando}
+          mensagemVazia="Nenhum pagamento encontrado com os filtros atuais."
+          iconeVazio="pagamentos"
+          tituloCard={(pagamento) =>
+            `#${pagamento.id} · Boleto #${pagamento.boletoId ?? '—'}`
+          }
+          acoes={(pagamento) => [
+            {
+              rotulo: 'Estornar',
+              icone: 'alerta',
+              variante: 'perigo',
+              ocultar: !podeEstornar || estaEstornado(pagamento),
+              onClick: () => setPagamentoEstorno(pagamento),
+            },
+          ]}
+        />
       }
-      aviso="O estorno usa DELETE /pagamentos/delete/{id}, reabre o boleto e fica registrado como ESTORNADO. A ação exige ADMIN ou FISCAL."
+      aviso="O estorno usa DELETE /pagamentos/delete/{id}?motivo=..., reabre o boleto e registra motivo, responsável e data/hora. A ação exige ADMIN ou FISCAL."
     />
+
+    {pagamentoEstorno && (
+      <ModalEstornoPagamento
+        pagamento={pagamentoEstorno}
+        aoFechar={() => setPagamentoEstorno(null)}
+        aoEstornar={estornar}
+      />
+    )}
+    </>
   )
 }

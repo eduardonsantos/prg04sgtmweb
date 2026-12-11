@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { ModalUsuario } from '../components/modal-usuario.jsx'
 import {
@@ -112,6 +113,7 @@ export function GerenciarUsuarios() {
         titulo="Usuários"
         descricao="Gerencie a equipe municipal, os logins e os níveis de acesso ao SGTM."
         icone="usuarios"
+        trilha={['Início', 'Administração', 'Usuários']}
         acaoCabecalho={
           <button
             type="button"
@@ -140,88 +142,70 @@ export function GerenciarUsuarios() {
             <span className="modulo__contagem">
               <strong>{usuariosFiltrados.length}</strong> usuário(s) ativo(s)
             </span>
+            <button type="button" className="botao botao--primario" onClick={recarregar}>
+              <Icone nome="filtro" tamanho={15} />
+              Filtrar
+            </button>
           </>
         }
         alerta={alerta}
         conteudo={
-          <div className="modulo__tabela-wrapper">
-            {carregando ? (
-              <div className="modulo__vazio">
-                <p>Carregando usuários...</p>
-              </div>
-            ) : usuariosFiltrados.length === 0 ? (
-              <div className="modulo__vazio">
-                <span className="modulo__vazio-icone">
-                  <Icone nome="usuarios" tamanho={26} />
-                </span>
-                <p>Nenhum usuário ativo encontrado.</p>
-              </div>
-            ) : (
-              <table className="modulo__tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Nome</th>
-                    <th scope="col">Login</th>
-                    <th scope="col">Perfil</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col" className="modulo__acoes-coluna">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {usuariosFiltrados.map((usuario) => (
-                    <tr key={usuario.id}>
-                      <td>
-                        <div className="usuario-info">
-                          <strong>{usuario.nome}</strong>
-                          <span>ID {usuario.id}</span>
-                        </div>
-                      </td>
-                      <td>{usuario.login}</td>
-                      <td>
-                        <span
-                          className={`perfil-badge perfil-badge--${String(usuario.nivelAcesso).toLowerCase()}`}
-                        >
-                          {usuario.nivelAcesso}
-                        </span>
-                      </td>
-                      <td>
-                        <Selo tom={usuario.ativo === false ? 'vencido' : 'pago'}>
-                          {usuario.ativo === false ? 'Inativo' : 'Ativo'}
-                        </Selo>
-                      </td>
-                      <td className="modulo__acoes-coluna">
-                        <div className="acoes-tabela">
-                          <button
-                            type="button"
-                            className="botao-icone"
-                            title="Editar usuário"
-                            aria-label={`Editar ${usuario.nome}`}
-                            onClick={() => {
-                              setUsuarioEmEdicao(usuario)
-                              setModalAberto(true)
-                            }}
-                          >
-                            <Icone nome="lapis" tamanho={16} />
-                          </button>
-                          <button
-                            type="button"
-                            className="botao-icone"
-                            title="Inativar usuário"
-                            aria-label={`Inativar ${usuario.nome}`}
-                            onClick={() => inativarUsuario(usuario)}
-                          >
-                            <Icone nome="bloqueado" tamanho={16} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <TabelaFiscal
+            colunas={[
+              {
+                chave: 'nome',
+                rotulo: 'Nome',
+                renderizar: (usuario) => (
+                  <div className="usuario-info">
+                    <strong>{usuario.nome}</strong>
+                    <span>ID {usuario.id}</span>
+                  </div>
+                ),
+              },
+              { chave: 'login', rotulo: 'Login' },
+              {
+                chave: 'nivelAcesso',
+                rotulo: 'Perfil',
+                renderizar: (usuario) => (
+                  <span
+                    className={`perfil-badge perfil-badge--${String(usuario.nivelAcesso).toLowerCase()}`}
+                  >
+                    {usuario.nivelAcesso}
+                  </span>
+                ),
+              },
+              {
+                chave: 'ativo',
+                rotulo: 'Situação',
+                renderizar: (usuario) => (
+                  <Selo tom={usuario.ativo === false ? 'vencido' : 'pago'}>
+                    {usuario.ativo === false ? 'Inativo' : 'Ativo'}
+                  </Selo>
+                ),
+              },
+            ]}
+            linhas={usuariosFiltrados}
+            carregando={carregando}
+            mensagemVazia="Nenhum usuário ativo encontrado."
+            iconeVazio="usuarios"
+            tituloCard={(usuario) => `#${usuario.id} · ${usuario.nome}`}
+            acoes={(usuario) => [
+              {
+                rotulo: 'Editar',
+                icone: 'lapis',
+                onClick: () => {
+                  setUsuarioEmEdicao(usuario)
+                  setModalAberto(true)
+                },
+              },
+              {
+                rotulo: 'Inativar',
+                icone: 'bloqueado',
+                variante: 'perigo',
+                onClick: () => inativarUsuario(usuario),
+              },
+            ]}
+          />
         }
         aviso="Somente usuários ADMIN acessam este módulo. A listagem consome GET /usuarios/findall e exibe apenas os usuários ativos."
       />

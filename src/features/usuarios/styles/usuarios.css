@@ -2,34 +2,31 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-full);
-  font-size: 0.7rem;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.66rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-}
-
-.perfil-badge::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .perfil-badge--admin {
   color: var(--color-primary);
   background: var(--color-primary-soft);
+  border-color: var(--color-primary-100);
 }
 
 .perfil-badge--fiscal {
-  color: #B45309;
+  color: var(--color-warning-text);
   background: var(--color-warning-soft);
+  border-color: #FDE68A;
 }
 
 .perfil-badge--atendente {
-  color: var(--color-accent-green);
+  color: var(--color-success-text);
   background: var(--color-success-soft);
+  border-color: #BBF7D0;
 }
 
 .usuario-info {
