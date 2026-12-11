@@ -13,6 +13,7 @@ export function MapaServicos() {
   const [categoriaAtiva, setCategoriaAtiva] = useState('todos')
   const [pontoSelecionado, setPontoSelecionado] = useState(pontos[0] ?? null)
   const [modoMapa, setModoMapa] = useState('mapa')
+  const [zoom, setZoom] = useState(17)
 
   const pontosFiltrados = useMemo(
     () =>
@@ -25,8 +26,8 @@ export function MapaServicos() {
   const urlMapa = useMemo(() => {
     if (!pontoSelecionado) return ''
     const visao = modoMapa === 'satelite' ? '&t=k' : ''
-    return `https://maps.google.com/maps?q=${encodeURIComponent(pontoSelecionado.consultaMapa)}&z=17&output=embed${visao}`
-  }, [modoMapa, pontoSelecionado])
+    return `https://maps.google.com/maps?q=${encodeURIComponent(pontoSelecionado.consultaMapa)}&z=${zoom}&output=embed${visao}`
+  }, [modoMapa, pontoSelecionado, zoom])
 
   const urlExterna = useMemo(() => {
     if (!pontoSelecionado) return ''
@@ -38,6 +39,10 @@ export function MapaServicos() {
     const filtrados =
       id === 'todos' ? pontos : pontos.filter((ponto) => ponto.categoria === id)
     setPontoSelecionado(filtrados[0] ?? null)
+  }
+
+  function alterarZoom(delta) {
+    setZoom((atual) => Math.min(20, Math.max(14, atual + delta)))
   }
 
   return (
@@ -146,6 +151,34 @@ export function MapaServicos() {
                     Satélite
                   </button>
                 </div>
+
+                <div className="mapa-servicos__zoom" role="group" aria-label="Controle de zoom">
+                  <button
+                    type="button"
+                    className="botao-zoom"
+                    aria-label="Diminuir zoom"
+                    disabled={zoom <= 14}
+                    onClick={() => alterarZoom(-1)}
+                  >
+                    −
+                  </button>
+                  <span className="mapa-servicos__zoom-nivel" aria-live="polite">
+                    {zoom}x
+                  </span>
+                  <button
+                    type="button"
+                    className="botao-zoom"
+                    aria-label="Aumentar zoom"
+                    disabled={zoom >= 20}
+                    onClick={() => alterarZoom(1)}
+                  >
+                    +
+                  </button>
+                </div>
+
+                <span className="mapa-servicos__zoom-aviso">
+                  Use Ctrl + scroll ou duplo clique para zoom
+                </span>
 
                 {urlExterna && (
                   <a

@@ -248,6 +248,55 @@
   color: #FFFFFF;
 }
 
+.mapa-servicos__zoom {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+}
+
+.botao-zoom {
+  width: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: all var(--transition-fast);
+}
+
+.botao-zoom:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.botao-zoom:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mapa-servicos__zoom-nivel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0 0.2rem;
+  border-inline: 1px solid var(--border-subtle);
+  background: #F8FAFC;
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa-servicos__zoom-aviso {
+  color: var(--text-muted);
+  font-size: 0.66rem;
+}
+
 .mapa-google {
   display: block;
   width: 100%;
@@ -289,6 +338,10 @@
 
   .mapa-servicos__modos {
     flex: 1;
+  }
+
+  .mapa-servicos__zoom-aviso {
+    width: 100%;
   }
 
   .botao-visao {
