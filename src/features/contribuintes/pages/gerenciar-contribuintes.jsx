@@ -113,6 +113,7 @@ export function GerenciarContribuintes() {
         descricao="Pessoas físicas e jurídicas vinculadas aos imóveis e tributos do município."
         icone="contribuintes"
         trilha={['Início', 'Cadastros', 'Contribuintes']}
+        resumo={`Registros: ${contribuintesFiltrados.length} | Ativos: ${contribuintesFiltrados.filter((contribuinte) => contribuinte.ativo !== false).length}`}
         acaoCabecalho={
           <button
             type="button"
@@ -156,6 +157,17 @@ export function GerenciarContribuintes() {
             <button type="button" className="botao botao--primario" onClick={recarregar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar
+            </button>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={() => {
+                setBusca('')
+                setSituacaoFiltro('TODOS')
+              }}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
             </button>
           </>
         }

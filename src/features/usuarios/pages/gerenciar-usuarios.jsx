@@ -114,6 +114,7 @@ export function GerenciarUsuarios() {
         descricao="Gerencie a equipe municipal, os logins e os níveis de acesso ao SGTM."
         icone="usuarios"
         trilha={['Início', 'Administração', 'Usuários']}
+        resumo={`Usuários ativos: ${usuariosFiltrados.length}`}
         acaoCabecalho={
           <button
             type="button"
@@ -145,6 +146,14 @@ export function GerenciarUsuarios() {
             <button type="button" className="botao botao--primario" onClick={recarregar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar
+            </button>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={() => setBusca('')}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
             </button>
           </>
         }

@@ -143,6 +143,11 @@ export function GerenciarPagamentos() {
       descricao="Baixas registradas pelos operadores, com estorno controlado e rastreabilidade por boleto."
       icone="pagamentos"
       trilha={['Início', 'Tributação', 'Pagamentos']}
+      resumo={`Pagamentos: ${pagamentosFiltrados.length} | Arrecadado: ${formatarMoeda(
+        pagamentosFiltrados
+          .filter((pagamento) => !estaEstornado(pagamento))
+          .reduce((soma, pagamento) => soma + (Number(pagamento.valorPago) || 0), 0),
+      )}`}
       acaoCabecalho={null}
       ferramentas={
         <>
@@ -204,6 +209,19 @@ export function GerenciarPagamentos() {
           <button type="button" className="botao botao--primario" onClick={recarregar}>
             <Icone nome="filtro" tamanho={15} />
             Filtrar
+          </button>
+          <button
+            type="button"
+            className="botao botao--secundario"
+            onClick={() => {
+              setBuscaInscricao('')
+              setOperadorFiltro('')
+              setBuscaBoleto('')
+              setStatusFiltro('TODOS')
+            }}
+          >
+            <Icone nome="fechar" tamanho={15} />
+            Limpar
           </button>
         </>
       }

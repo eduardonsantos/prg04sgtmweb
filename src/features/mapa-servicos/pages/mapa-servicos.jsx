@@ -76,6 +76,22 @@ export function MapaServicos() {
           <span className="modulo__contagem">
             <strong>{pontosFiltrados.length}</strong> ponto(s)
           </span>
+          <button
+            type="button"
+            className="botao botao--primario"
+            onClick={() => selecionarCategoria(categoriaAtiva)}
+          >
+            <Icone nome="filtro" tamanho={15} />
+            Filtrar
+          </button>
+          <button
+            type="button"
+            className="botao botao--secundario"
+            onClick={() => selecionarCategoria('todos')}
+          >
+            <Icone nome="fechar" tamanho={15} />
+            Limpar
+          </button>
         </>
       }
       conteudo={

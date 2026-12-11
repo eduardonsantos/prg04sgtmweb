@@ -18,6 +18,8 @@ import {
 } from '../services/lancamento-service.js'
 import '../styles/lancamentos.css'
 
+const ANO_ATUAL = new Date().getFullYear()
+
 export function GerenciarLancamentos() {
   const { sessao } = useAutenticacao()
   const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
@@ -95,10 +97,24 @@ export function GerenciarLancamentos() {
     return mapa
   }, [boletos])
 
+  const imovelPorId = useMemo(
+    () => new Map(imoveis.map((imovel) => [String(imovel.id), imovel])),
+    [imoveis],
+  )
+
   function possuiBoletoPago(lancamentoId) {
     return (boletosPorLancamento.get(String(lancamentoId)) || []).some(
       (boleto) => boleto.status === 'PAGO',
     )
+  }
+
+  function vencimentoDoLancamento(lancamentoId) {
+    const datas = (boletosPorLancamento.get(String(lancamentoId)) || [])
+      .filter((boleto) => boleto.ativo !== false)
+      .map((boleto) => boleto.dataVencimento)
+      .filter(Boolean)
+      .sort()
+    return datas[0] ? formatarData(datas[0]) : '—'
   }
 
   const exercicios = useMemo(
@@ -131,6 +147,35 @@ export function GerenciarLancamentos() {
       )
       .sort((a, b) => Number(b.id) - Number(a.id))
   }, [busca, exercicioFiltro, lancamentos, tributoFiltro])
+
+  const exercicioResumo =
+    exercicioFiltro !== 'TODOS' ? exercicioFiltro : String(ANO_ATUAL)
+
+  const resumoLancamentos = useMemo(() => {
+    const doExercicio = lancamentos.filter(
+      (lancamento) =>
+        lancamento.ativo !== false && String(lancamento.ano) === exercicioResumo,
+    )
+    const totalLancado = doExercicio.reduce(
+      (soma, lancamento) => soma + (Number(lancamento.valorTotalCalculado) || 0),
+      0,
+    )
+    const guias = doExercicio.reduce((soma, lancamento) => {
+      const quantidade =
+        (boletosPorLancamento.get(String(lancamento.id)) || []).length ||
+        lancamento.quantidadeBoletos ||
+        0
+      return soma + quantidade
+    }, 0)
+
+    return `Total Lançado: ${formatarMoeda(totalLancado)} | Guias: ${guias} | Exercício: ${exercicioResumo}`
+  }, [boletosPorLancamento, exercicioResumo, lancamentos])
+
+  function limparFiltros() {
+    setBusca('')
+    setExercicioFiltro('TODOS')
+    setTributoFiltro('TODOS')
+  }
 
   function recarregar() {
     setCarregando(true)
@@ -166,10 +211,11 @@ export function GerenciarLancamentos() {
   return (
     <>
       <PaginaModulo
-        titulo="Lançamentos"
+        titulo="Lançamentos Tributários"
         descricao="Lançamentos tributários por imóvel e imposto, com geração automática das parcelas de boleto."
         icone="lancamentos"
         trilha={['Início', 'Tributação', 'Lançamentos']}
+        resumo={resumoLancamentos}
         acaoCabecalho={
           podeGerenciar ? (
             <button
@@ -234,6 +280,14 @@ export function GerenciarLancamentos() {
               <Icone nome="filtro" tamanho={15} />
               Filtrar
             </button>
+            <button type="button" className="botao botao--secundario" onClick={limparFiltros}>
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
+            </button>
+            <button type="button" className="botao botao--secundario" onClick={limparFiltros}>
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
+            </button>
           </>
         }
         alerta={
@@ -275,8 +329,19 @@ export function GerenciarLancamentos() {
                   </div>
                 ),
               },
+              {
+                chave: 'contribuinte',
+                rotulo: 'Contribuinte',
+                renderizar: (lancamento) =>
+                  imovelPorId.get(String(lancamento.imovelId))?.contribuinteNome || '—',
+              },
               { chave: 'impostoDescricao', rotulo: 'Imposto' },
               { chave: 'ano', rotulo: 'Exercício' },
+              {
+                chave: 'vencimento',
+                rotulo: 'Vencimento',
+                renderizar: (lancamento) => vencimentoDoLancamento(lancamento.id),
+              },
               {
                 chave: 'valorTotalCalculado',
                 rotulo: 'Valor total',
@@ -316,7 +381,7 @@ export function GerenciarLancamentos() {
 
               return [
                 {
-                  rotulo: 'Boletos',
+                  rotulo: 'Emitir DAM',
                   icone: 'boletos',
                   onClick: () => setLancamentoBoletos(lancamento),
                   desabilitado: listaBoletos.length === 0,
@@ -328,7 +393,7 @@ export function GerenciarLancamentos() {
                 ...(podeGerenciar
                   ? [
                       {
-                        rotulo: 'Editar',
+                        rotulo: 'Detalhar',
                         icone: 'lapis',
                         desabilitado: boletoPago,
                         titulo: boletoPago

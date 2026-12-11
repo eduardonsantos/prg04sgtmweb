@@ -19,6 +19,7 @@ export function PaginaModulo({
   placeholderBusca,
   aviso,
   alerta,
+  resumo,
   aoNovo,
   acaoCabecalho,
   ferramentas,
@@ -79,7 +80,10 @@ export function PaginaModulo({
             </span>
           )}
           <div>
-            <h1>{titulo}</h1>
+            <div className="modulo__titulo-linha">
+              <h1>{titulo}</h1>
+              {resumo && <div className="modulo__resumo">{resumo}</div>}
+            </div>
             <p>{descricao}</p>
           </div>
         </div>
@@ -160,6 +164,15 @@ export function PaginaModulo({
             <button type="button" className="botao botao--primario" onClick={aoFiltrar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar
+            </button>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={limparFiltros}
+              disabled={!temFiltrosAtivos}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
             </button>
 
             <span className="modulo__contagem">

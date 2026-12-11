@@ -8,7 +8,7 @@
   --color-primary: #0B4F9F;
   --color-primary-dark: #07356E;
   --color-primary-soft: #E8F1FC;
-  --color-navy: #09356B;
+  --color-navy: #0A2540;
   --color-navy-soft: #0B3F7A;
   --color-gold: #D99B26;
   --color-accent-green: #15803D;
@@ -21,8 +21,8 @@
   --border-subtle: #CBD5E1;
   --border-strong: #94A3B8;
   --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-secondary: #334155;
+  --text-muted: #475569;
 
   /* Variações de apoio */
   --color-primary-100: #D7E6F9;
@@ -38,12 +38,12 @@
   --color-neutral-soft: #F8FAFC;
 
   /* Tipografia */
-  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-sans: 'Rawline', 'Raleway', sans-serif;
+  --font-display: 'Rawline', 'Raleway', sans-serif;
 
   /* Dimensões */
-  --header-height: 74px;
-  --container-max: 1360px;
+  --header-height: 88px;
+  --container-max: 1440px;
 
   /* Espaçamento */
   --space-1: 0.25rem;

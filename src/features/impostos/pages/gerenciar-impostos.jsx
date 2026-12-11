@@ -115,6 +115,7 @@ export function GerenciarImpostos() {
         descricao="Configuração do IPTU municipal: exercício, alíquota do terreno e alíquota da construção."
         icone="impostos"
         trilha={['Início', 'Cadastros', 'Impostos']}
+        resumo={`Impostos ativos: ${impostosFiltrados.length} | Exercícios: ${exercicios.length}`}
         acaoCabecalho={
           podeGerenciar ? (
             <button
@@ -163,6 +164,17 @@ export function GerenciarImpostos() {
             <button type="button" className="botao botao--primario" onClick={recarregar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar
+            </button>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={() => {
+                setBusca('')
+                setExercicioFiltro('TODOS')
+              }}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
             </button>
           </>
         }

@@ -9,36 +9,36 @@ import { Modal } from '../components/modal.jsx'
 import './layout-principal.css'
 
 const ITENS_NAVEGACAO = [
-  { rota: '/', rotulo: 'Dashboard', icone: 'painel', fim: true },
+  { rota: '/', rotulo: 'Painel Geral', icone: 'painel', fim: true },
   { rota: '/contribuintes', rotulo: 'Contribuintes', icone: 'contribuintes' },
   { rota: '/imoveis', rotulo: 'Imóveis', icone: 'imoveis' },
   { rota: '/impostos', rotulo: 'Impostos', icone: 'impostos' },
   { rota: '/lancamentos', rotulo: 'Lançamentos', icone: 'lancamentos' },
-  { rota: '/boletos', rotulo: 'Boletos', icone: 'boletos' },
+  { rota: '/boletos', rotulo: 'Boletos / DAM', icone: 'boletos' },
   { rota: '/pagamentos', rotulo: 'Pagamentos', icone: 'pagamentos' },
   { rota: '/mapa-servicos', rotulo: 'Mapa de Serviços', icone: 'mapa' },
   { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', perfis: ['ADMIN'] },
 ]
 
-const CONSULTA_MOBILE = '(max-width: 768px)'
+const CONSULTA_MENU = '(max-width: 1023px)'
 
-function useEhMobile() {
-  const [ehMobile, setEhMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(CONSULTA_MOBILE).matches,
+function useMenuCompacto() {
+  const [menuCompacto, setMenuCompacto] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(CONSULTA_MENU).matches,
   )
 
   useEffect(() => {
-    const consulta = window.matchMedia(CONSULTA_MOBILE)
+    const consulta = window.matchMedia(CONSULTA_MENU)
 
     function aoMudar(evento) {
-      setEhMobile(evento.matches)
+      setMenuCompacto(evento.matches)
     }
 
     consulta.addEventListener('change', aoMudar)
     return () => consulta.removeEventListener('change', aoMudar)
   }, [])
 
-  return ehMobile
+  return menuCompacto
 }
 
 function ModalInformacoesSistema({ sessao, aoFechar }) {
@@ -89,7 +89,7 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
 
 export function LayoutPrincipal() {
   const { sessao, sair } = useAutenticacao()
-  const ehMobile = useEhMobile()
+  const menuCompacto = useMenuCompacto()
   const [menuAberto, setMenuAberto] = useState(false)
   const [modalAberto, setModalAberto] = useState(false)
   const navegar = useNavigate()
@@ -120,25 +120,28 @@ export function LayoutPrincipal() {
       <header className="topbar-institucional">
         <div className="topbar-institucional__conteudo">
           <div className="topbar-institucional__marca">
-            <Brasao tamanho={44} />
+            <Brasao tamanho={52} />
             <div className="topbar-institucional__textos">
+              <span className="topbar-institucional__orgao">
+                Prefeitura Municipal de Central · Bahia
+              </span>
               <p className="topbar-institucional__titulo">
-                SGTM <span>(Sistema de Gerenciamento de Tributos Municipais)</span>
+                SGTM <span>— Sistema de Gerenciamento de Tributos Municipais</span>
               </p>
               <p className="topbar-institucional__secretaria">
-                Prefeitura Municipal de Central · Bahia | Secretaria Municipal da Fazenda -
-                Departamento de Tributação e Arrecadação
+                Secretaria Municipal da Fazenda | Departamento de Tributação e Arrecadação
               </p>
             </div>
           </div>
 
           <div className="topbar-institucional__usuario">
             <div className="usuario-institucional">
+              <span className="usuario-institucional__icone">
+                <Icone nome="usuarios" tamanho={16} />
+              </span>
               <div className="usuario-institucional__dados">
                 <strong>{sessao?.nome || 'Servidor municipal'}</strong>
-                <span title={ROTULOS_PERFIL[sessao?.nivelAcesso] || ''}>
-                  {sessao?.nivelAcesso}
-                </span>
+                <span>{ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso || 'Servidor'}</span>
               </div>
               <button type="button" className="botao botao--claro" onClick={aoSair}>
                 <Icone nome="sair" tamanho={15} />
@@ -189,7 +192,7 @@ export function LayoutPrincipal() {
         </div>
       </nav>
 
-      {ehMobile && menuAberto && (
+      {menuCompacto && menuAberto && (
         <>
           <button
             type="button"

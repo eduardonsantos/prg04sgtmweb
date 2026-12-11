@@ -167,6 +167,9 @@ export function GerenciarImoveis() {
         descricao="Cadastro imobiliário do município, com proprietário, áreas e valor venal."
         icone="imoveis"
         trilha={['Início', 'Cadastros', 'Imóveis']}
+        resumo={`Imóveis: ${imoveisFiltrados.length} | Valor venal: ${formatarMoeda(
+          imoveisFiltrados.reduce((soma, imovel) => soma + (Number(imovel.valorVenal) || 0), 0),
+        )}`}
         acaoCabecalho={
           <button
             type="button"
@@ -210,6 +213,17 @@ export function GerenciarImoveis() {
             <button type="button" className="botao botao--primario" onClick={recarregar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar
+            </button>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={() => {
+                setBusca('')
+                setSituacaoFiltro('TODOS')
+              }}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
             </button>
           </>
         }

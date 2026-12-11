@@ -156,6 +156,11 @@ export function ConsultarBoletos() {
         descricao="Consulta dos débitos emitidos, códigos de barras, valores atualizados e baixa de pagamentos."
         icone="boletos"
         trilha={['Início', 'Tributação', 'Boletos / DAM']}
+        resumo={`Boletos: ${boletosFiltrados.length} | Em aberto: ${formatarMoeda(
+          boletosFiltrados
+            .filter((boleto) => ['PENDENTE', 'VENCIDO'].includes(boleto.status))
+            .reduce((soma, boleto) => soma + (Number(boleto.valorBoleto) || 0), 0),
+        )}`}
         acaoCabecalho={null}
         ferramentas={
           <>
@@ -204,6 +209,19 @@ export function ConsultarBoletos() {
             <button type="button" className="botao botao--primario" onClick={recarregar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar
+            </button>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={() => {
+                setBuscaInscricao('')
+                setStatusFiltro('TODOS')
+                setSomentePendentes(false)
+                setIdsPendentes(new Set())
+              }}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
             </button>
           </>
         }
