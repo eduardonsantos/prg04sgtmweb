@@ -17,7 +17,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'administracao',
     endereco: 'Av. Antônio Carlos Magalhães, 1180, Central - BA',
     horario: 'Seg–Sex 08h–12h e 13h–17h',
-    consultaMapa: 'Av. Antônio Carlos Magalhães, 1180, Central - BA',
+    consultaMapa: 'Av. Antônio Carlos Magalhães, 1180, Central - BA, 44940-000',
   },
   {
     id: 'camara-municipal',
@@ -25,7 +25,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'administracao',
     endereco: 'Praça Lelinda Dias de Souza, s/n, Centro, Central - BA',
     horario: 'Seg–Sex 07h–13h',
-    consultaMapa: 'Praça Lelinda Dias de Souza, s/n, Centro, Central - BA',
+    consultaMapa: 'Praça Lelinda Dias de Souza, s/n, Centro, Central - BA, 44940-000',
   },
   {
     id: 'hospital-municipal',
@@ -33,7 +33,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'saude',
     endereco: 'Travessa da Avenida ACM, 22, Centro, Central - BA',
     horario: '24h',
-    consultaMapa: 'Travessa da Avenida ACM, 22, Centro, Central - BA',
+    consultaMapa: 'Hospital Municipal, R. Projetada, 66, Central - BA, 44940-000',
   },
   {
     id: 'centro-saude',
@@ -41,7 +41,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'saude',
     endereco: 'Rua Sr. Lopes, 87-149, Central - BA',
     horario: 'Seg–Sáb 08h–18h',
-    consultaMapa: 'Rua Sr. Lopes, 87-149, Central - BA',
+    consultaMapa: 'Rua Sr. Lopes, 87-149, Central - BA, 44940-000',
   },
   {
     id: 'usf-zona-oeste',
@@ -49,7 +49,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'saude',
     endereco: 'Rua Djalma Bessa, Central - BA',
     horario: 'Seg–Sex 08h–17h',
-    consultaMapa: 'Rua Djalma Bessa, Central - BA',
+    consultaMapa: 'Rua Djalma Bessa, Central - BA, 44940-000',
   },
   {
     id: 'psf-central',
@@ -57,7 +57,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'saude',
     endereco: 'Travessa Nobelino Dourado, 138-158, Central - BA',
     horario: 'Seg–Sex 08h–17h',
-    consultaMapa: 'Travessa Nobelino Dourado, 138-158, Central - BA',
+    consultaMapa: 'Travessa Nobelino Dourado, 138-158, Central - BA, 44940-000',
   },
   {
     id: 'colegio-jose-machado',
@@ -65,7 +65,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'educacao',
     endereco: 'Av. Antônio Carlos Magalhães, Centro, Central - BA',
     horario: 'Seg–Sex 07h–21h30',
-    consultaMapa: 'Av. Antônio Carlos Magalhães, Centro, Central - BA',
+    consultaMapa: 'Av. Antônio Carlos Magalhães, Centro, Central - BA, 44940-000',
   },
   {
     id: 'praca-castro-dourado',
@@ -73,7 +73,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'lazer',
     endereco: 'Centro, Central - BA',
     horario: 'Acesso livre',
-    consultaMapa: 'Praça José de Castro Dourado, Centro, Central - BA',
+    consultaMapa: 'Praça José de Castro Dourado, Centro, Central - BA, 44940-000',
   },
   {
     id: 'museu-arqueologico',
@@ -81,7 +81,7 @@ export const PONTOS_SERVICOS = [
     categoria: 'lazer',
     endereco: 'Praça do Mercado, Central - BA',
     horario: 'Horário de visitação: consultar',
-    consultaMapa: 'Museu Arqueológico de Central, Praça do Mercado, Central - BA',
+    consultaMapa: 'Museu Arqueológico de Central, Praça do Mercado, Central - BA, 44940-000',
   },
 ]
 
