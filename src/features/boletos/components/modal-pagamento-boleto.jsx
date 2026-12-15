@@ -22,9 +22,9 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
-  const [dataPagamento, setDataPagamento] = useState(hojeIso())
   const [meioPagamento, setMeioPagamento] = useState('PIX')
   const [codigoAutenticacao, setCodigoAutenticacao] = useState('')
+  const dataPagamentoHoje = hojeIso()
 
   useEffect(() => {
     let ativo = true
@@ -50,14 +50,9 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
     if (!valor) return
     setErro('')
 
-    if (!dataPagamento) {
-      setErro('Informe a data do pagamento.')
-      return
-    }
-    if (dataPagamento > hojeIso()) {
-      setErro('A data do pagamento não pode ser futura.')
-      return
-    }
+    // O backend aceita somente a data de hoje; usa a data local sem passar por UTC.
+    const dataPagamento = hojeIso()
+
     if (!meioPagamento) {
       setErro('Selecione o meio de pagamento.')
       return
@@ -146,9 +141,11 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
               <input
                 className="campo"
                 type="date"
-                max={hojeIso()}
-                value={dataPagamento}
-                onChange={(evento) => setDataPagamento(evento.target.value)}
+                min={dataPagamentoHoje}
+                max={dataPagamentoHoje}
+                value={dataPagamentoHoje}
+                readOnly
+                title="A data do pagamento é sempre a data de hoje."
               />
             </label>
 

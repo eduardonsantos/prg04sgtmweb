@@ -266,6 +266,19 @@
   margin-top: 0.1rem;
 }
 
+.modulo__aviso-registros {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.modulo__aviso-registros svg {
+  flex-shrink: 0;
+}
+
 @media (max-width: 720px) {
   .modulo__acao-principal,
   .modulo__acao,

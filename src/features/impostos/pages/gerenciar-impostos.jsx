@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
@@ -116,6 +117,7 @@ export function GerenciarImpostos() {
         icone="impostos"
         trilha={['Início', 'Cadastros', 'Impostos']}
         resumo={`Impostos ativos: ${impostosFiltrados.length} | Exercícios: ${exercicios.length}`}
+        avisoRegistros={descreverTotalRegistros(impostos)}
         acaoCabecalho={
           podeGerenciar ? (
             <button

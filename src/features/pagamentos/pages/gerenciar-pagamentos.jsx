@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
@@ -148,6 +149,7 @@ export function GerenciarPagamentos() {
           .filter((pagamento) => !estaEstornado(pagamento))
           .reduce((soma, pagamento) => soma + (Number(pagamento.valorPago) || 0), 0),
       )}`}
+      avisoRegistros={descreverTotalRegistros(pagamentos)}
       acaoCabecalho={null}
       ferramentas={
         <>

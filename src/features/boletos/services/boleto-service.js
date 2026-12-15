@@ -1,5 +1,5 @@
 import { clienteHttp } from '../../../infrastructure/api/cliente-http.js'
-import { extrairLista } from '../../../infrastructure/api/resposta-api.js'
+import { extrairLista, parametrosListagem } from '../../../infrastructure/api/resposta-api.js'
 import { comFallbackDemonstracao } from '../../../infrastructure/demonstracao/apoio-demonstracao.js'
 import { bancoDemonstracao } from '../../../infrastructure/demonstracao/banco-demonstracao.js'
 import { calcularValorAtualizadoBoleto } from '../../../infrastructure/utils/calculo-tributario.js'
@@ -9,7 +9,10 @@ const STATUS_MANUAIS = ['PENDENTE', 'VENCIDO']
 
 export function listarBoletos() {
   return comFallbackDemonstracao(
-    async () => extrairLista(await clienteHttp.get(`${RECURSO}/findall`)),
+    async () =>
+      extrairLista(
+        await clienteHttp.get(`${RECURSO}/findall${parametrosListagem('dataVencimento,asc')}`),
+      ),
     () => bancoDemonstracao.boletos.listar(),
   )
 }

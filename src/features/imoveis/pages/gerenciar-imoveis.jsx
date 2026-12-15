@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
@@ -170,6 +171,7 @@ export function GerenciarImoveis() {
         resumo={`Imóveis: ${imoveisFiltrados.length} | Valor venal: ${formatarMoeda(
           imoveisFiltrados.reduce((soma, imovel) => soma + (Number(imovel.valorVenal) || 0), 0),
         )}`}
+        avisoRegistros={descreverTotalRegistros(imoveis)}
         acaoCabecalho={
           <button
             type="button"

@@ -22,6 +22,14 @@ const RESUMO_INICIAL = {
   },
 }
 
+const RESUMO_VAZIO = {
+  totalLancado: 0,
+  totalArrecadado: 0,
+  totalEmAberto: 0,
+  totalVencido: 0,
+  boletosPorStatus: {},
+}
+
 const ATALHOS = [
   {
     rota: '/contribuintes',
@@ -126,6 +134,7 @@ export function PainelGeral() {
 
   const [resumo, setResumo] = useState(RESUMO_INICIAL)
   const [origem, setOrigem] = useState(podeVerIndicadores ? 'carregando' : 'restrito')
+  const [erro, setErro] = useState('')
 
   const apiOnline = origem === 'api'
   const carregando = origem === 'carregando'
@@ -134,6 +143,7 @@ export function PainelGeral() {
     if (!podeVerIndicadores) return undefined
 
     let ativo = true
+    setErro('')
 
     obterResumoDashboard()
       .then(({ resumo: dados, origem: origemDados }) => {
@@ -147,8 +157,11 @@ export function PainelGeral() {
           setOrigem(origemDados)
         }
       })
-      .catch(() => {
-        if (ativo) setOrigem('fallback')
+      .catch((error) => {
+        if (!ativo) return
+        setErro(error.message || 'Não foi possível conectar à API.')
+        setOrigem('erro')
+        setResumo(RESUMO_VAZIO)
       })
 
     return () => {
@@ -226,13 +239,18 @@ export function PainelGeral() {
 
       {podeVerIndicadores && (
         <>
-          {(modoDemonstracao || origem === 'fallback') && (
+          {modoDemonstracao && (
             <p className="painel-geral__modo">
               <Icone nome="info" tamanho={16} />
-              {modoDemonstracao
-                ? 'Modo demonstração local: os dados abaixo são ilustrativos e não vêm da API.'
-                : 'A API do SGTM não respondeu; exibindo dados de demonstração.'}
+              Modo demonstração local: os dados abaixo são ilustrativos e não vêm da API.
             </p>
+          )}
+
+          {erro && (
+            <div className="alerta alerta--erro" role="alert">
+              <Icone nome="alerta" tamanho={18} />
+              <span>{erro}</span>
+            </div>
           )}
 
           <section aria-labelledby="titulo-indicadores">
@@ -241,9 +259,11 @@ export function PainelGeral() {
               <span>
                 {carregando
                   ? 'Atualizando indicadores...'
-                  : apiOnline
-                    ? 'Dados atualizados pela API'
-                    : 'Dados de demonstração'}
+                  : erro
+                    ? 'Indicadores indisponíveis'
+                    : apiOnline
+                      ? 'Dados atualizados pela API'
+                      : 'Dados de demonstração'}
               </span>
             </div>
             <div className="painel-geral__kpis">
