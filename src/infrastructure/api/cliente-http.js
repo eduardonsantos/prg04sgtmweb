@@ -4,7 +4,15 @@ import { lerSessaoLocal, removerSessaoLocal } from '../auth/sessao-local.js'
  * Cliente HTTP único do SGTM.
  * Centraliza a URL da API, o token JWT e o tratamento de erros/401.
  */
-const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const urlConfigurada = import.meta.env.VITE_API_URL?.trim() || ''
+
+if (import.meta.env.PROD && !urlConfigurada) {
+  console.error(
+    '[SGTM] Variável de ambiente VITE_API_URL não configurada no build de produção. Configure-a antes de publicar o front-end.',
+  )
+}
+
+const URL_API = urlConfigurada || (import.meta.env.PROD ? '' : 'http://localhost:8080')
 
 const ROTULOS_CAMPOS = {
   nome: 'Nome',
@@ -60,6 +68,13 @@ function formatarCamposInvalidos(camposInvalidos) {
 }
 
 async function requisitar(caminho, opcoes = {}) {
+  if (!URL_API) {
+    const mensagem =
+      'VITE_API_URL não configurada no build de produção. Defina a URL da API nas variáveis de ambiente.'
+    console.error(`[SGTM] ${mensagem}`)
+    throw new Error(mensagem)
+  }
+
   const { corpo, headers, ...resto } = opcoes
   const cabecalhos = {
     Accept: 'application/json',
@@ -117,4 +132,4 @@ export const clienteHttp = {
   delete: (caminho, opcoes) => requisitar(caminho, { ...opcoes, method: 'DELETE' }),
 }
 
-export const urlApi = URL_API
+export const urlApi = URL_API || 'Não configurada (VITE_API_URL ausente)'
