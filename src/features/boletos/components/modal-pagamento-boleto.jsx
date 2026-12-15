@@ -19,7 +19,14 @@ const MEIOS_PAGAMENTO = {
   BALCAO: 'Balcão',
 }
 
-export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
+export function ModalPagamentoBoleto({
+  boleto,
+  tributo,
+  inscricao,
+  contribuinte,
+  aoFechar,
+  aoPagar,
+}) {
   const [valor, setValor] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -119,12 +126,25 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
           <strong>{boleto.numeroParcela ?? 'Única'}</strong>
         </div>
         <div>
+          <span className="pagamento-boleto__rotulo">Tributo</span>
+          <strong title={tributo}>{tributo || 'Tributo Municipal'}</strong>
+        </div>
+        <div>
           <span className="pagamento-boleto__rotulo">Vencimento</span>
           <strong>{formatarData(boleto.dataVencimento)}</strong>
         </div>
         <Selo tom={TONS_STATUS[valor?.status || boleto.status] || 'neutro'}>
           {valor?.status || boleto.status}
         </Selo>
+      </div>
+
+      <div className="pagamento-boleto__cadastro">
+        <span>
+          <strong>Inscrição:</strong> {inscricao || 'Não informada'}
+        </span>
+        <span>
+          <strong>Contribuinte:</strong> {contribuinte || 'Não informado'}
+        </span>
       </div>
 
       {carregando ? (

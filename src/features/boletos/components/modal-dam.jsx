@@ -292,10 +292,53 @@ export function ModalDAM({
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const [emitidoEm] = useState(() => new Date())
 
-  const temCarne = boletosDoImovel.length > 1
+  // O carnê só pode conter guias do mesmo lançamento (mesmo imóvel + imposto +
+  // exercício), para não misturar, por exemplo, IPTU 2026 e Contribuição de Melhoria.
+  const guiasDoCarne = useMemo(() => {
+    const inscricaoAtual =
+      imovel?.inscricaoImobiliaria ||
+      lancamento?.imovelInscricao ||
+      boleto?.inscricaoImobiliaria ||
+      boleto?.imovelInscricao ||
+      ''
+    const tributoAtual =
+      lancamento?.impostoDescricao ||
+      boleto?.impostoDescricao ||
+      boleto?.impostoNome ||
+      boleto?.nomeImposto ||
+      ''
+    const exercicioAtual = lancamento?.ano || boleto?.ano || ''
+
+    return boletosDoImovel.filter((item) => {
+      if (boleto?.lancamentoId && item.lancamentoId) {
+        return String(item.lancamentoId) === String(boleto.lancamentoId)
+      }
+
+      const inscricaoItem = item.inscricaoImobiliaria || item.imovelInscricao || ''
+      const tributoItem = item.impostoDescricao || item.impostoNome || item.nomeImposto || ''
+      const exercicioItem = item.ano || ''
+
+      if (inscricaoAtual && inscricaoItem && String(inscricaoItem) !== String(inscricaoAtual)) {
+        return false
+      }
+      if (tributoAtual && tributoItem && String(tributoItem) !== String(tributoAtual)) {
+        return false
+      }
+      if (
+        exercicioAtual &&
+        exercicioItem &&
+        String(exercicioItem) !== String(exercicioAtual)
+      ) {
+        return false
+      }
+      return true
+    })
+  }, [boletosDoImovel, boleto, imovel, lancamento])
+
+  const temCarneIsolado = guiasDoCarne.length > 1
 
   const guias = useMemo(() => {
-    const base = visao === 'carne' && temCarne ? boletosDoImovel : [boleto]
+    const base = visao === 'carne' && temCarneIsolado ? guiasDoCarne : [boleto]
     const vistos = new Set()
 
     return base
@@ -307,7 +350,7 @@ export function ModalDAM({
         return true
       })
       .sort((a, b) => Number(a.numeroParcela || 0) - Number(b.numeroParcela || 0))
-  }, [visao, temCarne, boleto, boletosDoImovel])
+  }, [visao, temCarneIsolado, boleto, guiasDoCarne])
 
   useEffect(() => {
     let ativo = true
@@ -406,7 +449,7 @@ export function ModalDAM({
   if (!boleto) return null
 
   const bloqueado = boletoBloqueado(boleto)
-  const totalParcelas = lancamento?.quantidadeBoletos || boletosDoImovel.length || 1
+  const totalParcelas = lancamento?.quantidadeBoletos || guiasDoCarne.length || 1
   const rotuloParcelaAtual = boleto.numeroParcela
     ? `Parcela atual (${boleto.numeroParcela}/${totalParcelas})`
     : 'Parcela atual (única)'
@@ -433,7 +476,7 @@ export function ModalDAM({
     lancamento?.ano || boleto.ano || Number(String(boleto.dataVencimento || '').slice(0, 4)) || '—'
   const inscricaoArquivo = somenteDigitos(inscricao) || 'imovel'
   const nomeArquivo =
-    visao === 'carne' && temCarne
+    visao === 'carne' && temCarneIsolado
       ? `Carne_IPTU_${inscricaoArquivo}.pdf`
       : `DAM_${inscricaoArquivo}_parcela_${boleto.numeroParcela ?? 1}.pdf`
 
@@ -482,6 +525,7 @@ export function ModalDAM({
       '----------------------------------------',
       `*Contribuinte:* ${nomeContribuinte}`,
       `*Inscrição Imobiliária:* ${inscricao || 'Não informada'}`,
+      `*Tributo:* ${nomeImposto} (${exercicio})`,
       `*Total de Parcelas:* ${guias.length}`,
       `*Valor Total do Lançamento:* ${formatarMoeda(total)}`,
       '========================================',
@@ -517,7 +561,7 @@ export function ModalDAM({
   }
 
   function mensagemAtual() {
-    return visao === 'carne' && temCarne ? mensagemCarne() : mensagemParcelaUnica()
+    return visao === 'carne' && temCarneIsolado ? mensagemCarne() : mensagemParcelaUnica()
   }
 
   async function copiarTexto(texto, chave) {
@@ -615,7 +659,7 @@ export function ModalDAM({
     >
       <div className="dam-barra">
         <span className="dam-barra__titulo">
-          {visao === 'carne' && temCarne
+          {visao === 'carne' && temCarneIsolado
             ? `DAM · Carnê do imóvel ${inscricao || ''}`.trim()
             : `DAM · Boleto #${boleto.id}`}
         </span>
@@ -654,7 +698,7 @@ export function ModalDAM({
         </div>
       </div>
 
-      {temCarne && (
+      {temCarneIsolado && (
         <div className="dam-visao" role="tablist" aria-label="Visão do documento">
           <button
             type="button"
@@ -680,7 +724,7 @@ export function ModalDAM({
             }}
           >
             <Icone nome="boletos" tamanho={16} />
-            Carnê completo do imóvel (todas as {boletosDoImovel.length} parcelas)
+            Carnê completo do imóvel (todas as {guiasDoCarne.length} parcelas)
           </button>
         </div>
       )}

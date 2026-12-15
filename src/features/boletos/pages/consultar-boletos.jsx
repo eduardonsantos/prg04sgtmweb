@@ -110,12 +110,24 @@ export function ConsultarBoletos() {
     const inscricaoPorLancamento = new Map(
       lancamentos.map((item) => [String(item.id), item.imovelInscricao]),
     )
+    const tributoPorLancamento = new Map(
+      lancamentos.map((item) => [
+        String(item.id),
+        item.impostoDescricao || item.impostoNome || item.nomeImposto || '',
+      ]),
+    )
     const inscricaoAlvo =
       lancamento?.imovelInscricao ||
       imovel?.inscricaoImobiliaria ||
       boletoDAM.inscricaoImobiliaria ||
       boletoDAM.imovelInscricao ||
       ''
+    const tributoAlvo =
+      tributoPorLancamento.get(String(boletoDAM.lancamentoId)) ||
+      boletoDAM.impostoDescricao ||
+      boletoDAM.descricaoImposto ||
+      ''
+    const exercicioAlvo = lancamento?.ano || boletoDAM.ano || ''
 
     const boletosDoImovel = boletos
       .filter(
@@ -134,7 +146,18 @@ export function ConsultarBoletos() {
           item.inscricaoImobiliaria ||
           item.imovelInscricao ||
           ''
-        return String(inscricaoItem) === String(inscricaoAlvo)
+        const tributoItem =
+          tributoPorLancamento.get(String(item.lancamentoId)) ||
+          item.impostoDescricao ||
+          item.descricaoImposto ||
+          ''
+        const exercicioItem = item.ano || ''
+
+        return (
+          String(inscricaoItem) === String(inscricaoAlvo) &&
+          (!tributoAlvo || !tributoItem || String(tributoItem) === String(tributoAlvo)) &&
+          (!exercicioAlvo || !exercicioItem || String(exercicioItem) === String(exercicioAlvo))
+        )
       })
       .sort((a, b) => Number(a.numeroParcela || 0) - Number(b.numeroParcela || 0))
 
@@ -187,6 +210,19 @@ export function ConsultarBoletos() {
       cadastro.imovel?.contribuinteNome ||
       boleto.contribuinteNome ||
       'Não informado'
+    )
+  }
+
+  function tributoDoBoleto(boleto) {
+    const cadastro = cadastroDoBoleto(boleto)
+    return (
+      cadastro.lancamento?.impostoDescricao ||
+      boleto.impostoDescricao ||
+      boleto.descricaoImposto ||
+      cadastro.lancamento?.impostoNome ||
+      boleto.impostoNome ||
+      boleto.nomeImposto ||
+      'Tributo Municipal'
     )
   }
 
@@ -250,6 +286,29 @@ export function ConsultarBoletos() {
         const comparacaoInscricao = String(inscricaoA).localeCompare(String(inscricaoB), 'pt-BR')
         if (comparacaoInscricao !== 0) return comparacaoInscricao
 
+        const tributoDe = (item, cadastro) =>
+          cadastro.lancamento?.impostoDescricao ||
+          item.impostoDescricao ||
+          item.descricaoImposto ||
+          cadastro.lancamento?.impostoNome ||
+          item.impostoNome ||
+          item.nomeImposto ||
+          ''
+
+        const comparacaoTributo = String(tributoDe(a, cadastroA)).localeCompare(
+          String(tributoDe(b, cadastroB)),
+          'pt-BR',
+          { sensitivity: 'base' },
+        )
+        if (comparacaoTributo !== 0) return comparacaoTributo
+
+        const comparacaoLancamento = String(a.lancamentoId ?? '').localeCompare(
+          String(b.lancamentoId ?? ''),
+          'pt-BR',
+          { numeric: true },
+        )
+        if (comparacaoLancamento !== 0) return comparacaoLancamento
+
         return Number(a.numeroParcela || 0) - Number(b.numeroParcela || 0)
       })
   }, [
@@ -269,6 +328,7 @@ export function ConsultarBoletos() {
         { rotulo: 'Número', valor: (boleto) => boleto.id },
         { rotulo: 'Contribuinte', valor: contribuinteDoBoleto },
         { rotulo: 'Inscrição Imobiliária', valor: inscricaoDoBoleto },
+        { rotulo: 'Tributo', valor: tributoDoBoleto },
         { rotulo: 'Parcela', valor: parcelaDoBoleto },
         { rotulo: 'Vencimento', valor: (boleto) => formatarData(boleto.dataVencimento) },
         { rotulo: 'Valor Original', valor: (boleto) => valorCsv(boleto.valorBoleto) },
@@ -429,7 +489,12 @@ export function ConsultarBoletos() {
                 chave: 'id',
                 rotulo: 'Boleto',
                 renderizar: (boleto) => (
-                  <strong className="tabela__destaque">#{boleto.id}</strong>
+                  <div className="boletos__identificacao">
+                    <strong className="tabela__destaque">#{boleto.id}</strong>
+                    <span className="boletos__tributo" title={tributoDoBoleto(boleto)}>
+                      {tributoDoBoleto(boleto)}
+                    </span>
+                  </div>
                 ),
               },
               {
@@ -504,7 +569,9 @@ export function ConsultarBoletos() {
             carregando={carregando}
             mensagemVazia="Nenhum boleto encontrado com os filtros atuais."
             iconeVazio="boletos"
-            tituloCard={(boleto) => `#${boleto.id} · ${inscricaoDoBoleto(boleto)}`}
+            tituloCard={(boleto) =>
+              `#${boleto.id} · ${inscricaoDoBoleto(boleto)} · ${tributoDoBoleto(boleto)}`
+            }
             acoes={(boleto) => [
               {
                 rotulo: 'Emitir DAM',
@@ -547,6 +614,9 @@ export function ConsultarBoletos() {
       {boletoPagamento && (
         <ModalPagamentoBoleto
           boleto={boletoPagamento}
+          tributo={tributoDoBoleto(boletoPagamento)}
+          inscricao={inscricaoDoBoleto(boletoPagamento)}
+          contribuinte={contribuinteDoBoleto(boletoPagamento)}
           aoFechar={() => setBoletoPagamento(null)}
           aoPagar={() => {
             setSucesso('Pagamento registrado com sucesso.')
