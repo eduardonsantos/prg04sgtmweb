@@ -35,9 +35,12 @@ export function listarPagamentosPorUsuario(idUsuario) {
 }
 
 export function registrarPagamento(dados) {
+  // O backend aceita somente a data local de hoje (yyyy-MM-dd), sem UTC.
+  const dadosNormalizados = { ...dados, dataPagamento: hojeIso() }
+
   return comFallbackDemonstracao(
-    () => clienteHttp.post(`${RECURSO}/save`, dados),
-    () => registrarPagamentoDemonstracao(dados),
+    () => clienteHttp.post(`${RECURSO}/save`, dadosNormalizados),
+    () => registrarPagamentoDemonstracao(dadosNormalizados),
   )
 }
 
