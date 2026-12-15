@@ -47,12 +47,5 @@ export async function obterResumoDashboard() {
     return { resumo: calcularResumoDemonstracao(), origem: 'demonstracao' }
   }
 
-  try {
-    return { resumo: await clienteHttp.get('/dashboard/resumo'), origem: 'api' }
-  } catch (erro) {
-    if (erro?.semConexao) {
-      return { resumo: calcularResumoDemonstracao(), origem: 'fallback' }
-    }
-    throw erro
-  }
+  return { resumo: await clienteHttp.get('/dashboard/resumo'), origem: 'api' }
 }

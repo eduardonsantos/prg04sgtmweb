@@ -1,13 +1,13 @@
 import { lerSessaoLocal } from '../auth/sessao-local.js'
 
 export function estaEmModoDemonstracao() {
-  return Boolean(lerSessaoLocal()?.demonstracao)
+  return lerSessaoLocal()?.demonstracao === true
 }
 
 /**
- * Executa a operação real na API e, em modo demonstração ou sem conexão,
- * delega para a implementação mockada. Erros de negócio (400, 403, 404...)
- * continuam sendo propagados para a interface.
+ * Executa a operação real na API. A implementação mockada só é usada quando
+ * a sessão local está explicitamente em modo demonstração (demonstracao: true).
+ * Em sessões reais, falhas de rede são propagadas para a interface.
  */
 export async function comFallbackDemonstracao(operacaoApi, operacaoDemonstracao) {
   if (estaEmModoDemonstracao()) {
@@ -18,7 +18,9 @@ export async function comFallbackDemonstracao(operacaoApi, operacaoDemonstracao)
     return await operacaoApi()
   } catch (erro) {
     if (erro?.semConexao) {
-      return operacaoDemonstracao()
+      const erroConexao = new Error('Não foi possível conectar à API.')
+      erroConexao.semConexao = true
+      throw erroConexao
     }
     throw erro
   }
