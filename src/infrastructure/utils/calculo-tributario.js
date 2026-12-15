@@ -1,4 +1,4 @@
-import { diferencaEmDias } from './datas.js'
+import { dataDeIso, dataParaIso, diferencaEmDias } from './datas.js'
 
 export const VALOR_M2_TERRENO = 500
 export const VALOR_M2_CONSTRUCAO = 800
@@ -51,14 +51,52 @@ export function dividirParcelas(valorTotal, quantidadeParcelas) {
   )
 }
 
+// Feriados nacionais fixos (formato MM-DD).
+const FERIADOS_NACIONAIS_FIXOS = new Set([
+  '01-01', // Confraternização Universal
+  '04-21', // Tiradentes
+  '05-01', // Dia do Trabalho
+  '09-07', // Independência
+  '10-12', // Nossa Senhora Aparecida
+  '11-02', // Finados
+  '11-15', // Proclamação da República
+  '11-20', // Consciência Negra
+  '12-25', // Natal
+])
+
+export function ehDiaUtil(data) {
+  if (!(data instanceof Date) || Number.isNaN(data.getTime())) return false
+  const diaSemana = data.getDay()
+  if (diaSemana === 0 || diaSemana === 6) return false
+  const chave = `${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
+  return !FERIADOS_NACIONAIS_FIXOS.has(chave)
+}
+
 /**
- * Mesma regra do BoletoValorService do back-end: multa única de 2% e juros
- * simples de 1% ao mês pro rata dia (mês de 30 dias), com arredondamento
- * HALF_EVEN para duas casas.
+ * Se o vencimento cair em fim de semana ou feriado nacional fixo, prorroga
+ * para o próximo dia útil (mesma regra do BoletoValorService do back-end).
+ */
+export function proximoDiaUtil(vencimento) {
+  const data = vencimento instanceof Date ? new Date(vencimento) : dataDeIso(vencimento)
+  if (!data || Number.isNaN(data.getTime())) return vencimento
+
+  data.setHours(0, 0, 0, 0)
+  while (!ehDiaUtil(data)) {
+    data.setDate(data.getDate() + 1)
+  }
+
+  return dataParaIso(data)
+}
+
+/**
+ * Mesma regra do BoletoValorService do back-end: vencimento prorrogado para
+ * dia útil, multa única de 2% e juros simples de 1% ao mês pro rata dia
+ * (mês de 30 dias), com arredondamento HALF_EVEN para duas casas.
  */
 export function calcularValorAtualizadoBoleto(boleto, dataReferencia = new Date()) {
   const valorOriginal = arredondar(Number(boleto?.valorBoleto) || 0)
-  const diasAtraso = Math.max(0, diferencaEmDias(boleto?.dataVencimento, dataReferencia))
+  const dataVencimentoUtil = proximoDiaUtil(boleto?.dataVencimento)
+  const diasAtraso = Math.max(0, diferencaEmDias(dataVencimentoUtil, dataReferencia))
 
   let multa = 0
   let juros = 0
