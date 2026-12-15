@@ -20,7 +20,7 @@ export function extrairLista(dados) {
   return []
 }
 
-export function obterTotalRegistros(lista) {
+function obterTotalRegistros(lista) {
   if (!Array.isArray(lista)) return 0
   const total = lista[TOTAL_REGISTROS]
   return Number.isFinite(total) ? total : lista.length

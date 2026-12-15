@@ -255,13 +255,6 @@ svg {
   line-height: 1.4;
 }
 
-.campo--compacto {
-  width: auto;
-  min-height: 36px;
-  padding: 0.4rem 0.55rem;
-  font-size: 0.8rem;
-}
-
 /* Selos de status */
 .selo {
   display: inline-flex;
@@ -392,10 +385,6 @@ svg {
 
 .texto-secundario {
   color: var(--text-secondary);
-}
-
-.texto-muted {
-  color: var(--text-muted);
 }
 
 .trilha-pagina {

@@ -10,7 +10,7 @@ function campoEmv(id, valor) {
   return `${id}${String(texto.length).padStart(2, '0')}${texto}`
 }
 
-export function calcularCrc16(payload) {
+function calcularCrc16(payload) {
   let crc = 0xffff
 
   for (let i = 0; i < payload.length; i += 1) {

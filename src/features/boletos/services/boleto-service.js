@@ -20,11 +20,3 @@ export async function listarBoletosPorLancamento(idLancamento) {
 export function obterValorAtualizado(id) {
   return clienteHttp.get(`${RECURSO}/${id}/valor-atualizado`)
 }
-
-export function alterarStatusBoleto(id, status) {
-  return clienteHttp.patch(`${RECURSO}/${id}/status`, { status })
-}
-
-export function excluirBoleto(id) {
-  return clienteHttp.delete(`${RECURSO}/delete/${id}`)
-}

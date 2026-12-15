@@ -12,10 +12,6 @@ export async function listarPagamentos() {
   )
 }
 
-export async function listarPagamentosPorUsuario(idUsuario) {
-  return extrairLista(await clienteHttp.get(`${RECURSO}/usuario/${idUsuario}`))
-}
-
 export function registrarPagamento(dados) {
   // O backend aceita somente a data local de hoje (yyyy-MM-dd), sem UTC.
   return clienteHttp.post(`${RECURSO}/save`, { ...dados, dataPagamento: hojeIso() })

@@ -65,18 +65,6 @@
   font-weight: 700;
 }
 
-.painel-geral__modo {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px dashed var(--color-primary-200);
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-  color: #1E3A8A;
-  font-size: 0.76rem;
-}
-
 .painel-geral__operacional {
   display: flex;
   align-items: center;

@@ -9,10 +9,6 @@ export async function listarLancamentos() {
   )
 }
 
-export async function listarLancamentosPorImovel(idImovel) {
-  return extrairLista(await clienteHttp.get(`${RECURSO}/imovel/${idImovel}`))
-}
-
 export function criarLancamento(dados) {
   return clienteHttp.post(`${RECURSO}/save`, dados)
 }

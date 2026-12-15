@@ -17,5 +17,3 @@ export function salvarSessaoLocal(sessao) {
 export function removerSessaoLocal() {
   localStorage.removeItem(CHAVE_SESSAO)
 }
-
-export { CHAVE_SESSAO }
