@@ -5,7 +5,7 @@ import './mapa-interativo.css'
 
 const CENTRO_CENTRAL_BA = [-11.1325, -42.1135]
 const ZOOM_PADRAO_MAPA = 16
-const ZOOM_MAXIMO_MAPA = 20
+const ZOOM_MAXIMO_MAPA = 19
 
 // GIF transparente de 1x1 usado quando um tile falha ao carregar.
 const TILE_TRANSPARENTE =
@@ -27,7 +27,7 @@ const CAMADAS_TILE = {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     opcoes: {
       attribution: '&copy; Esri',
-      maxNativeZoom: 18,
+      maxNativeZoom: 17,
       maxZoom: ZOOM_MAXIMO_MAPA,
       errorTileUrl: TILE_TRANSPARENTE,
     },
