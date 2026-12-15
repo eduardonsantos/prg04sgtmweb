@@ -76,8 +76,12 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
           String(imovel?.contribuinteId ?? lancamento.contribuinteId),
       ) || null
 
-    return { boleto: boletoDAM, imovel, contribuinte }
-  }, [boletoDAM, contribuintes, imoveis, lancamento])
+    const boletosDoImovel = boletos
+      .filter(podeEmitirDAM)
+      .sort((a, b) => Number(a.numeroParcela || 0) - Number(b.numeroParcela || 0))
+
+    return { boleto: boletoDAM, imovel, contribuinte, boletosDoImovel }
+  }, [boletoDAM, boletos, contribuintes, imoveis, lancamento])
 
   return (
     <Modal
@@ -164,6 +168,7 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
           lancamento={lancamento}
           imovel={dadosDAM.imovel}
           contribuinte={dadosDAM.contribuinte}
+          boletosDoImovel={dadosDAM.boletosDoImovel}
           aoFechar={() => setBoletoDAM(null)}
         />
       )}

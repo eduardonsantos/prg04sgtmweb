@@ -107,8 +107,39 @@ export function ConsultarBoletos() {
           String(imovel?.contribuinteId ?? lancamento?.contribuinteId),
       ) || null
 
-    return { boleto: boletoDAM, lancamento, imovel, contribuinte }
-  }, [boletoDAM, contribuintes, imoveis, lancamentos])
+    const inscricaoPorLancamento = new Map(
+      lancamentos.map((item) => [String(item.id), item.imovelInscricao]),
+    )
+    const inscricaoAlvo =
+      lancamento?.imovelInscricao ||
+      imovel?.inscricaoImobiliaria ||
+      boletoDAM.inscricaoImobiliaria ||
+      boletoDAM.imovelInscricao ||
+      ''
+
+    const boletosDoImovel = boletos
+      .filter(
+        (item) =>
+          item.ativo !== false &&
+          !['CANCELADO', 'ESTORNADO'].includes(item.status) &&
+          item.estornado !== true,
+      )
+      .filter((item) => {
+        if (boletoDAM.lancamentoId) {
+          return String(item.lancamentoId) === String(boletoDAM.lancamentoId)
+        }
+
+        const inscricaoItem =
+          inscricaoPorLancamento.get(String(item.lancamentoId)) ||
+          item.inscricaoImobiliaria ||
+          item.imovelInscricao ||
+          ''
+        return String(inscricaoItem) === String(inscricaoAlvo)
+      })
+      .sort((a, b) => Number(a.numeroParcela || 0) - Number(b.numeroParcela || 0))
+
+    return { boleto: boletoDAM, lancamento, imovel, contribuinte, boletosDoImovel }
+  }, [boletoDAM, boletos, contribuintes, imoveis, lancamentos])
 
   const cadastroPorLancamento = useMemo(() => {
     const imovelPorId = new Map(imoveis.map((imovel) => [String(imovel.id), imovel]))
@@ -508,6 +539,7 @@ export function ConsultarBoletos() {
           lancamento={dadosDAM.lancamento}
           imovel={dadosDAM.imovel}
           contribuinte={dadosDAM.contribuinte}
+          boletosDoImovel={dadosDAM.boletosDoImovel}
           aoFechar={() => setBoletoDAM(null)}
         />
       )}
