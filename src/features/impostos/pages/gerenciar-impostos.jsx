@@ -120,7 +120,7 @@ export function GerenciarImpostos() {
     <>
       <PaginaModulo
         titulo="Impostos"
-        descricao="Configuração do IPTU municipal: exercício, alíquota do terreno e alíquota da construção."
+        descricao="Configuração dos impostos e taxas municipais: exercício, alíquota do terreno e alíquota da construção."
         icone="impostos"
         trilha={['Início', 'Cadastros', 'Impostos']}
         resumo={`Impostos ativos: ${impostosFiltrados.length} | Exercícios: ${exercicios.length}`}
@@ -136,7 +136,7 @@ export function GerenciarImpostos() {
               }}
             >
               <Icone nome="mais" tamanho={18} />
-              Novo IPTU
+              Adicionar imposto
             </button>
           ) : null
         }

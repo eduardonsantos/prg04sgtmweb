@@ -68,7 +68,7 @@ export function ModalIptu({ imposto, aoFechar, aoSalvar }) {
 
   return (
     <Modal
-      titulo={editando ? 'Editar IPTU' : 'Novo IPTU'}
+      titulo={editando ? 'Editar imposto' : 'Novo imposto'}
       sobretitulo="Configuração tributária"
       aoFechar={aoFechar}
     >
@@ -87,7 +87,7 @@ export function ModalIptu({ imposto, aoFechar, aoSalvar }) {
               type="text"
               value={formulario.descricao}
               onChange={(evento) => alterar('descricao', evento.target.value)}
-              placeholder="ex.: IPTU - Exercício 2026"
+              placeholder="Ex.: IPTU 2026, ITBI 2026, TCRS 2026"
               maxLength={120}
               autoFocus
             />

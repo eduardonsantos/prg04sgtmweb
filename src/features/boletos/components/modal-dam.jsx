@@ -66,7 +66,14 @@ function GuiaDAM({
 
   const exercicio =
     lancamento?.ano || boleto.ano || Number(String(boleto.dataVencimento || '').slice(0, 4)) || '—'
-  const tipoImposto = lancamento?.impostoDescricao || boleto.impostoDescricao || 'IPTU'
+  const tipoImposto =
+    lancamento?.impostoDescricao ||
+    boleto.impostoDescricao ||
+    lancamento?.impostoNome ||
+    lancamento?.nomeImposto ||
+    boleto.impostoNome ||
+    boleto.nomeImposto ||
+    'Tributo Municipal'
   const totalParcelas = lancamento?.quantidadeBoletos || boleto.quantidadeParcelas
   const parcela = boleto.numeroParcela
     ? `${boleto.numeroParcela}/${totalParcelas || '?'}`
@@ -414,7 +421,14 @@ export function ModalDAM({
     contribuinte?.telefone || imovel?.telefone || boleto.contribuinteTelefone || ''
   const inscricao =
     imovel?.inscricaoImobiliaria || lancamento?.imovelInscricao || boleto.inscricaoImobiliaria
-  const nomeImposto = lancamento?.impostoDescricao || boleto.impostoDescricao || 'IPTU'
+  const nomeImposto =
+    lancamento?.impostoDescricao ||
+    boleto.impostoDescricao ||
+    lancamento?.impostoNome ||
+    lancamento?.nomeImposto ||
+    boleto.impostoNome ||
+    boleto.nomeImposto ||
+    'Tributo Municipal'
   const exercicio =
     lancamento?.ano || boleto.ano || Number(String(boleto.dataVencimento || '').slice(0, 4)) || '—'
   const inscricaoArquivo = somenteDigitos(inscricao) || 'imovel'
@@ -464,7 +478,7 @@ export function ModalDAM({
 
     const linhas = [
       '*PREFEITURA MUNICIPAL DE CENTRAL - BA*',
-      `*SGTM — Carnê Digital de IPTU (${exercicio})*`,
+      `*SGTM — Carnê Digital de Tributos (${exercicio})*`,
       '----------------------------------------',
       `*Contribuinte:* ${nomeContribuinte}`,
       `*Inscrição Imobiliária:* ${inscricao || 'Não informada'}`,
