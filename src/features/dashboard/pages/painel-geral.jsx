@@ -35,21 +35,21 @@ const ATALHOS = [
     titulo: 'Impostos',
     descricao: 'Alíquotas e tributos municipais.',
     icone: 'impostos',
-    perfis: ['ADMIN', 'FISCAL'],
+    perfis: ['ADMIN', 'GERENTE', 'FISCAL'],
   },
   {
     rota: '/lancamentos',
     titulo: 'Lançamentos',
     descricao: 'Exercícios, parcelas e valores.',
     icone: 'lancamentos',
-    perfis: ['ADMIN', 'FISCAL'],
+    perfis: ['ADMIN', 'GERENTE', 'FISCAL'],
   },
   {
     rota: '/boletos',
     titulo: 'Boletos',
     descricao: 'Emissão, status e valores atualizados.',
     icone: 'boletos',
-    perfis: ['ADMIN', 'FISCAL'],
+    perfis: ['ADMIN', 'GERENTE', 'FISCAL'],
   },
   {
     rota: '/pagamentos',
@@ -116,7 +116,7 @@ function corDoStatus(status) {
 export function PainelGeral() {
   const { sessao } = useAutenticacao()
   const nivelAcesso = sessao?.nivelAcesso
-  const podeVerIndicadores = nivelAcesso === 'ADMIN' || nivelAcesso === 'FISCAL'
+  const podeVerIndicadores = ['ADMIN', 'GERENTE', 'FISCAL'].includes(nivelAcesso)
 
   const [resumo, setResumo] = useState(RESUMO_VAZIO)
   const [origem, setOrigem] = useState(podeVerIndicadores ? 'carregando' : 'restrito')
@@ -262,7 +262,7 @@ export function PainelGeral() {
             <h2>Atendimento ao contribuinte</h2>
             <p>
               Seu perfil é operacional. Os indicadores financeiros ficam disponíveis apenas para
-              ADMIN e FISCAL.
+              Administrador, Gerente do Setor e Fiscal.
             </p>
           </div>
           <Link to="/contribuintes" className="botao botao--primario">

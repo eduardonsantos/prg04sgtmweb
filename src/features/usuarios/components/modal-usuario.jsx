@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
+import { ROTULOS_PERFIL } from '../../../infrastructure/auth/perfis.js'
 import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
 
-const PERFIS = ['ADMIN', 'FISCAL', 'ATENDENTE']
+const PERFIS = ['ADMIN', 'GERENTE', 'FISCAL', 'ATENDENTE']
 
 export function ModalUsuario({ usuario, ehProprioUsuario = false, aoFechar, aoSalvar }) {
   const editando = Boolean(usuario?.id)
@@ -140,7 +141,7 @@ export function ModalUsuario({ usuario, ehProprioUsuario = false, aoFechar, aoSa
             >
               {PERFIS.map((perfil) => (
                 <option key={perfil} value={perfil}>
-                  {perfil}
+                  {ROTULOS_PERFIL[perfil] || perfil}
                 </option>
               ))}
             </select>

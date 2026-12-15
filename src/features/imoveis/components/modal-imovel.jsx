@@ -361,7 +361,7 @@ export function ModalImovel({
             <ErroCampo mensagem={erros.contribuinteId} />
             {editando && !podeAlterarContribuinte && (
               <span className="formulario__dica">
-                Somente perfis ADMIN ou FISCAL podem alterar o proprietário do imóvel.
+                Somente Administrador, Gerente do Setor ou Fiscal podem alterar o proprietário do imóvel.
               </span>
             )}
             {contribuintes.length === 0 && (

@@ -21,7 +21,7 @@ import '../styles/mapa-cadastral.css'
 
 export function MapaCadastral() {
   const { sessao } = useAutenticacao()
-  const podeAlterarContribuinte = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const podeAlterarContribuinte = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
 
   const [imoveis, setImoveis] = useState([])
   const [contribuintes, setContribuintes] = useState([])

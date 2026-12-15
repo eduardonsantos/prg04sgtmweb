@@ -320,7 +320,7 @@ export function GerenciarImoveis() {
           possuiDebitosEmAberto={
             imovelEmEdicao ? imovelPossuiDebitosEmAberto(imovelEmEdicao.id) : false
           }
-          podeAlterarContribuinte={['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)}
+          podeAlterarContribuinte={['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)}
           aoFechar={() => {
             setModalAberto(false)
             setImovelEmEdicao(null)

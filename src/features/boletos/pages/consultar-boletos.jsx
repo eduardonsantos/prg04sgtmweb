@@ -23,7 +23,7 @@ const TONS_STATUS = { PAGO: 'pago', PENDENTE: 'pendente', VENCIDO: 'vencido' }
 
 export function ConsultarBoletos() {
   const { sessao } = useAutenticacao()
-  const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const podeGerenciar = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
 
   const [boletos, setBoletos] = useState([])
   const [lancamentos, setLancamentos] = useState([])

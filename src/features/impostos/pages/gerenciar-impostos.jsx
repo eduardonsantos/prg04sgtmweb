@@ -25,7 +25,7 @@ function formatarPercentual(valor) {
 
 export function GerenciarImpostos() {
   const { sessao } = useAutenticacao()
-  const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const podeGerenciar = ['ADMIN', 'GERENTE'].includes(sessao?.nivelAcesso)
   const { confirmar, elementoConfirmacao } = useConfirmacao()
 
   const [impostos, setImpostos] = useState([])
@@ -201,7 +201,8 @@ export function GerenciarImpostos() {
             )}
             {!podeGerenciar && (
               <div className="alerta alerta--info" role="status">
-                Seu perfil tem acesso somente para consulta dos impostos.
+                Modo somente consulta: a criação e a edição de alíquotas e impostos são
+                exclusivas do Gerente do Setor ou do Administrador.
               </div>
             )}
           </>
@@ -264,7 +265,7 @@ export function GerenciarImpostos() {
             }
           />
         }
-        aviso="Ações de cadastro e inativação exigem perfil ADMIN ou FISCAL."
+        aviso="A criação e a edição de alíquotas e impostos são exclusivas do Gerente do Setor ou do Administrador."
       />
 
       {modalAberto && podeGerenciar && (

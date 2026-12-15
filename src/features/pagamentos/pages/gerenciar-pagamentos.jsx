@@ -51,7 +51,7 @@ function obterParcela(pagamento, boleto, lancamento) {
 
 export function GerenciarPagamentos() {
   const { sessao } = useAutenticacao()
-  const podeEstornar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const podeEstornar = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
 
   const [pagamentos, setPagamentos] = useState([])
   const [boletos, setBoletos] = useState([])
@@ -278,7 +278,8 @@ export function GerenciarPagamentos() {
           )}
           {!podeEstornar && (
             <div className="alerta alerta--info" role="status">
-              Seu perfil pode consultar pagamentos, mas o estorno é exclusivo de ADMIN e FISCAL.
+              Seu perfil pode consultar pagamentos, mas o estorno é exclusivo do Administrador,
+              Gerente do Setor ou Fiscal.
             </div>
           )}
         </>
@@ -408,7 +409,7 @@ export function GerenciarPagamentos() {
           ]}
         />
       }
-      aviso="O estorno reabre o boleto e registra motivo, responsável e data/hora. A ação exige ADMIN ou FISCAL."
+      aviso="O estorno reabre o boleto e registra motivo, responsável e data/hora. A ação exige Administrador, Gerente do Setor ou Fiscal."
     />
 
     {pagamentoEstorno && (

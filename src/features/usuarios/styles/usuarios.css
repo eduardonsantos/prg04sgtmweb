@@ -17,6 +17,12 @@
   border-color: var(--color-primary-100);
 }
 
+.perfil-badge--gerente {
+  color: #09356B;
+  background: #E0E7FF;
+  border-color: #C7D2FE;
+}
+
 .perfil-badge--fiscal {
   color: var(--color-warning-text);
   background: var(--color-warning-soft);

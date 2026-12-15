@@ -24,7 +24,7 @@ const ANO_ATUAL = new Date().getFullYear()
 
 export function GerenciarLancamentos() {
   const { sessao } = useAutenticacao()
-  const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const podeGerenciar = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
   const { confirmar, elementoConfirmacao } = useConfirmacao()
 
   const [lancamentos, setLancamentos] = useState([])
@@ -429,7 +429,7 @@ export function GerenciarLancamentos() {
             }}
           />
         }
-        aviso="Ações de criar, editar e inativar exigem ADMIN ou FISCAL. Lançamentos com boleto PAGO não podem ser editados nem inativados."
+        aviso="Ações de criar, editar e inativar exigem Administrador, Gerente do Setor ou Fiscal. Lançamentos com boleto PAGO não podem ser editados nem inativados."
       />
 
       {modalAberto && podeGerenciar && (
