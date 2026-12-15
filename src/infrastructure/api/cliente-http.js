@@ -69,10 +69,10 @@ function formatarCamposInvalidos(camposInvalidos) {
 
 async function requisitar(caminho, opcoes = {}) {
   if (!URL_API) {
-    const mensagem =
-      'VITE_API_URL não configurada no build de produção. Defina a URL da API nas variáveis de ambiente.'
-    console.error(`[SGTM] ${mensagem}`)
-    throw new Error(mensagem)
+    console.error(
+      '[SGTM] VITE_API_URL não configurada no build de produção. Defina a URL da API nas variáveis de ambiente.',
+    )
+    throw new Error('Não foi possível conectar ao sistema. Tente novamente em instantes.')
   }
 
   const { corpo, headers, ...resto } = opcoes
@@ -98,7 +98,7 @@ async function requisitar(caminho, opcoes = {}) {
       body: corpo !== undefined && corpo !== null ? JSON.stringify(corpo) : undefined,
     })
   } catch {
-    const erro = new Error('Não foi possível conectar à API do SGTM')
+    const erro = new Error('Não foi possível conectar ao sistema. Tente novamente em instantes.')
     erro.semConexao = true
     throw erro
   }
@@ -132,4 +132,4 @@ export const clienteHttp = {
   delete: (caminho, opcoes) => requisitar(caminho, { ...opcoes, method: 'DELETE' }),
 }
 
-export const urlApi = URL_API || 'Não configurada (VITE_API_URL ausente)'
+export const urlApi = URL_API || 'Não configurado'

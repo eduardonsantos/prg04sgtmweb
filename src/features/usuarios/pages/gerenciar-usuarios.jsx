@@ -218,7 +218,7 @@ export function GerenciarUsuarios() {
             ]}
           />
         }
-        aviso="Somente usuários ADMIN acessam este módulo. A listagem consome GET /usuarios/findall e exibe apenas os usuários ativos."
+        aviso="Somente usuários ADMIN acessam este módulo. A listagem exibe apenas os usuários ativos."
       />
 
       {modalAberto && (

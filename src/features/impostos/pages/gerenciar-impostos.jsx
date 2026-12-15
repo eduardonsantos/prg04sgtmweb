@@ -257,7 +257,7 @@ export function GerenciarImpostos() {
             }
           />
         }
-        aviso="A listagem usa GET /impostos/findall. Ações de cadastro e inativação exigem perfil ADMIN ou FISCAL."
+        aviso="Ações de cadastro e inativação exigem perfil ADMIN ou FISCAL."
       />
 
       {modalAberto && podeGerenciar && (

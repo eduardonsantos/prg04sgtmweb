@@ -376,8 +376,7 @@ export function ModalImovel({
                 </span>
               </label>
               <p className="formulario__dica">
-                O back-end exige <code>transferirComDebitos=true</code> quando há boletos em
-                aberto para o imóvel.
+                A transferência com débitos em aberto precisa ser confirmada.
               </p>
             </div>
           )}
@@ -422,7 +421,7 @@ export function ModalImovel({
               step="0.01"
               value={formulario.valorVenalManual}
               onChange={(evento) => alterar('valorVenalManual', evento.target.value)}
-              placeholder="Deixe em branco para o back-end calcular via PGV"
+              placeholder="Deixe em branco para calcular automaticamente"
             />
             <ErroCampo mensagem={erros.valorVenalManual} />
           </label>
@@ -431,21 +430,17 @@ export function ModalImovel({
         <div className="previa-valor" aria-live="polite">
           <div className="previa-valor__linha">
             <span className="previa-valor__rotulo">
-              {valorManual > 0 ? 'Valor venal informado' : 'Valor venal estimado (PGV)'}
+              {valorManual > 0 ? 'Valor venal informado' : 'Valor venal estimado'}
             </span>
             <strong className="previa-valor__valor">{formatarMoeda(valorEfetivo)}</strong>
           </div>
-          <p>
-            Cálculo estimado: área do terreno × R$ 500,00 + área construída × R$ 800,00 ={' '}
-            {formatarMoeda(valorCalculado)}
-          </p>
           {valorManual > 0 ? (
             <span className="previa-valor__manual">
               O valor manual prevalece sobre o cálculo automático.
             </span>
           ) : (
             <span className="previa-valor__manual">
-              Sem valor manual, a API calcula o valor venal pelas áreas (PGV por m²).
+              O valor venal será calculado automaticamente.
             </span>
           )}
         </div>
@@ -635,11 +630,6 @@ export function ModalImovel({
             </label>
           </div>
         </div>
-
-        <p className="formulario__dica">
-          Os campos seguem exatamente o contrato da API: inscricaoImobiliaria, areaTerreno,
-          areaConstruida, valorVenal, contribuinteId, endereco, latitude e longitude.
-        </p>
 
         <div className="formulario__acoes">
           <button type="button" className="botao botao--secundario" onClick={aoFechar}>

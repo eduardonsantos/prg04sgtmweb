@@ -144,7 +144,7 @@ export function PainelGeral() {
       })
       .catch((error) => {
         if (!ativo) return
-        setErro(error.message || 'Não foi possível conectar à API.')
+        setErro(error.message || 'Não foi possível conectar ao sistema. Tente novamente em instantes.')
         setOrigem('erro')
         setResumo(RESUMO_VAZIO)
       })
@@ -240,7 +240,7 @@ export function PainelGeral() {
                   : erro
                     ? 'Indicadores indisponíveis'
                     : apiOnline
-                      ? 'Dados atualizados pela API'
+                      ? 'Dados atualizados'
                       : 'Sem dados'}
               </span>
             </div>
@@ -347,7 +347,7 @@ export function PainelGeral() {
               <dd>Autenticado</dd>
             </div>
             <div>
-              <dt>API do SGTM</dt>
+              <dt>Conexão com o sistema</dt>
               <dd>
                 <span className={`ponto-status${apiOnline ? ' ponto-status--online' : ''}`} />
                 {!podeVerIndicadores
@@ -358,7 +358,7 @@ export function PainelGeral() {
               </dd>
             </div>
             <div>
-              <dt>Endereço da API</dt>
+              <dt>Endereço do sistema</dt>
               <dd>
                 <code>{urlApi}</code>
               </dd>

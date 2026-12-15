@@ -270,7 +270,7 @@ export function GerenciarContribuintes() {
             ]}
           />
         }
-        aviso="A listagem usa GET /contribuintes/findall. O perfil ATENDENTE pode cadastrar e editar, mas não inativar contribuintes."
+        aviso="O perfil ATENDENTE pode cadastrar e editar, mas não inativar contribuintes."
       />
 
       {modalAberto && (

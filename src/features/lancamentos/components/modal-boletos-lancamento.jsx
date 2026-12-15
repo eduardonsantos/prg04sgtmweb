@@ -98,7 +98,7 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
       )}
 
       <p className="modal__nota">
-        Os códigos de barras são simulados no layout de 44 dígitos do SGTM.
+        Os códigos de barras são gerados automaticamente pelo sistema.
       </p>
     </Modal>
   )

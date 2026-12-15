@@ -339,7 +339,7 @@ export function ConsultarBoletos() {
             ]}
           />
         }
-        aviso="Código de barras com 44 dígitos em layout simulado. O atalho Pendentes/vencidos usa GET /boletos/pendentes e complementa os boletos VENCIDOS já listados."
+        aviso="Código de barras com 44 dígitos. O atalho Pendentes/vencidos inclui também os boletos vencidos já listados."
       />
 
       {boletoPagamento && (

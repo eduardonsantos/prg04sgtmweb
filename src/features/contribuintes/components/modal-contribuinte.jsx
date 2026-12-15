@@ -324,7 +324,7 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
         </div>
 
         <p className="formulario__dica">
-          CPF/CNPJ e CEP são enviados à API somente com os dígitos. A máscara é aplicada apenas na
+          CPF/CNPJ e CEP são gravados somente com os dígitos. A máscara é aplicada apenas na
           exibição.
         </p>
 

@@ -68,10 +68,10 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
         </div>
         <div>
           <dt>Modo</dt>
-          <dd>Conectado à API</dd>
+          <dd>Conectado ao sistema</dd>
         </div>
         <div>
-          <dt>API</dt>
+          <dt>Endereço do sistema</dt>
           <dd>
             <code>{urlApi}</code>
           </dd>
@@ -80,8 +80,7 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
 
       <p className="modal__nota">
         Sistema de Gestão de Tributos Municipais (IPTU) para a administração tributária de
-        Central-BA. Front-end em React + Vite, organizado por funcionalidade (Package by Feature)
-        e preparado para consumir a API REST do SGTM.
+        Central-BA.
       </p>
     </Modal>
   )

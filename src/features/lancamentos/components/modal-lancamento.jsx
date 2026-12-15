@@ -287,9 +287,9 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
         )}
 
         <p className="formulario__dica">
-          Ao salvar, o SGTM calcula o valor total e gera automaticamente as parcelas do boleto.
+          Ao salvar, o sistema calcula o valor total e gera automaticamente as parcelas do boleto.
           {editando &&
-            ' Em lançamentos já emitidos, a API pode exigir a inativação e a criação de um novo lançamento.'}
+            ' Em lançamentos já emitidos, pode ser necessário inativar e criar um novo lançamento.'}
         </p>
 
         <div className="formulario__acoes">

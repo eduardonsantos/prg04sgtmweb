@@ -207,8 +207,8 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
           </div>
 
           <p className="formulario__dica">
-            <Icone nome="escudo" tamanho={14} /> O operador do pagamento é identificado pelo token
-            JWT. O campo <code>usuarioId</code> não é enviado no payload.
+            <Icone nome="escudo" tamanho={14} /> O operador responsável pelo pagamento é
+            identificado automaticamente pelo sistema.
           </p>
 
           <div className="formulario__acoes">

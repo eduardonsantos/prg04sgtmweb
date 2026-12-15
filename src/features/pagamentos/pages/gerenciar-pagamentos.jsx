@@ -331,7 +331,7 @@ export function GerenciarPagamentos() {
           ]}
         />
       }
-      aviso="O estorno usa DELETE /pagamentos/delete/{id}?motivo=..., reabre o boleto e registra motivo, responsável e data/hora. A ação exige ADMIN ou FISCAL."
+      aviso="O estorno reabre o boleto e registra motivo, responsável e data/hora. A ação exige ADMIN ou FISCAL."
     />
 
     {pagamentoEstorno && (

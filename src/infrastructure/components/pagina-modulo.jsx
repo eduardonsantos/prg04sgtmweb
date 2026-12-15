@@ -101,7 +101,7 @@ export function PaginaModulo({
                 return
               }
               setMensagem(
-                `O formulário de cadastro de ${titulo.toLowerCase()} será habilitado na próxima etapa da integração com a API.`,
+                `O cadastro de ${titulo.toLowerCase()} estará disponível em breve.`,
               )
             }}
           >
@@ -221,7 +221,7 @@ export function PaginaModulo({
                       aria-label="Abrir registro"
                       onClick={() =>
                         setMensagem(
-                          `A edição de "${linha.nome || linha.descricao || linha.codigo || linha.id}" será conectada à API na próxima etapa.`,
+                          `A edição de "${linha.nome || linha.descricao || linha.codigo || linha.id}" estará disponível em breve.`,
                         )
                       }
                     >
