@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ContextoAutenticacao } from './contexto.js'
 import { lerSessaoLocal, removerSessaoLocal, salvarSessaoLocal } from './sessao-local.js'
+import { tokenExpirado } from './token-jwt.js'
 
 function lerSessaoInicial() {
   const sessao = lerSessaoLocal()
@@ -27,6 +28,28 @@ export function ProvedorAutenticacao({ children }) {
     removerSessaoLocal()
     setSessao(null)
   }, [])
+
+  // Encerra a sessão assim que o `exp` do JWT passar, mesmo sem novas chamadas.
+  useEffect(() => {
+    if (!sessao?.token) return undefined
+
+    function verificarExpiracao() {
+      if (tokenExpirado(sessao.token)) sair()
+    }
+
+    verificarExpiracao()
+    const intervalo = window.setInterval(verificarExpiracao, 30_000)
+    window.addEventListener('focus', verificarExpiracao)
+    window.addEventListener('storage', verificarExpiracao)
+    document.addEventListener('visibilitychange', verificarExpiracao)
+
+    return () => {
+      window.clearInterval(intervalo)
+      window.removeEventListener('focus', verificarExpiracao)
+      window.removeEventListener('storage', verificarExpiracao)
+      document.removeEventListener('visibilitychange', verificarExpiracao)
+    }
+  }, [sessao, sair])
 
   const valor = useMemo(
     () => ({

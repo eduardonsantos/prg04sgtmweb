@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAutenticacao } from './use-autenticacao.js'
+import { tokenExpirado } from './token-jwt.js'
 import { AcessoNegado } from '../components/acesso-negado.jsx'
 
 /**
@@ -8,10 +10,15 @@ import { AcessoNegado } from '../components/acesso-negado.jsx'
  * Com `perfis`, também bloqueia por nível de acesso (ADMIN, FISCAL, ATENDENTE).
  */
 export function RotaProtegida({ perfis }) {
-  const { sessao } = useAutenticacao()
+  const { sessao, sair } = useAutenticacao()
   const localizacao = useLocation()
+  const expirada = Boolean(sessao?.token) && tokenExpirado(sessao.token)
 
-  if (!sessao) {
+  useEffect(() => {
+    if (expirada) sair()
+  }, [expirada, sair])
+
+  if (!sessao || expirada) {
     return <Navigate to="/login" replace state={{ de: localizacao }} />
   }
 

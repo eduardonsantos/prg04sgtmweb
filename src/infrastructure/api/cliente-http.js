@@ -1,4 +1,5 @@
 import { lerSessaoLocal, removerSessaoLocal } from '../auth/sessao-local.js'
+import { tokenExpirado } from '../auth/token-jwt.js'
 
 /**
  * Cliente HTTP único do SGTM.
@@ -13,6 +14,8 @@ if (import.meta.env.PROD && !urlConfigurada) {
 }
 
 const URL_API = urlConfigurada || (import.meta.env.PROD ? '' : 'http://localhost:8080')
+
+const ROTA_LOGIN = '/usuarios/login'
 
 const ROTULOS_CAMPOS = {
   nome: 'Nome',
@@ -87,6 +90,13 @@ async function requisitar(caminho, opcoes = {}) {
 
   const token = obterToken()
   if (token) {
+    if (tokenExpirado(token)) {
+      redirecionarParaLogin()
+      const erro = new Error('Sessão expirada. Faça login novamente.')
+      erro.status = 401
+      throw erro
+    }
+
     cabecalhos.Authorization = `Bearer ${token}`
   }
 
@@ -103,7 +113,7 @@ async function requisitar(caminho, opcoes = {}) {
     throw erro
   }
 
-  if (resposta.status === 401) {
+  if (resposta.status === 401 && !caminho.startsWith(ROTA_LOGIN)) {
     redirecionarParaLogin()
     const erro = new Error('Sessão expirada. Faça login novamente.')
     erro.status = 401
