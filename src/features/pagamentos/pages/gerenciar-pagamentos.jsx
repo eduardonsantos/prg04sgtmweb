@@ -1,0 +1,344 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
+import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
+import { Selo } from '../../../infrastructure/components/selo.jsx'
+import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { formatarData, formatarDataHora, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
+import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
+import { listarBoletos } from '../../boletos/services/boleto-service.js'
+import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
+import { ModalEstornoPagamento } from '../components/modal-estorno-pagamento.jsx'
+import { estornarPagamento, listarPagamentos } from '../services/pagamento-service.js'
+import '../styles/pagamentos.css'
+
+function estaEstornado(pagamento) {
+  return pagamento.ativo === false || pagamento.status === 'ESTORNADO'
+}
+
+export function GerenciarPagamentos() {
+  const { sessao } = useAutenticacao()
+  const podeEstornar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+
+  const [pagamentos, setPagamentos] = useState([])
+  const [boletos, setBoletos] = useState([])
+  const [lancamentos, setLancamentos] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+  const [sucesso, setSucesso] = useState('')
+  const [buscaInscricao, setBuscaInscricao] = useState('')
+  const [operadorFiltro, setOperadorFiltro] = useState('')
+  const [buscaBoleto, setBuscaBoleto] = useState('')
+  const [statusFiltro, setStatusFiltro] = useState('TODOS')
+  const [pagamentoEstorno, setPagamentoEstorno] = useState(null)
+  const [versao, setVersao] = useState(0)
+
+  useEffect(() => {
+    let ativo = true
+
+    Promise.allSettled([listarPagamentos(), listarBoletos(), listarLancamentos()]).then(
+      ([resultadoPagamentos, resultadoBoletos, resultadoLancamentos]) => {
+        if (!ativo) return
+
+        if (resultadoPagamentos.status === 'fulfilled') {
+          setPagamentos(
+            Array.isArray(resultadoPagamentos.value) ? resultadoPagamentos.value : [],
+          )
+        } else {
+          setErro(resultadoPagamentos.reason?.message || 'Não foi possível carregar os pagamentos.')
+        }
+
+        if (resultadoBoletos.status === 'fulfilled') {
+          setBoletos(Array.isArray(resultadoBoletos.value) ? resultadoBoletos.value : [])
+        }
+
+        if (resultadoLancamentos.status === 'fulfilled') {
+          setLancamentos(
+            Array.isArray(resultadoLancamentos.value) ? resultadoLancamentos.value : [],
+          )
+        }
+
+        setCarregando(false)
+      },
+    )
+
+    return () => {
+      ativo = false
+    }
+  }, [versao])
+
+  const inscricaoPorBoleto = useMemo(() => {
+    const lancamentoPorId = new Map(
+      lancamentos.map((lancamento) => [String(lancamento.id), lancamento]),
+    )
+    const mapa = new Map()
+    boletos.forEach((boleto) => {
+      const lancamento = lancamentoPorId.get(String(boleto.lancamentoId))
+      mapa.set(String(boleto.id), lancamento?.imovelInscricao || '')
+    })
+    return mapa
+  }, [boletos, lancamentos])
+
+  const operadores = useMemo(
+    () =>
+      [...new Set(pagamentos.map((pagamento) => pagamento.usuarioNome).filter(Boolean))].sort(
+        (a, b) => a.localeCompare(b, 'pt-BR'),
+      ),
+    [pagamentos],
+  )
+
+  const pagamentosFiltrados = useMemo(() => {
+    const termoInscricao = normalizarTexto(buscaInscricao.trim())
+    const termoBoleto = buscaBoleto.trim()
+
+    return [...pagamentos]
+      .filter((pagamento) => {
+        const inscricao = inscricaoPorBoleto.get(String(pagamento.boletoId)) || ''
+        return !termoInscricao || normalizarTexto(inscricao).includes(termoInscricao)
+      })
+      .filter(
+        (pagamento) =>
+          !operadorFiltro || pagamento.usuarioNome === operadorFiltro,
+      )
+      .filter(
+        (pagamento) => !termoBoleto || String(pagamento.boletoId).includes(termoBoleto),
+      )
+      .filter((pagamento) => {
+        if (statusFiltro === 'ESTORNADO') return estaEstornado(pagamento)
+        if (statusFiltro === 'ATIVO') return !estaEstornado(pagamento)
+        return true
+      })
+      .sort((a, b) => Number(b.id) - Number(a.id))
+  }, [
+    pagamentos,
+    buscaInscricao,
+    buscaBoleto,
+    operadorFiltro,
+    statusFiltro,
+    inscricaoPorBoleto,
+  ])
+
+  function recarregar() {
+    setCarregando(true)
+    setVersao((atual) => atual + 1)
+  }
+
+  async function estornar(id, motivo) {
+    setErro('')
+    setSucesso('')
+    try {
+      await estornarPagamento(id, motivo)
+      setSucesso(`Pagamento #${id} estornado com sucesso.`)
+      recarregar()
+    } catch (error) {
+      setErro(error.message || 'Não foi possível estornar o pagamento.')
+      throw error
+    }
+  }
+
+  return (
+    <>
+      <PaginaModulo
+      titulo="Pagamentos"
+      descricao="Baixas registradas pelos operadores, com estorno controlado e rastreabilidade por boleto."
+      icone="pagamentos"
+      trilha={['Início', 'Tributação', 'Pagamentos']}
+      resumo={`Pagamentos: ${pagamentosFiltrados.length} | Arrecadado: ${formatarMoeda(
+        pagamentosFiltrados
+          .filter((pagamento) => !estaEstornado(pagamento))
+          .reduce((soma, pagamento) => soma + (Number(pagamento.valorPago) || 0), 0),
+      )}`}
+      acaoCabecalho={null}
+      ferramentas={
+        <>
+          <label className="modulo__busca">
+            <Icone nome="busca" tamanho={18} />
+            <input
+              type="search"
+              value={buscaInscricao}
+              onChange={(evento) => setBuscaInscricao(evento.target.value)}
+              placeholder="Filtrar por inscrição imobiliária..."
+              aria-label="Filtrar pagamentos por inscrição imobiliária"
+            />
+          </label>
+
+          <label className="modulo__filtro">
+            <span className="sr-only">Operador</span>
+            <select
+              className="campo"
+              value={operadorFiltro}
+              onChange={(evento) => setOperadorFiltro(evento.target.value)}
+            >
+              <option value="">Operador: todos</option>
+              {operadores.map((operador) => (
+                <option key={operador} value={operador}>
+                  {operador}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="modulo__filtro">
+            <span className="sr-only">Boleto</span>
+            <input
+              className="campo campo--filtro"
+              type="search"
+              value={buscaBoleto}
+              onChange={(evento) => setBuscaBoleto(evento.target.value)}
+              placeholder="Nº do boleto"
+              aria-label="Filtrar por número do boleto"
+            />
+          </label>
+
+          <label className="modulo__filtro">
+            <span className="sr-only">Status</span>
+            <select
+              className="campo"
+              value={statusFiltro}
+              onChange={(evento) => setStatusFiltro(evento.target.value)}
+            >
+              <option value="TODOS">Status: todos</option>
+              <option value="ATIVO">Ativo</option>
+              <option value="ESTORNADO">Estornado</option>
+            </select>
+          </label>
+
+          <span className="modulo__contagem">
+            <strong>{pagamentosFiltrados.length}</strong> pagamento(s)
+          </span>
+          <button type="button" className="botao botao--primario" onClick={recarregar}>
+            <Icone nome="filtro" tamanho={15} />
+            Filtrar
+          </button>
+          <button
+            type="button"
+            className="botao botao--secundario"
+            onClick={() => {
+              setBuscaInscricao('')
+              setOperadorFiltro('')
+              setBuscaBoleto('')
+              setStatusFiltro('TODOS')
+            }}
+          >
+            <Icone nome="fechar" tamanho={15} />
+            Limpar
+          </button>
+        </>
+      }
+      alerta={
+        <>
+          {erro && (
+            <div className="alerta alerta--erro" role="alert">
+              {erro}
+            </div>
+          )}
+          {sucesso && (
+            <div className="alerta alerta--sucesso" role="status">
+              {sucesso}
+            </div>
+          )}
+          {!podeEstornar && (
+            <div className="alerta alerta--info" role="status">
+              Seu perfil pode consultar pagamentos, mas o estorno é exclusivo de ADMIN e FISCAL.
+            </div>
+          )}
+        </>
+      }
+      conteudo={
+        <TabelaFiscal
+          colunas={[
+            {
+              chave: 'id',
+              rotulo: 'Recibo',
+              renderizar: (pagamento) => (
+                <strong className="tabela__destaque">#{pagamento.id}</strong>
+              ),
+            },
+            {
+              chave: 'boletoId',
+              rotulo: 'Boleto',
+              renderizar: (pagamento) => `#${pagamento.boletoId ?? '—'}`,
+            },
+            {
+              chave: 'inscricao',
+              rotulo: 'Inscrição',
+              renderizar: (pagamento) =>
+                inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—',
+            },
+            {
+              chave: 'usuarioNome',
+              rotulo: 'Operador',
+              renderizar: (pagamento) => pagamento.usuarioNome || 'Operador não informado',
+            },
+            {
+              chave: 'dataPagamento',
+              rotulo: 'Data',
+              renderizar: (pagamento) => formatarData(pagamento.dataPagamento),
+            },
+            {
+              chave: 'valorPago',
+              rotulo: 'Valor',
+              renderizar: (pagamento) => (
+                <span className="pagamento-valor">{formatarMoeda(pagamento.valorPago)}</span>
+              ),
+            },
+            {
+              chave: 'meioPagamento',
+              rotulo: 'Meio / autenticação',
+              renderizar: (pagamento) => (
+                <div className="pagamento-meio">
+                  <strong>{pagamento.meioPagamento || 'BALCAO'}</strong>
+                  <span>{pagamento.codigoAutenticacao || 'Sem código'}</span>
+                </div>
+              ),
+            },
+            {
+              chave: 'status',
+              rotulo: 'Status',
+              renderizar: (pagamento) => (
+                <div className="pagamento-status">
+                  <Selo tom={estaEstornado(pagamento) ? 'vencido' : 'pago'}>
+                    {estaEstornado(pagamento) ? 'ESTORNADO' : pagamento.status || 'APROVADO'}
+                  </Selo>
+                  {estaEstornado(pagamento) && (
+                    <div className="pagamento-status__estorno">
+                      <span>Motivo: {pagamento.motivoEstorno || '—'}</span>
+                      <span>Por: {pagamento.estornadoPor || '—'}</span>
+                      <span>Em: {formatarDataHora(pagamento.estornadoEm)}</span>
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+          linhas={pagamentosFiltrados}
+          carregando={carregando}
+          mensagemVazia="Nenhum pagamento encontrado com os filtros atuais."
+          iconeVazio="pagamentos"
+          tituloCard={(pagamento) =>
+            `#${pagamento.id} · Boleto #${pagamento.boletoId ?? '—'}`
+          }
+          acoes={(pagamento) => [
+            {
+              rotulo: 'Estornar',
+              icone: 'alerta',
+              variante: 'perigo',
+              ocultar: !podeEstornar || estaEstornado(pagamento),
+              onClick: () => setPagamentoEstorno(pagamento),
+            },
+          ]}
+        />
+      }
+      aviso="O estorno usa DELETE /pagamentos/delete/{id}?motivo=..., reabre o boleto e registra motivo, responsável e data/hora. A ação exige ADMIN ou FISCAL."
+    />
+
+    {pagamentoEstorno && (
+      <ModalEstornoPagamento
+        pagamento={pagamentoEstorno}
+        aoFechar={() => setPagamentoEstorno(null)}
+        aoEstornar={estornar}
+      />
+    )}
+    </>
+  )
+}

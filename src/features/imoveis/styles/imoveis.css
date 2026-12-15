@@ -1,0 +1,104 @@
+.imovel-info {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.imovel-info strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.imovel-info span {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.imovel-valor {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.confirmacao-debitos {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-sm);
+  background: #FFFBEB;
+}
+
+.confirmacao-debitos label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: #92400E;
+  font-size: 0.8rem;
+}
+
+.confirmacao-debitos input {
+  margin-top: 0.2rem;
+}
+
+.confirmacao-debitos code {
+  padding: 0.05rem 0.25rem;
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  font-size: 0.7rem;
+}
+
+.previa-valor {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--color-primary-200);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.previa-valor__linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.previa-valor__rotulo {
+  color: var(--color-primary-dark);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.previa-valor__valor {
+  color: var(--color-primary-dark);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.previa-valor p {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.previa-valor__manual {
+  color: var(--color-accent-gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.demarcacao-terreno__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demarcacao-terreno__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

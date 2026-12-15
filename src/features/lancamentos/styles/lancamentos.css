@@ -1,0 +1,83 @@
+.lancamento-info {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.lancamento-info strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.lancamento-info span {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.lancamento-valor {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.contador-boletos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.lancamento-preview {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--color-primary-200);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.lancamento-preview strong {
+  color: var(--color-primary-dark);
+  font-size: 1rem;
+}
+
+.lancamento-preview span {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.lancamento-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #F8FAFC;
+}
+
+.lancamento-resumo > div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.lancamento-resumo span {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.lancamento-resumo strong {
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .lancamento-resumo {
+    grid-template-columns: 1fr;
+  }
+}
