@@ -187,7 +187,40 @@ export function ConsultarBoletos() {
         if (statusFiltro !== 'TODOS') return boleto.status === statusFiltro
         return true
       })
-      .sort((a, b) => String(a.dataVencimento).localeCompare(String(b.dataVencimento)))
+      .sort((a, b) => {
+        const cadastroA = cadastroPorLancamento.get(String(a.lancamentoId)) || {}
+        const cadastroB = cadastroPorLancamento.get(String(b.lancamentoId)) || {}
+
+        const nomeA =
+          cadastroA.contribuinte?.nome ||
+          cadastroA.imovel?.contribuinteNome ||
+          a.contribuinteNome ||
+          ''
+        const nomeB =
+          cadastroB.contribuinte?.nome ||
+          cadastroB.imovel?.contribuinteNome ||
+          b.contribuinteNome ||
+          ''
+
+        const comparacaoNome = String(nomeA).localeCompare(String(nomeB), 'pt-BR', {
+          sensitivity: 'base',
+        })
+        if (comparacaoNome !== 0) return comparacaoNome
+
+        const inscricaoA =
+          inscricaoPorLancamento.get(String(a.lancamentoId)) ||
+          cadastroA.imovel?.inscricaoImobiliaria ||
+          ''
+        const inscricaoB =
+          inscricaoPorLancamento.get(String(b.lancamentoId)) ||
+          cadastroB.imovel?.inscricaoImobiliaria ||
+          ''
+
+        const comparacaoInscricao = String(inscricaoA).localeCompare(String(inscricaoB), 'pt-BR')
+        if (comparacaoInscricao !== 0) return comparacaoInscricao
+
+        return Number(a.numeroParcela || 0) - Number(b.numeroParcela || 0)
+      })
   }, [
     boletos,
     buscaInscricao,

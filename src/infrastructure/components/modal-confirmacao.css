@@ -1,0 +1,21 @@
+.modal-confirmacao__corpo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 110px;
+  padding: 20px 0;
+}
+
+.modal-confirmacao__mensagem {
+  color: #0F172A;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.modal-confirmacao__detalhe {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}

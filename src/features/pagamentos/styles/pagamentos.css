@@ -1,3 +1,15 @@
+.pagamentos__inscricao {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 160px;
+}
+
+.pagamentos__contribuinte {
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .pagamento-valor {
   color: var(--text-primary);
   font-weight: 700;

@@ -9,6 +9,8 @@ import { exportarParaCsv } from '../../../infrastructure/utils/exportar-csv.js'
 import { formatarData, formatarDataHora, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
+import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
+import { listarImoveis } from '../../imoveis/services/imovel-service.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
 import { ModalEstornoPagamento } from '../components/modal-estorno-pagamento.jsx'
 import { estornarPagamento, listarPagamentos } from '../services/pagamento-service.js'
@@ -33,17 +35,6 @@ function obterVencimento(pagamento, boleto) {
 
 function obterSituacao(pagamento) {
   return estaEstornado(pagamento) ? 'ESTORNADO' : pagamento.status || 'APROVADO'
-}
-
-function obterContribuinte(pagamento) {
-  if (typeof pagamento.contribuinte === 'string') return pagamento.contribuinte
-
-  return (
-    pagamento.contribuinteNome ||
-    pagamento.nomeContribuinte ||
-    pagamento.contribuinte?.nome ||
-    '—'
-  )
 }
 
 function obterParcela(pagamento, boleto, lancamento) {
@@ -74,6 +65,8 @@ export function GerenciarPagamentos() {
   const [pagamentos, setPagamentos] = useState([])
   const [boletos, setBoletos] = useState([])
   const [lancamentos, setLancamentos] = useState([])
+  const [imoveis, setImoveis] = useState([])
+  const [contribuintes, setContribuintes] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
@@ -87,8 +80,20 @@ export function GerenciarPagamentos() {
   useEffect(() => {
     let ativo = true
 
-    Promise.allSettled([listarPagamentos(), listarBoletos(), listarLancamentos()]).then(
-      ([resultadoPagamentos, resultadoBoletos, resultadoLancamentos]) => {
+    Promise.allSettled([
+      listarPagamentos(),
+      listarBoletos(),
+      listarLancamentos(),
+      listarImoveis(),
+      listarContribuintes(),
+    ]).then(
+      ([
+        resultadoPagamentos,
+        resultadoBoletos,
+        resultadoLancamentos,
+        resultadoImoveis,
+        resultadoContribuintes,
+      ]) => {
         if (!ativo) return
 
         if (resultadoPagamentos.status === 'fulfilled') {
@@ -109,6 +114,16 @@ export function GerenciarPagamentos() {
           )
         }
 
+        if (resultadoImoveis.status === 'fulfilled') {
+          setImoveis(Array.isArray(resultadoImoveis.value) ? resultadoImoveis.value : [])
+        }
+
+        if (resultadoContribuintes.status === 'fulfilled') {
+          setContribuintes(
+            Array.isArray(resultadoContribuintes.value) ? resultadoContribuintes.value : [],
+          )
+        }
+
         setCarregando(false)
       },
     )
@@ -118,22 +133,62 @@ export function GerenciarPagamentos() {
     }
   }, [versao])
 
-  const { boletoPorId, lancamentoPorId, inscricaoPorBoleto } = useMemo(() => {
-    const mapaBoletos = new Map(boletos.map((boleto) => [String(boleto.id), boleto]))
-    const mapaLancamentos = new Map(
-      lancamentos.map((lancamento) => [String(lancamento.id), lancamento]),
+  const { boletoPorId, lancamentoPorId, inscricaoPorBoleto, contribuintePorBoleto } =
+    useMemo(() => {
+      const mapaBoletos = new Map(boletos.map((boleto) => [String(boleto.id), boleto]))
+      const mapaLancamentos = new Map(
+        lancamentos.map((lancamento) => [String(lancamento.id), lancamento]),
+      )
+      const imovelPorId = new Map(imoveis.map((imovel) => [String(imovel.id), imovel]))
+      const imovelPorInscricao = new Map(
+        imoveis.map((imovel) => [String(imovel.inscricaoImobiliaria), imovel]),
+      )
+      const contribuintePorId = new Map(
+        contribuintes.map((contribuinte) => [String(contribuinte.id), contribuinte]),
+      )
+      const mapaInscricoes = new Map()
+      const mapaContribuintes = new Map()
+
+      boletos.forEach((boleto) => {
+        const lancamento = mapaLancamentos.get(String(boleto.lancamentoId))
+        const imovel =
+          imovelPorId.get(String(lancamento?.imovelId)) ||
+          imovelPorInscricao.get(String(lancamento?.imovelInscricao)) ||
+          null
+        const contribuinte =
+          contribuintePorId.get(
+            String(imovel?.contribuinteId ?? lancamento?.contribuinteId),
+          ) || null
+
+        mapaInscricoes.set(
+          String(boleto.id),
+          imovel?.inscricaoImobiliaria || lancamento?.imovelInscricao || '',
+        )
+        mapaContribuintes.set(
+          String(boleto.id),
+          contribuinte?.nome || imovel?.contribuinteNome || boleto.contribuinteNome || '',
+        )
+      })
+
+      return {
+        boletoPorId: mapaBoletos,
+        lancamentoPorId: mapaLancamentos,
+        inscricaoPorBoleto: mapaInscricoes,
+        contribuintePorBoleto: mapaContribuintes,
+      }
+    }, [boletos, contribuintes, imoveis, lancamentos])
+
+  function nomeContribuinteDoPagamento(pagamento) {
+    return (
+      pagamento.contribuinteNome ||
+      pagamento.nomeContribuinte ||
+      (typeof pagamento.contribuinte === 'string'
+        ? pagamento.contribuinte
+        : pagamento.contribuinte?.nome) ||
+      contribuintePorBoleto.get(String(pagamento.boletoId)) ||
+      'Não informado'
     )
-    const mapaInscricoes = new Map()
-    boletos.forEach((boleto) => {
-      const lancamento = mapaLancamentos.get(String(boleto.lancamentoId))
-      mapaInscricoes.set(String(boleto.id), lancamento?.imovelInscricao || '')
-    })
-    return {
-      boletoPorId: mapaBoletos,
-      lancamentoPorId: mapaLancamentos,
-      inscricaoPorBoleto: mapaInscricoes,
-    }
-  }, [boletos, lancamentos])
+  }
 
   const operadores = useMemo(
     () =>
@@ -150,7 +205,18 @@ export function GerenciarPagamentos() {
     return [...pagamentos]
       .filter((pagamento) => {
         const inscricao = inscricaoPorBoleto.get(String(pagamento.boletoId)) || ''
-        return !termoInscricao || normalizarTexto(inscricao).includes(termoInscricao)
+        const contribuinte =
+          pagamento.contribuinteNome ||
+          pagamento.nomeContribuinte ||
+          (typeof pagamento.contribuinte === 'string'
+            ? pagamento.contribuinte
+            : pagamento.contribuinte?.nome) ||
+          contribuintePorBoleto.get(String(pagamento.boletoId)) ||
+          ''
+        return (
+          !termoInscricao ||
+          normalizarTexto(`${inscricao} ${contribuinte}`).includes(termoInscricao)
+        )
       })
       .filter(
         (pagamento) =>
@@ -164,7 +230,39 @@ export function GerenciarPagamentos() {
         if (statusFiltro === 'ATIVO') return !estaEstornado(pagamento)
         return true
       })
-      .sort((a, b) => Number(b.id) - Number(a.id))
+      .sort((a, b) => {
+        const nomeA =
+          a.contribuinteNome ||
+          a.nomeContribuinte ||
+          (typeof a.contribuinte === 'string' ? a.contribuinte : a.contribuinte?.nome) ||
+          contribuintePorBoleto.get(String(a.boletoId)) ||
+          ''
+        const nomeB =
+          b.contribuinteNome ||
+          b.nomeContribuinte ||
+          (typeof b.contribuinte === 'string' ? b.contribuinte : b.contribuinte?.nome) ||
+          contribuintePorBoleto.get(String(b.boletoId)) ||
+          ''
+
+        const comparacaoNome = String(nomeA).localeCompare(String(nomeB), 'pt-BR', {
+          sensitivity: 'base',
+        })
+        if (comparacaoNome !== 0) return comparacaoNome
+
+        const inscricaoA = inscricaoPorBoleto.get(String(a.boletoId)) || ''
+        const inscricaoB = inscricaoPorBoleto.get(String(b.boletoId)) || ''
+        const comparacaoInscricao = String(inscricaoA).localeCompare(String(inscricaoB), 'pt-BR')
+        if (comparacaoInscricao !== 0) return comparacaoInscricao
+
+        const numeroA =
+          a.numeroParcela ?? boletoPorId.get(String(a.boletoId))?.numeroParcela
+        const numeroB =
+          b.numeroParcela ?? boletoPorId.get(String(b.boletoId))?.numeroParcela
+
+        const parcelaA = Number.parseInt(String(numeroA ?? ''), 10) || 0
+        const parcelaB = Number.parseInt(String(numeroB ?? ''), 10) || 0
+        return parcelaA - parcelaB
+      })
   }, [
     pagamentos,
     buscaInscricao,
@@ -172,6 +270,8 @@ export function GerenciarPagamentos() {
     operadorFiltro,
     statusFiltro,
     inscricaoPorBoleto,
+    contribuintePorBoleto,
+    boletoPorId,
   ])
 
   function exportarPagamentosCsv() {
@@ -179,7 +279,7 @@ export function GerenciarPagamentos() {
       'pagamentos',
       [
         { rotulo: 'Recibo', valor: (pagamento) => pagamento.id },
-        { rotulo: 'Contribuinte', valor: obterContribuinte },
+        { rotulo: 'Contribuinte', valor: nomeContribuinteDoPagamento },
         {
           rotulo: 'Inscrição Imobiliária',
           valor: (pagamento) =>
@@ -256,8 +356,8 @@ export function GerenciarPagamentos() {
               type="search"
               value={buscaInscricao}
               onChange={(evento) => setBuscaInscricao(evento.target.value)}
-              placeholder="Filtrar por inscrição imobiliária..."
-              aria-label="Filtrar pagamentos por inscrição imobiliária"
+              placeholder="Filtrar por inscrição ou contribuinte..."
+              aria-label="Filtrar pagamentos por inscrição imobiliária ou contribuinte"
             />
           </label>
 
@@ -371,13 +471,16 @@ export function GerenciarPagamentos() {
             {
               chave: 'inscricao',
               rotulo: 'Inscrição',
-              renderizar: (pagamento) =>
-                inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—',
-            },
-            {
-              chave: 'contribuinte',
-              rotulo: 'Contribuinte',
-              renderizar: (pagamento) => obterContribuinte(pagamento),
+              renderizar: (pagamento) => (
+                <div className="pagamentos__inscricao">
+                  <strong className="tabela__destaque">
+                    {inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—'}
+                  </strong>
+                  <span className="pagamentos__contribuinte">
+                    {nomeContribuinteDoPagamento(pagamento)}
+                  </span>
+                </div>
+              ),
             },
             {
               chave: 'parcela',
@@ -459,9 +562,11 @@ export function GerenciarPagamentos() {
           carregando={carregando}
           mensagemVazia="Nenhum pagamento encontrado com os filtros atuais."
           iconeVazio="pagamentos"
-          tituloCard={(pagamento) =>
-            `#${pagamento.id} · Boleto #${pagamento.boletoId ?? '—'}`
-          }
+          tituloCard={(pagamento) => {
+            const inscricao =
+              inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—'
+            return `#${pagamento.id} · ${inscricao} · ${nomeContribuinteDoPagamento(pagamento)}`
+          }}
           acoes={(pagamento) => [
             {
               rotulo: 'Estornar',

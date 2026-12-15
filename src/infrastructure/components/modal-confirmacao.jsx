@@ -1,4 +1,5 @@
 import { Modal } from './modal.jsx'
+import './modal-confirmacao.css'
 
 /**
  * Confirmação padrão do sistema, no lugar do window.confirm nativo.
@@ -15,8 +16,10 @@ export function ModalConfirmacao({
 }) {
   return (
     <Modal titulo={titulo} sobretitulo="Confirmação" aoFechar={aoFechar} largura="compacta">
-      {mensagem && <p className="modal__nota">{mensagem}</p>}
-      {detalhe && <p className="formulario__dica">{detalhe}</p>}
+      <div className="modal-confirmacao__corpo">
+        {mensagem && <p className="modal-confirmacao__mensagem">{mensagem}</p>}
+        {detalhe && <p className="modal-confirmacao__detalhe">{detalhe}</p>}
+      </div>
 
       <div className="formulario__acoes">
         <button type="button" className="botao botao--secundario" onClick={aoFechar}>
