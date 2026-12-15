@@ -2,7 +2,7 @@
 // código de barras ITF (Interleaved 2 of 5) em SVG.
 
 const CHAVE_PIX_PADRAO = 'tributos@central.ba.gov.br'
-const RECEBEDOR_PIX = 'PREFEITURA MUNICIPAL DE CENTRAL'
+const RECEBEDOR_PIX = 'PREF MUNICIPAL DE CENTRAL'
 const CIDADE_PIX = 'CENTRAL'
 
 function campoEmv(id, valor) {
@@ -46,7 +46,7 @@ export function gerarPixCopiaECola({ boletoId, valor, chave } = {}) {
       ? campoEmv('54', valorNumerico.toFixed(2))
       : '',
     campoEmv('58', 'BR'),
-    campoEmv('59', RECEBEDOR_PIX),
+    campoEmv('59', RECEBEDOR_PIX.slice(0, 25)),
     campoEmv('60', CIDADE_PIX),
     campoEmv('62', campoEmv('05', identificador)),
   ].join('')
