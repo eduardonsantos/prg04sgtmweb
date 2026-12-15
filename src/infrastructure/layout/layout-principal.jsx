@@ -16,7 +16,7 @@ const ITENS_NAVEGACAO = [
   { rota: '/lancamentos', rotulo: 'Lançamentos', icone: 'lancamentos' },
   { rota: '/boletos', rotulo: 'Boletos / DAM', icone: 'boletos' },
   { rota: '/pagamentos', rotulo: 'Pagamentos', icone: 'pagamentos' },
-  { rota: '/mapa-servicos', rotulo: 'Mapa de Serviços', icone: 'mapa' },
+  { rota: '/mapa-cadastral', rotulo: 'Mapa Cadastral', icone: 'mapa' },
   { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', perfis: ['ADMIN'] },
 ]
 

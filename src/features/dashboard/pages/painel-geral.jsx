@@ -63,9 +63,9 @@ const ATALHOS = [
     icone: 'pagamentos',
   },
   {
-    rota: '/mapa-servicos',
-    titulo: 'Mapa de serviços',
-    descricao: 'Serviços ao contribuinte e unidades.',
+    rota: '/mapa-cadastral',
+    titulo: 'Mapa Cadastral',
+    descricao: 'Georreferenciamento de imóveis e situação fiscal.',
     icone: 'mapa',
   },
   {
@@ -368,8 +368,8 @@ export function PainelGeral() {
               </dd>
             </div>
           </dl>
-          <Link to="/mapa-servicos" className="ambiente-lista__link">
-            Ver serviços disponíveis <Icone nome="seta" tamanho={15} />
+          <Link to="/mapa-cadastral" className="ambiente-lista__link">
+            Abrir Mapa Cadastral <Icone nome="seta" tamanho={15} />
           </Link>
         </section>
       </div>

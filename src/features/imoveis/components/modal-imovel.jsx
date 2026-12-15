@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { MapaInterativo } from '../../../componentes/mapa-interativo.jsx'
+import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
 import {
   formatarCep,
@@ -9,6 +11,24 @@ import {
 
 const VALOR_M2_TERRENO = 500
 const VALOR_M2_CONSTRUCAO = 800
+
+function coordenadaPreenchida(valor) {
+  return valor !== null && valor !== undefined && String(valor).trim() !== ''
+}
+
+function coordenadasValidas(latitude, longitude) {
+  if (!coordenadaPreenchida(latitude) || !coordenadaPreenchida(longitude)) return false
+  const nLat = Number(latitude)
+  const nLng = Number(longitude)
+  return (
+    Number.isFinite(nLat) &&
+    Number.isFinite(nLng) &&
+    nLat >= -90 &&
+    nLat <= 90 &&
+    nLng >= -180 &&
+    nLng <= 180
+  )
+}
 
 const ENDERECO_INICIAL = {
   logradouro: '',
@@ -42,14 +62,25 @@ export function ModalImovel({
   aoSalvar,
 }) {
   const editando = Boolean(imovel?.id)
+  const temCoordenadasIniciais = coordenadasValidas(imovel?.latitude, imovel?.longitude)
   const [formulario, setFormulario] = useState({
     inscricaoImobiliaria: imovel?.inscricaoImobiliaria || '',
     areaTerreno: imovel?.areaTerreno ?? '',
     areaConstruida: imovel?.areaConstruida ?? '',
     valorVenalManual: imovel?.valorVenal ?? '',
     contribuinteId: imovel?.contribuinteId ? String(imovel.contribuinteId) : '',
+    latitude: coordenadaPreenchida(imovel?.latitude) ? String(imovel.latitude) : '',
+    longitude: coordenadaPreenchida(imovel?.longitude) ? String(imovel.longitude) : '',
     endereco: enderecoDoImovel(imovel),
   })
+  const [centroMapa, setCentroMapa] = useState(
+    temCoordenadasIniciais
+      ? [Number(imovel.latitude), Number(imovel.longitude)]
+      : null,
+  )
+  const [zoomMapa, setZoomMapa] = useState(temCoordenadasIniciais ? 18 : 16)
+  const [obtendoGps, setObtendoGps] = useState(false)
+  const [erroGps, setErroGps] = useState('')
   const [transferirComDebitos, setTransferirComDebitos] = useState(false)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -64,9 +95,80 @@ export function ModalImovel({
     String(formulario.contribuinteId) !== String(imovel?.contribuinteId ?? '')
   const exibirConfirmacaoDebitos =
     contribuinteAlterado && possuiDebitosEmAberto && podeAlterarContribuinte
+  const posicaoSelecionada = coordenadasValidas(formulario.latitude, formulario.longitude)
+    ? {
+        latitude: Number(formulario.latitude),
+        longitude: Number(formulario.longitude),
+      }
+    : null
 
   function alterar(campo, valor) {
     setFormulario((atual) => ({ ...atual, [campo]: valor }))
+  }
+
+  function alterarCoordenada(campo, valor) {
+    setErroGps('')
+    setFormulario((atual) => {
+      const proximo = { ...atual, [campo]: valor }
+      if (coordenadasValidas(proximo.latitude, proximo.longitude)) {
+        setCentroMapa([Number(proximo.latitude), Number(proximo.longitude)])
+      }
+      return proximo
+    })
+  }
+
+  function selecionarNoMapa({ latitude, longitude }) {
+    setErroGps('')
+    setFormulario((atual) => ({
+      ...atual,
+      latitude: String(latitude),
+      longitude: String(longitude),
+    }))
+  }
+
+  function usarGpsAtual() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setErroGps('Geolocalização não suportada neste navegador.')
+      return
+    }
+
+    setErroGps('')
+    setObtendoGps(true)
+
+    navigator.geolocation.getCurrentPosition(
+      (posicao) => {
+        const latitude = Number(posicao.coords.latitude.toFixed(6))
+        const longitude = Number(posicao.coords.longitude.toFixed(6))
+        setFormulario((atual) => ({
+          ...atual,
+          latitude: String(latitude),
+          longitude: String(longitude),
+        }))
+        setCentroMapa([latitude, longitude])
+        setZoomMapa(18)
+        setObtendoGps(false)
+      },
+      (error) => {
+        setObtendoGps(false)
+        if (error?.code === 1) {
+          setErroGps('Permissão de localização negada no navegador.')
+        } else if (error?.code === 2) {
+          setErroGps('Sinal de localização indisponível no momento.')
+        } else {
+          setErroGps('Tempo esgotado ao obter a localização GPS.')
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }
+
+  function limparLocalizacao() {
+    setErroGps('')
+    setFormulario((atual) => ({
+      ...atual,
+      latitude: '',
+      longitude: '',
+    }))
   }
 
   function alterarEndereco(campo, valor) {
@@ -90,6 +192,16 @@ export function ModalImovel({
     if (!formulario.endereco.cidade.trim()) return 'Informe a cidade do imóvel.'
     if (formulario.endereco.estado.trim().length !== 2) return 'Informe a UF com 2 caracteres.'
     if (somenteDigitos(formulario.endereco.cep).length !== 8) return 'Informe um CEP com 8 dígitos.'
+
+    const latPreenchida = coordenadaPreenchida(formulario.latitude)
+    const lngPreenchida = coordenadaPreenchida(formulario.longitude)
+    if (latPreenchida !== lngPreenchida) {
+      return 'Informe tanto a latitude quanto a longitude, ou limpe a localização.'
+    }
+    if (latPreenchida && !coordenadasValidas(formulario.latitude, formulario.longitude)) {
+      return 'Informe coordenadas geográficas válidas (latitude entre -90 e 90; longitude entre -180 e 180).'
+    }
+
     return ''
   }
 
@@ -105,12 +217,16 @@ export function ModalImovel({
     setSalvando(true)
 
     try {
+      const temLocalizacao =
+        coordenadaPreenchida(formulario.latitude) && coordenadaPreenchida(formulario.longitude)
       const dados = {
         inscricaoImobiliaria: formulario.inscricaoImobiliaria.trim(),
         areaTerreno,
         areaConstruida,
         valorVenal: valorManual > 0 ? valorManual : null,
         contribuinteId: Number(formulario.contribuinteId),
+        latitude: temLocalizacao ? Number(formulario.latitude) : null,
+        longitude: temLocalizacao ? Number(formulario.longitude) : null,
         endereco: {
           logradouro: formulario.endereco.logradouro.trim(),
           numero: formulario.endereco.numero.trim(),
@@ -360,9 +476,92 @@ export function ModalImovel({
           </div>
         </div>
 
+        <div className="formulario__secao">
+          <div className="demarcacao-terreno__cabecalho">
+            <span className="formulario__secao-titulo">
+              Localização Geográfica do Terreno (Opcional)
+            </span>
+            <div className="demarcacao-terreno__acoes">
+              <button
+                type="button"
+                className="botao botao--secundario botao--compacto"
+                onClick={usarGpsAtual}
+                disabled={obtendoGps}
+              >
+                <Icone nome="local" tamanho={14} />
+                {obtendoGps ? 'Obtendo GPS...' : 'Usar GPS atual'}
+              </button>
+              <button
+                type="button"
+                className="botao botao--secundario botao--compacto"
+                onClick={limparLocalizacao}
+                disabled={
+                  !coordenadaPreenchida(formulario.latitude) &&
+                  !coordenadaPreenchida(formulario.longitude)
+                }
+              >
+                <Icone nome="fechar" tamanho={14} />
+                Limpar localização
+              </button>
+            </div>
+          </div>
+
+          <p className="formulario__dica">
+            Clique em qualquer lote no mapa (modo Satélite ou Ruas) para posicionar o marcador ou
+            informe as coordenadas manualmente.
+          </p>
+
+          {erroGps && (
+            <p className="formulario__dica formulario__dica--erro" role="alert">
+              {erroGps}
+            </p>
+          )}
+
+          <MapaInterativo
+            centro={centroMapa}
+            zoom={zoomMapa}
+            altura="280px"
+            camadaInicial="satelite"
+            modoSelecao
+            posicaoSelecionada={posicaoSelecionada}
+            aoSelecionarPosicao={selecionarNoMapa}
+            tituloAria="Mapa para demarcação geográfica do terreno"
+          />
+
+          <div className="formulario__grade">
+            <label className="grupo-campo">
+              <span className="rotulo">Latitude</span>
+              <input
+                className="campo"
+                type="number"
+                step="0.000001"
+                min="-90"
+                max="90"
+                value={formulario.latitude}
+                onChange={(evento) => alterarCoordenada('latitude', evento.target.value)}
+                placeholder="ex.: -11.132500"
+              />
+            </label>
+
+            <label className="grupo-campo">
+              <span className="rotulo">Longitude</span>
+              <input
+                className="campo"
+                type="number"
+                step="0.000001"
+                min="-180"
+                max="180"
+                value={formulario.longitude}
+                onChange={(evento) => alterarCoordenada('longitude', evento.target.value)}
+                placeholder="ex.: -42.113500"
+              />
+            </label>
+          </div>
+        </div>
+
         <p className="formulario__dica">
           Os campos seguem exatamente o contrato da API: inscricaoImobiliaria, areaTerreno,
-          areaConstruida, valorVenal, contribuinteId e endereco.
+          areaConstruida, valorVenal, contribuinteId, endereco, latitude e longitude.
         </p>
 
         <div className="formulario__acoes">

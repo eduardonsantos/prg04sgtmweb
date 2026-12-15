@@ -95,6 +95,8 @@ const IMOVEIS = [
     ativo: true,
     contribuinteId: 1,
     contribuinteNome: 'Maria das Graças Oliveira',
+    latitude: -11.13245,
+    longitude: -42.11352,
     endereco: {
       logradouro: 'Rua da Matriz',
       numero: '45',
@@ -114,6 +116,8 @@ const IMOVEIS = [
     ativo: true,
     contribuinteId: 1,
     contribuinteNome: 'Maria das Graças Oliveira',
+    latitude: -11.13262,
+    longitude: -42.11328,
     endereco: {
       logradouro: 'Rua da Matriz',
       numero: '47',
@@ -133,6 +137,8 @@ const IMOVEIS = [
     ativo: true,
     contribuinteId: 2,
     contribuinteNome: 'José Carlos de Souza',
+    latitude: -11.1312,
+    longitude: -42.11495,
     endereco: {
       logradouro: 'Avenida São José',
       numero: '210',
@@ -152,6 +158,8 @@ const IMOVEIS = [
     ativo: true,
     contribuinteId: 3,
     contribuinteNome: 'Padaria Pão de Ouro Ltda.',
+    latitude: -11.1331,
+    longitude: -42.1127,
     endereco: {
       logradouro: 'Praça do Comércio',
       numero: '12',
@@ -334,6 +342,18 @@ function lerBanco() {
       const iniciais = dadosIniciais()
       Object.keys(iniciais).forEach((colecao) => {
         if (!Array.isArray(salvo[colecao])) salvo[colecao] = iniciais[colecao]
+      })
+      const coordenadasIniciais = new Map(
+        iniciais.imoveis.map((imovel) => [String(imovel.id), imovel]),
+      )
+      salvo.imoveis = salvo.imoveis.map((imovel) => {
+        if (imovel.latitude === undefined && imovel.longitude === undefined) {
+          const base = coordenadasIniciais.get(String(imovel.id))
+          if (base) {
+            return { ...imovel, latitude: base.latitude, longitude: base.longitude }
+          }
+        }
+        return imovel
       })
       return salvo
     }

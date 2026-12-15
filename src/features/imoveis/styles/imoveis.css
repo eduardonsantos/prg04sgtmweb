@@ -88,3 +88,17 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+.demarcacao-terreno__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demarcacao-terreno__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

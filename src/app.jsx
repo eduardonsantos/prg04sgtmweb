@@ -10,7 +10,7 @@ import { GerenciarImpostos } from './features/impostos/pages/gerenciar-impostos.
 import { GerenciarLancamentos } from './features/lancamentos/pages/gerenciar-lancamentos.jsx'
 import { ConsultarBoletos } from './features/boletos/pages/consultar-boletos.jsx'
 import { GerenciarPagamentos } from './features/pagamentos/pages/gerenciar-pagamentos.jsx'
-import { MapaServicos } from './features/mapa-servicos/pages/mapa-servicos.jsx'
+import { MapaCadastral } from './features/mapa-cadastral/pages/mapa-cadastral.jsx'
 
 export function App() {
   return (
@@ -26,7 +26,8 @@ export function App() {
           <Route path="lancamentos" element={<GerenciarLancamentos />} />
           <Route path="boletos" element={<ConsultarBoletos />} />
           <Route path="pagamentos" element={<GerenciarPagamentos />} />
-          <Route path="mapa-servicos" element={<MapaServicos />} />
+          <Route path="mapa-cadastral" element={<MapaCadastral />} />
+          <Route path="mapa-servicos" element={<Navigate to="/mapa-cadastral" replace />} />
 
           <Route element={<RotaProtegida perfis={['ADMIN']} />}>
             <Route path="usuarios" element={<GerenciarUsuarios />} />
