@@ -4,15 +4,13 @@ import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
 import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
+import { calcularValorVenalPorAreas } from '../../../infrastructure/utils/calculo-tributario.js'
 import {
   formatarCep,
   formatarCpfCnpj,
   formatarMoeda,
   somenteDigitos,
 } from '../../../infrastructure/utils/formatadores.js'
-
-const VALOR_M2_TERRENO = 500
-const VALOR_M2_CONSTRUCAO = 800
 
 function coordenadaPreenchida(valor) {
   return valor !== null && valor !== undefined && String(valor).trim() !== ''
@@ -65,11 +63,23 @@ export function ModalImovel({
 }) {
   const editando = Boolean(imovel?.id)
   const temCoordenadasIniciais = coordenadasValidas(imovel?.latitude, imovel?.longitude)
+  const valorVenalSalvo = Number(imovel?.valorVenal) || 0
+  const valorVenalCalculadoInicial = calcularValorVenalPorAreas(
+    imovel?.areaTerreno,
+    imovel?.areaConstruida,
+  )
+  // Só preenche o campo manual se o valor salvo divergir do cálculo pelas áreas.
+  const valorVenalManualInicial =
+    editando &&
+    valorVenalSalvo > 0 &&
+    Math.round(valorVenalSalvo * 100) !== Math.round(valorVenalCalculadoInicial * 100)
+      ? imovel.valorVenal
+      : ''
   const [formulario, setFormulario] = useState({
     inscricaoImobiliaria: imovel?.inscricaoImobiliaria || '',
     areaTerreno: imovel?.areaTerreno ?? '',
     areaConstruida: imovel?.areaConstruida ?? '',
-    valorVenalManual: imovel?.valorVenal ?? '',
+    valorVenalManual: valorVenalManualInicial,
     contribuinteId: imovel?.contribuinteId ? String(imovel.contribuinteId) : '',
     latitude: coordenadaPreenchida(imovel?.latitude) ? String(imovel.latitude) : '',
     longitude: coordenadaPreenchida(imovel?.longitude) ? String(imovel.longitude) : '',
@@ -95,7 +105,7 @@ export function ModalImovel({
 
   const areaTerreno = Number(formulario.areaTerreno) || 0
   const areaConstruida = Number(formulario.areaConstruida) || 0
-  const valorCalculado = areaTerreno * VALOR_M2_TERRENO + areaConstruida * VALOR_M2_CONSTRUCAO
+  const valorCalculado = calcularValorVenalPorAreas(areaTerreno, areaConstruida)
   const valorManual = Number(formulario.valorVenalManual) || 0
   const valorEfetivo = valorManual > 0 ? valorManual : valorCalculado
   const contribuinteAlterado =
@@ -412,7 +422,18 @@ export function ModalImovel({
           </label>
 
           <label className="grupo-campo formulario__campo--largo">
-            <span className="rotulo">Valor venal manual (opcional)</span>
+            <span className="rotulo rotulo--com-acao">
+              Valor venal manual (opcional)
+              {valorManual > 0 && (
+                <button
+                  type="button"
+                  className="botao-discreto"
+                  onClick={() => alterar('valorVenalManual', '')}
+                >
+                  Usar cálculo automático
+                </button>
+              )}
+            </span>
             <input
               className={`campo${erros.valorVenalManual ? ' campo--invalido' : ''}`}
               data-campo="valorVenalManual"
@@ -423,6 +444,9 @@ export function ModalImovel({
               onChange={(evento) => alterar('valorVenalManual', evento.target.value)}
               placeholder="Deixe em branco para calcular automaticamente"
             />
+            <span className="formulario__dica">
+              Preencha apenas se o valor venal for diferente do calculado pela metragem.
+            </span>
             <ErroCampo mensagem={erros.valorVenalManual} />
           </label>
         </div>

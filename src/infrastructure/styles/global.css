@@ -192,6 +192,28 @@ svg {
   font-weight: 600;
 }
 
+.rotulo--com-acao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.botao-discreto {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.botao-discreto:hover {
+  color: var(--color-primary-dark);
+}
+
 .campo {
   width: 100%;
   padding: 0.58rem 0.7rem;
