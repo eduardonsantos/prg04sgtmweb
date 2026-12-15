@@ -68,7 +68,7 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
         </div>
         <div>
           <dt>Modo</dt>
-          <dd>{sessao?.demonstracao ? 'Demonstração local (offline)' : 'Conectado à API'}</dd>
+          <dd>Conectado à API</dd>
         </div>
         <div>
           <dt>API</dt>

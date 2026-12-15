@@ -7,7 +7,7 @@ import { autenticar } from '../services/autenticacao-servico.js'
 import '../styles/login.css'
 
 export function Login() {
-  const { sessao, entrar, entrarEmDemonstracao } = useAutenticacao()
+  const { sessao, entrar } = useAutenticacao()
   const localizacao = useLocation()
   const [login, setLogin] = useState('')
   const [senha, setSenha] = useState('')
@@ -142,22 +142,6 @@ export function Login() {
               )}
             </button>
           </form>
-
-          <div className="login__alternativa">
-            <span>ou</span>
-          </div>
-
-          <div className="login__demo">
-            <button
-              type="button"
-              className="botao botao--secundario botao--bloco"
-              onClick={entrarEmDemonstracao}
-            >
-              <Icone nome="painel" tamanho={17} />
-              Entrar em modo demonstração local
-            </button>
-            <p>Navegue pelas telas mesmo com a API do SGTM desligada.</p>
-          </div>
 
           <p className="login__nota">
             <Icone nome="bloqueado" tamanho={14} /> Acesso restrito à equipe autorizada.

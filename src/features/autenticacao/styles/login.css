@@ -173,32 +173,6 @@
   color: var(--color-primary);
 }
 
-.login__alternativa {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 1.2rem 0 0.85rem;
-  color: var(--text-muted);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.login__alternativa::before,
-.login__alternativa::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border-subtle);
-}
-
-.login__demo p {
-  margin-top: 0.5rem;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-  text-align: center;
-}
-
 .login__nota {
   display: flex;
   align-items: center;

@@ -16,21 +16,11 @@ export function ProvedorAutenticacao({ children }) {
       token: dados.token,
       nome: dados.nome,
       nivelAcesso: dados.nivelAcesso,
-      demonstracao: Boolean(dados.demonstracao),
     }
     salvarSessaoLocal(novaSessao)
     setSessao(novaSessao)
     return novaSessao
   }, [])
-
-  const entrarEmDemonstracao = useCallback(() => {
-    return entrar({
-      token: 'demonstracao-local',
-      nome: 'Visitante de Demonstração',
-      nivelAcesso: 'ADMIN',
-      demonstracao: true,
-    })
-  }, [entrar])
 
   const sair = useCallback(() => {
     removerSessaoLocal()
@@ -41,12 +31,10 @@ export function ProvedorAutenticacao({ children }) {
     () => ({
       sessao,
       autenticado: Boolean(sessao),
-      demonstracao: Boolean(sessao?.demonstracao),
       entrar,
-      entrarEmDemonstracao,
       sair,
     }),
-    [sessao, entrar, entrarEmDemonstracao, sair],
+    [sessao, entrar, sair],
   )
 
   return <ContextoAutenticacao.Provider value={valor}>{children}</ContextoAutenticacao.Provider>

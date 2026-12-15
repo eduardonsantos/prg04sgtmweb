@@ -9,19 +9,6 @@ import { CardIndicador } from '../components/card-indicador.jsx'
 import { obterResumoDashboard } from '../services/dashboard-servico.js'
 import '../styles/painel-geral.css'
 
-const RESUMO_INICIAL = {
-  totalLancado: 4280000,
-  totalArrecadado: 2845300,
-  totalEmAberto: 1120700,
-  totalVencido: 314000,
-  boletosPorStatus: {
-    Pago: 842,
-    Pendente: 316,
-    Vencido: 128,
-    Cancelado: 34,
-  },
-}
-
 const RESUMO_VAZIO = {
   totalLancado: 0,
   totalArrecadado: 0,
@@ -128,11 +115,10 @@ function corDoStatus(status) {
 
 export function PainelGeral() {
   const { sessao } = useAutenticacao()
-  const modoDemonstracao = Boolean(sessao?.demonstracao)
   const nivelAcesso = sessao?.nivelAcesso
   const podeVerIndicadores = nivelAcesso === 'ADMIN' || nivelAcesso === 'FISCAL'
 
-  const [resumo, setResumo] = useState(RESUMO_INICIAL)
+  const [resumo, setResumo] = useState(RESUMO_VAZIO)
   const [origem, setOrigem] = useState(podeVerIndicadores ? 'carregando' : 'restrito')
   const [erro, setErro] = useState('')
 
@@ -143,7 +129,6 @@ export function PainelGeral() {
     if (!podeVerIndicadores) return undefined
 
     let ativo = true
-    setErro('')
 
     obterResumoDashboard()
       .then(({ resumo: dados, origem: origemDados }) => {
@@ -152,7 +137,7 @@ export function PainelGeral() {
         if (normalizado) {
           setResumo({
             ...normalizado,
-            boletosPorStatus: normalizado.boletosPorStatus || RESUMO_INICIAL.boletosPorStatus,
+            boletosPorStatus: normalizado.boletosPorStatus || {},
           })
           setOrigem(origemDados)
         }
@@ -167,7 +152,7 @@ export function PainelGeral() {
     return () => {
       ativo = false
     }
-  }, [modoDemonstracao, podeVerIndicadores])
+  }, [podeVerIndicadores])
 
   const indicadores = [
     {
@@ -239,13 +224,6 @@ export function PainelGeral() {
 
       {podeVerIndicadores && (
         <>
-          {modoDemonstracao && (
-            <p className="painel-geral__modo">
-              <Icone nome="info" tamanho={16} />
-              Modo demonstração local: os dados abaixo são ilustrativos e não vêm da API.
-            </p>
-          )}
-
           {erro && (
             <div className="alerta alerta--erro" role="alert">
               <Icone nome="alerta" tamanho={18} />
@@ -263,7 +241,7 @@ export function PainelGeral() {
                     ? 'Indicadores indisponíveis'
                     : apiOnline
                       ? 'Dados atualizados pela API'
-                      : 'Dados de demonstração'}
+                      : 'Sem dados'}
               </span>
             </div>
             <div className="painel-geral__kpis">
@@ -366,7 +344,7 @@ export function PainelGeral() {
             </div>
             <div>
               <dt>Modo</dt>
-              <dd>{modoDemonstracao ? 'Demonstração local' : 'Autenticado'}</dd>
+              <dd>Autenticado</dd>
             </div>
             <div>
               <dt>API do SGTM</dt>
@@ -376,9 +354,7 @@ export function PainelGeral() {
                   ? 'Consulta restrita ao perfil'
                   : apiOnline
                     ? 'Conectada'
-                    : modoDemonstracao
-                      ? 'Modo offline'
-                      : 'Sem resposta'}
+                    : 'Sem resposta'}
               </dd>
             </div>
             <div>

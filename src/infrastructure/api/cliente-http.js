@@ -98,7 +98,7 @@ async function requisitar(caminho, opcoes = {}) {
       body: corpo !== undefined && corpo !== null ? JSON.stringify(corpo) : undefined,
     })
   } catch {
-    const erro = new Error('Não foi possível conectar à API do SGTM. Verifique sua conexão.')
+    const erro = new Error('Não foi possível conectar à API do SGTM')
     erro.semConexao = true
     throw erro
   }
