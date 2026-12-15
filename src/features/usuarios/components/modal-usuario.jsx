@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
+import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
 
 const PERFIS = ['ADMIN', 'FISCAL', 'ATENDENTE']
 
@@ -13,8 +15,15 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
   })
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const {
+    containerRef,
+    erros,
+    validar,
+    limparErro,
+  } = useValidacaoFormulario()
 
   function alterar(campo, valor) {
+    limparErro(campo)
     setFormulario((atual) => ({ ...atual, [campo]: valor }))
   }
 
@@ -22,23 +31,29 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
     evento.preventDefault()
     setErro('')
 
-    if (formulario.nome.trim().length < 3) {
-      setErro('O nome do usuário deve ter pelo menos 3 caracteres.')
-      return
-    }
+    const mensagemValidacao = validar([
+      formulario.nome.trim().length < 3 && {
+        campo: 'nome',
+        mensagem: 'Informe pelo menos 3 caracteres',
+      },
+      formulario.login.trim().length < 4 && {
+        campo: 'login',
+        mensagem: 'Informe pelo menos 4 caracteres',
+      },
+      !editando &&
+        !formulario.senha && {
+          campo: 'senha',
+          mensagem: 'Informe a senha',
+        },
+      formulario.senha &&
+        !/^(?=.*[A-Za-z])(?=.*\d).{6,}$/.test(formulario.senha) && {
+          campo: 'senha',
+          mensagem: 'Mínimo de 6 caracteres, com letra e número',
+        },
+    ])
 
-    if (formulario.login.trim().length < 4) {
-      setErro('O login deve ter entre 4 e 30 caracteres.')
-      return
-    }
-
-    if (!editando && !formulario.senha) {
-      setErro('A senha é obrigatória na criação do usuário.')
-      return
-    }
-
-    if (formulario.senha && !/^(?=.*[A-Za-z])(?=.*\d).{6,}$/.test(formulario.senha)) {
-      setErro('A senha deve ter no mínimo 6 caracteres, com pelo menos uma letra e um número.')
+    if (mensagemValidacao) {
+      setErro(mensagemValidacao)
       return
     }
 
@@ -78,12 +93,13 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
         </div>
       )}
 
-      <form className="formulario" onSubmit={aoEnviar}>
+      <form className="formulario" onSubmit={aoEnviar} ref={containerRef} noValidate>
         <div className="formulario__grade">
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Nome completo *</span>
             <input
-              className="campo"
+              className={`campo${erros.nome ? ' campo--invalido' : ''}`}
+              data-campo="nome"
               type="text"
               value={formulario.nome}
               onChange={(evento) => alterar('nome', evento.target.value)}
@@ -91,12 +107,14 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
               maxLength={100}
               autoFocus
             />
+            <ErroCampo mensagem={erros.nome} />
           </label>
 
           <label className="grupo-campo">
             <span className="rotulo">Login de acesso *</span>
             <input
-              className="campo"
+              className={`campo${erros.login ? ' campo--invalido' : ''}`}
+              data-campo="login"
               type="text"
               value={formulario.login}
               onChange={(evento) => alterar('login', evento.target.value)}
@@ -104,6 +122,7 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
               maxLength={30}
               autoComplete="off"
             />
+            <ErroCampo mensagem={erros.login} />
           </label>
 
           <label className="grupo-campo">
@@ -124,13 +143,15 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Senha {editando ? '(opcional)' : '*'}</span>
             <input
-              className="campo"
+              className={`campo${erros.senha ? ' campo--invalido' : ''}`}
+              data-campo="senha"
               type="password"
               value={formulario.senha}
               onChange={(evento) => alterar('senha', evento.target.value)}
               placeholder={editando ? 'Deixe em branco para manter a senha atual' : 'Mínimo de 6 caracteres'}
               autoComplete="new-password"
             />
+            <ErroCampo mensagem={erros.senha} />
           </label>
         </div>
 

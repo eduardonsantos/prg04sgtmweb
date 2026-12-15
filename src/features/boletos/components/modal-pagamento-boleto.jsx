@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
+import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { hojeIso } from '../../../infrastructure/utils/datas.js'
@@ -25,6 +27,12 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
   const [meioPagamento, setMeioPagamento] = useState('PIX')
   const [codigoAutenticacao, setCodigoAutenticacao] = useState('')
   const dataPagamentoHoje = hojeIso()
+  const {
+    containerRef,
+    erros,
+    validar,
+    limparErro,
+  } = useValidacaoFormulario()
 
   useEffect(() => {
     let ativo = true
@@ -53,8 +61,19 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
     // O backend aceita somente a data de hoje; usa a data local sem passar por UTC.
     const dataPagamento = hojeIso()
 
-    if (!meioPagamento) {
-      setErro('Selecione o meio de pagamento.')
+    const mensagemValidacao = validar([
+      !meioPagamento && {
+        campo: 'meioPagamento',
+        mensagem: 'Selecione o meio de pagamento',
+      },
+      codigoAutenticacao.trim().length > 100 && {
+        campo: 'codigoAutenticacao',
+        mensagem: 'Máximo de 100 caracteres',
+      },
+    ])
+
+    if (mensagemValidacao) {
+      setErro(mensagemValidacao)
       return
     }
 
@@ -135,7 +154,7 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
             </div>
           </dl>
 
-          <div className="formulario__grade">
+          <div className="formulario__grade" ref={containerRef}>
             <label className="grupo-campo">
               <span className="rotulo">Data do pagamento *</span>
               <input
@@ -152,9 +171,13 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
             <label className="grupo-campo">
               <span className="rotulo">Meio de pagamento *</span>
               <select
-                className="campo"
+                className={`campo${erros.meioPagamento ? ' campo--invalido' : ''}`}
+                data-campo="meioPagamento"
                 value={meioPagamento}
-                onChange={(evento) => setMeioPagamento(evento.target.value)}
+                onChange={(evento) => {
+                  limparErro('meioPagamento')
+                  setMeioPagamento(evento.target.value)
+                }}
               >
                 {Object.entries(MEIOS_PAGAMENTO).map(([chave, rotulo]) => (
                   <option key={chave} value={chave}>
@@ -162,18 +185,24 @@ export function ModalPagamentoBoleto({ boleto, aoFechar, aoPagar }) {
                   </option>
                 ))}
               </select>
+              <ErroCampo mensagem={erros.meioPagamento} />
             </label>
 
             <label className="grupo-campo formulario__campo--largo">
               <span className="rotulo">Código de autenticação (opcional)</span>
               <input
-                className="campo"
+                className={`campo${erros.codigoAutenticacao ? ' campo--invalido' : ''}`}
+                data-campo="codigoAutenticacao"
                 type="text"
                 maxLength={100}
                 value={codigoAutenticacao}
-                onChange={(evento) => setCodigoAutenticacao(evento.target.value)}
+                onChange={(evento) => {
+                  limparErro('codigoAutenticacao')
+                  setCodigoAutenticacao(evento.target.value)
+                }}
                 placeholder="Comprovante, NSU ou identificador da transação"
               />
+              <ErroCampo mensagem={erros.codigoAutenticacao} />
             </label>
           </div>
 

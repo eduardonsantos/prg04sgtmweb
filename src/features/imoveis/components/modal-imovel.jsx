@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { MapaInterativo } from '../../../componentes/mapa-interativo.jsx'
+import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
+import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
 import {
   formatarCep,
   formatarCpfCnpj,
@@ -84,6 +86,12 @@ export function ModalImovel({
   const [transferirComDebitos, setTransferirComDebitos] = useState(false)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const {
+    containerRef,
+    erros,
+    validar: validarCampos,
+    limparErro,
+  } = useValidacaoFormulario()
 
   const areaTerreno = Number(formulario.areaTerreno) || 0
   const areaConstruida = Number(formulario.areaConstruida) || 0
@@ -103,11 +111,14 @@ export function ModalImovel({
     : null
 
   function alterar(campo, valor) {
+    limparErro(campo)
     setFormulario((atual) => ({ ...atual, [campo]: valor }))
   }
 
   function alterarCoordenada(campo, valor) {
     setErroGps('')
+    limparErro('latitude')
+    limparErro('longitude')
     setFormulario((atual) => {
       const proximo = { ...atual, [campo]: valor }
       if (coordenadasValidas(proximo.latitude, proximo.longitude)) {
@@ -119,6 +130,8 @@ export function ModalImovel({
 
   function selecionarNoMapa({ latitude, longitude }) {
     setErroGps('')
+    limparErro('latitude')
+    limparErro('longitude')
     setFormulario((atual) => ({
       ...atual,
       latitude: String(latitude),
@@ -164,6 +177,8 @@ export function ModalImovel({
 
   function limparLocalizacao() {
     setErroGps('')
+    limparErro('latitude')
+    limparErro('longitude')
     setFormulario((atual) => ({
       ...atual,
       latitude: '',
@@ -172,6 +187,7 @@ export function ModalImovel({
   }
 
   function alterarEndereco(campo, valor) {
+    limparErro(`endereco.${campo}`)
     setFormulario((atual) => ({
       ...atual,
       endereco: { ...atual.endereco, [campo]: valor },
@@ -179,30 +195,65 @@ export function ModalImovel({
   }
 
   function validar() {
-    if (!formulario.inscricaoImobiliaria.trim()) return 'Informe a inscrição imobiliária.'
-    if (!formulario.contribuinteId) return 'Selecione o contribuinte proprietário.'
-    if (areaTerreno <= 0) return 'A área do terreno deve ser maior que zero.'
-    if (areaConstruida < 0) return 'A área construída não pode ser negativa.'
-    if (valorManual <= 0 && valorCalculado <= 0) {
-      return 'Informe o valor venal ou ao menos uma área maior que zero.'
-    }
-    if (!formulario.endereco.logradouro.trim()) return 'Informe o logradouro do imóvel.'
-    if (!formulario.endereco.numero.trim()) return 'Informe o número do imóvel.'
-    if (!formulario.endereco.bairro.trim()) return 'Informe o bairro do imóvel.'
-    if (!formulario.endereco.cidade.trim()) return 'Informe a cidade do imóvel.'
-    if (formulario.endereco.estado.trim().length !== 2) return 'Informe a UF com 2 caracteres.'
-    if (somenteDigitos(formulario.endereco.cep).length !== 8) return 'Informe um CEP com 8 dígitos.'
-
     const latPreenchida = coordenadaPreenchida(formulario.latitude)
     const lngPreenchida = coordenadaPreenchida(formulario.longitude)
-    if (latPreenchida !== lngPreenchida) {
-      return 'Informe tanto a latitude quanto a longitude, ou limpe a localização.'
-    }
-    if (latPreenchida && !coordenadasValidas(formulario.latitude, formulario.longitude)) {
-      return 'Informe coordenadas geográficas válidas (latitude entre -90 e 90; longitude entre -180 e 180).'
-    }
 
-    return ''
+    return validarCampos([
+      !formulario.inscricaoImobiliaria.trim() && {
+        campo: 'inscricaoImobiliaria',
+        mensagem: 'Informe a inscrição imobiliária',
+      },
+      !formulario.contribuinteId && {
+        campo: 'contribuinteId',
+        mensagem: 'Selecione o contribuinte',
+      },
+      areaTerreno <= 0 && {
+        campo: 'areaTerreno',
+        mensagem: 'Informe uma área maior que zero',
+      },
+      areaConstruida < 0 && {
+        campo: 'areaConstruida',
+        mensagem: 'A área não pode ser negativa',
+      },
+      valorManual <= 0 &&
+        valorCalculado <= 0 && {
+          campo: 'valorVenalManual',
+          mensagem: 'Informe o valor venal ou uma área',
+        },
+      !formulario.endereco.logradouro.trim() && {
+        campo: 'endereco.logradouro',
+        mensagem: 'Informe o logradouro',
+      },
+      !formulario.endereco.numero.trim() && {
+        campo: 'endereco.numero',
+        mensagem: 'Informe o número',
+      },
+      !formulario.endereco.bairro.trim() && {
+        campo: 'endereco.bairro',
+        mensagem: 'Informe o bairro',
+      },
+      !formulario.endereco.cidade.trim() && {
+        campo: 'endereco.cidade',
+        mensagem: 'Informe a cidade',
+      },
+      formulario.endereco.estado.trim().length !== 2 && {
+        campo: 'endereco.estado',
+        mensagem: 'Informe a UF com 2 letras',
+      },
+      somenteDigitos(formulario.endereco.cep).length !== 8 && {
+        campo: 'endereco.cep',
+        mensagem: 'Informe um CEP com 8 dígitos',
+      },
+      latPreenchida !== lngPreenchida && {
+        campo: 'latitude',
+        mensagem: 'Informe latitude e longitude, ou limpe',
+      },
+      latPreenchida &&
+        !coordenadasValidas(formulario.latitude, formulario.longitude) && {
+          campo: 'latitude',
+          mensagem: 'Coordenadas inválidas',
+        },
+    ])
   }
 
   async function aoEnviar(evento) {
@@ -265,24 +316,27 @@ export function ModalImovel({
         </div>
       )}
 
-      <form className="formulario" onSubmit={aoEnviar}>
+      <form className="formulario" onSubmit={aoEnviar} ref={containerRef} noValidate>
         <div className="formulario__grade">
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Inscrição imobiliária *</span>
             <input
-              className="campo"
+              className={`campo${erros.inscricaoImobiliaria ? ' campo--invalido' : ''}`}
+              data-campo="inscricaoImobiliaria"
               type="text"
               value={formulario.inscricaoImobiliaria}
               onChange={(evento) => alterar('inscricaoImobiliaria', evento.target.value)}
               placeholder="ex.: 01.002.003.0001"
               autoFocus
             />
+            <ErroCampo mensagem={erros.inscricaoImobiliaria} />
           </label>
 
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Contribuinte proprietário *</span>
             <select
-              className="campo"
+              className={`campo${erros.contribuinteId ? ' campo--invalido' : ''}`}
+              data-campo="contribuinteId"
               value={formulario.contribuinteId}
               onChange={(evento) => alterar('contribuinteId', evento.target.value)}
               disabled={editando && !podeAlterarContribuinte}
@@ -294,6 +348,7 @@ export function ModalImovel({
                 </option>
               ))}
             </select>
+            <ErroCampo mensagem={erros.contribuinteId} />
             {editando && !podeAlterarContribuinte && (
               <span className="formulario__dica">
                 Somente perfis ADMIN ou FISCAL podem alterar o proprietário do imóvel.
@@ -330,7 +385,8 @@ export function ModalImovel({
           <label className="grupo-campo">
             <span className="rotulo">Área do terreno (m²) *</span>
             <input
-              className="campo"
+              className={`campo${erros.areaTerreno ? ' campo--invalido' : ''}`}
+              data-campo="areaTerreno"
               type="number"
               min="0.01"
               step="0.01"
@@ -338,12 +394,14 @@ export function ModalImovel({
               onChange={(evento) => alterar('areaTerreno', evento.target.value)}
               placeholder="0,00"
             />
+            <ErroCampo mensagem={erros.areaTerreno} />
           </label>
 
           <label className="grupo-campo">
             <span className="rotulo">Área construída (m²) *</span>
             <input
-              className="campo"
+              className={`campo${erros.areaConstruida ? ' campo--invalido' : ''}`}
+              data-campo="areaConstruida"
               type="number"
               min="0"
               step="0.01"
@@ -351,12 +409,14 @@ export function ModalImovel({
               onChange={(evento) => alterar('areaConstruida', evento.target.value)}
               placeholder="0,00"
             />
+            <ErroCampo mensagem={erros.areaConstruida} />
           </label>
 
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Valor venal manual (opcional)</span>
             <input
-              className="campo"
+              className={`campo${erros.valorVenalManual ? ' campo--invalido' : ''}`}
+              data-campo="valorVenalManual"
               type="number"
               min="0"
               step="0.01"
@@ -364,6 +424,7 @@ export function ModalImovel({
               onChange={(evento) => alterar('valorVenalManual', evento.target.value)}
               placeholder="Deixe em branco para o back-end calcular via PGV"
             />
+            <ErroCampo mensagem={erros.valorVenalManual} />
           </label>
         </div>
 
@@ -395,7 +456,8 @@ export function ModalImovel({
             <label className="grupo-campo">
               <span className="rotulo">CEP *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.cep'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.cep"
                 type="text"
                 inputMode="numeric"
                 value={formulario.endereco.cep}
@@ -403,28 +465,33 @@ export function ModalImovel({
                 placeholder="00000-000"
                 maxLength={9}
               />
+              <ErroCampo mensagem={erros['endereco.cep']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Logradouro *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.logradouro'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.logradouro"
                 type="text"
                 value={formulario.endereco.logradouro}
                 onChange={(evento) => alterarEndereco('logradouro', evento.target.value)}
                 placeholder="Rua, avenida..."
               />
+              <ErroCampo mensagem={erros['endereco.logradouro']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Número *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.numero'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.numero"
                 type="text"
                 value={formulario.endereco.numero}
                 onChange={(evento) => alterarEndereco('numero', evento.target.value)}
                 placeholder="ex.: 45"
               />
+              <ErroCampo mensagem={erros['endereco.numero']} />
             </label>
 
             <label className="grupo-campo">
@@ -441,29 +508,34 @@ export function ModalImovel({
             <label className="grupo-campo">
               <span className="rotulo">Bairro *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.bairro'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.bairro"
                 type="text"
                 value={formulario.endereco.bairro}
                 onChange={(evento) => alterarEndereco('bairro', evento.target.value)}
                 placeholder="ex.: Centro"
               />
+              <ErroCampo mensagem={erros['endereco.bairro']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Cidade *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.cidade'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.cidade"
                 type="text"
                 value={formulario.endereco.cidade}
                 onChange={(evento) => alterarEndereco('cidade', evento.target.value)}
                 placeholder="Central"
               />
+              <ErroCampo mensagem={erros['endereco.cidade']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">UF *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.estado'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.estado"
                 type="text"
                 value={formulario.endereco.estado}
                 onChange={(evento) =>
@@ -472,6 +544,7 @@ export function ModalImovel({
                 placeholder="BA"
                 maxLength={2}
               />
+              <ErroCampo mensagem={erros['endereco.estado']} />
             </label>
           </div>
         </div>
@@ -532,7 +605,8 @@ export function ModalImovel({
             <label className="grupo-campo">
               <span className="rotulo">Latitude</span>
               <input
-                className="campo"
+                className={`campo${erros.latitude ? ' campo--invalido' : ''}`}
+                data-campo="latitude"
                 type="number"
                 step="0.000001"
                 min="-90"
@@ -541,12 +615,14 @@ export function ModalImovel({
                 onChange={(evento) => alterarCoordenada('latitude', evento.target.value)}
                 placeholder="ex.: -11.132500"
               />
+              <ErroCampo mensagem={erros.latitude} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Longitude</span>
               <input
-                className="campo"
+                className={`campo${erros.longitude ? ' campo--invalido' : ''}`}
+                data-campo="longitude"
                 type="number"
                 step="0.000001"
                 min="-180"
@@ -555,6 +631,7 @@ export function ModalImovel({
                 onChange={(evento) => alterarCoordenada('longitude', evento.target.value)}
                 placeholder="ex.: -42.113500"
               />
+              <ErroCampo mensagem={erros.longitude} />
             </label>
           </div>
         </div>

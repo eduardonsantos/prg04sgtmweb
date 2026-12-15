@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
+import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
 import {
   formatarCep,
   formatarCpfCnpj,
@@ -41,12 +43,20 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
   })
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const {
+    containerRef,
+    erros,
+    validar: validarCampos,
+    limparErro,
+  } = useValidacaoFormulario()
 
   function alterar(campo, valor) {
+    limparErro(campo)
     setFormulario((atual) => ({ ...atual, [campo]: valor }))
   }
 
   function alterarEndereco(campo, valor) {
+    limparErro(`endereco.${campo}`)
     setFormulario((atual) => ({
       ...atual,
       endereco: { ...atual.endereco, [campo]: valor },
@@ -56,17 +66,48 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
   function validar() {
     const documento = somenteDigitos(formulario.cpfCnpj)
 
-    if (formulario.nome.trim().length < 3) return 'Informe o nome do contribuinte.'
-    if (![11, 14].includes(documento.length)) return 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.'
-    if (somenteDigitos(formulario.telefone).length < 10) return 'Informe um telefone com DDD.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formulario.email.trim())) return 'Informe um e-mail válido.'
-    if (!formulario.endereco.logradouro.trim()) return 'Informe o logradouro do endereço.'
-    if (!formulario.endereco.numero.trim()) return 'Informe o número do endereço.'
-    if (!formulario.endereco.bairro.trim()) return 'Informe o bairro do endereço.'
-    if (!formulario.endereco.cidade.trim()) return 'Informe a cidade do endereço.'
-    if (formulario.endereco.estado.trim().length !== 2) return 'Informe a UF com 2 caracteres.'
-    if (somenteDigitos(formulario.endereco.cep).length !== 8) return 'Informe um CEP com 8 dígitos.'
-    return ''
+    return validarCampos([
+      formulario.nome.trim().length < 3 && {
+        campo: 'nome',
+        mensagem: 'Informe o nome do contribuinte',
+      },
+      ![11, 14].includes(documento.length) && {
+        campo: 'cpfCnpj',
+        mensagem: 'Informe um CPF ou CNPJ válido',
+      },
+      somenteDigitos(formulario.telefone).length < 10 && {
+        campo: 'telefone',
+        mensagem: 'Informe o telefone com DDD',
+      },
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formulario.email.trim()) && {
+        campo: 'email',
+        mensagem: 'Informe um e-mail válido',
+      },
+      !formulario.endereco.logradouro.trim() && {
+        campo: 'endereco.logradouro',
+        mensagem: 'Informe o logradouro',
+      },
+      !formulario.endereco.numero.trim() && {
+        campo: 'endereco.numero',
+        mensagem: 'Informe o número',
+      },
+      !formulario.endereco.bairro.trim() && {
+        campo: 'endereco.bairro',
+        mensagem: 'Informe o bairro',
+      },
+      !formulario.endereco.cidade.trim() && {
+        campo: 'endereco.cidade',
+        mensagem: 'Informe a cidade',
+      },
+      formulario.endereco.estado.trim().length !== 2 && {
+        campo: 'endereco.estado',
+        mensagem: 'Informe a UF com 2 letras',
+      },
+      somenteDigitos(formulario.endereco.cep).length !== 8 && {
+        campo: 'endereco.cep',
+        mensagem: 'Informe um CEP com 8 dígitos',
+      },
+    ])
   }
 
   async function aoEnviar(evento) {
@@ -121,12 +162,13 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
         </div>
       )}
 
-      <form className="formulario" onSubmit={aoEnviar}>
+      <form className="formulario" onSubmit={aoEnviar} ref={containerRef} noValidate>
         <div className="formulario__grade">
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Nome / Razão social *</span>
             <input
-              className="campo"
+              className={`campo${erros.nome ? ' campo--invalido' : ''}`}
+              data-campo="nome"
               type="text"
               value={formulario.nome}
               onChange={(evento) => alterar('nome', evento.target.value)}
@@ -134,12 +176,14 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
               maxLength={150}
               autoFocus
             />
+            <ErroCampo mensagem={erros.nome} />
           </label>
 
           <label className="grupo-campo">
             <span className="rotulo">CPF / CNPJ *</span>
             <input
-              className="campo"
+              className={`campo${erros.cpfCnpj ? ' campo--invalido' : ''}`}
+              data-campo="cpfCnpj"
               type="text"
               inputMode="numeric"
               value={formulario.cpfCnpj}
@@ -147,12 +191,14 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
               placeholder="000.000.000-00"
               maxLength={18}
             />
+            <ErroCampo mensagem={erros.cpfCnpj} />
           </label>
 
           <label className="grupo-campo">
             <span className="rotulo">Telefone *</span>
             <input
-              className="campo"
+              className={`campo${erros.telefone ? ' campo--invalido' : ''}`}
+              data-campo="telefone"
               type="tel"
               inputMode="numeric"
               value={formulario.telefone}
@@ -160,18 +206,21 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
               placeholder="(75) 99999-9999"
               maxLength={15}
             />
+            <ErroCampo mensagem={erros.telefone} />
           </label>
 
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">E-mail *</span>
             <input
-              className="campo"
+              className={`campo${erros.email ? ' campo--invalido' : ''}`}
+              data-campo="email"
               type="email"
               value={formulario.email}
               onChange={(evento) => alterar('email', evento.target.value)}
               placeholder="contribuinte@email.com"
               maxLength={150}
             />
+            <ErroCampo mensagem={erros.email} />
           </label>
         </div>
 
@@ -181,7 +230,8 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
             <label className="grupo-campo">
               <span className="rotulo">CEP *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.cep'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.cep"
                 type="text"
                 inputMode="numeric"
                 value={formulario.endereco.cep}
@@ -189,28 +239,33 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
                 placeholder="00000-000"
                 maxLength={9}
               />
+              <ErroCampo mensagem={erros['endereco.cep']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Logradouro *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.logradouro'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.logradouro"
                 type="text"
                 value={formulario.endereco.logradouro}
                 onChange={(evento) => alterarEndereco('logradouro', evento.target.value)}
                 placeholder="Rua, avenida..."
               />
+              <ErroCampo mensagem={erros['endereco.logradouro']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Número *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.numero'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.numero"
                 type="text"
                 value={formulario.endereco.numero}
                 onChange={(evento) => alterarEndereco('numero', evento.target.value)}
                 placeholder="ex.: 45"
               />
+              <ErroCampo mensagem={erros['endereco.numero']} />
             </label>
 
             <label className="grupo-campo">
@@ -227,29 +282,34 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
             <label className="grupo-campo">
               <span className="rotulo">Bairro *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.bairro'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.bairro"
                 type="text"
                 value={formulario.endereco.bairro}
                 onChange={(evento) => alterarEndereco('bairro', evento.target.value)}
                 placeholder="ex.: Centro"
               />
+              <ErroCampo mensagem={erros['endereco.bairro']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">Cidade *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.cidade'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.cidade"
                 type="text"
                 value={formulario.endereco.cidade}
                 onChange={(evento) => alterarEndereco('cidade', evento.target.value)}
                 placeholder="Central"
               />
+              <ErroCampo mensagem={erros['endereco.cidade']} />
             </label>
 
             <label className="grupo-campo">
               <span className="rotulo">UF *</span>
               <input
-                className="campo"
+                className={`campo${erros['endereco.estado'] ? ' campo--invalido' : ''}`}
+                data-campo="endereco.estado"
                 type="text"
                 value={formulario.endereco.estado}
                 onChange={(evento) =>
@@ -258,6 +318,7 @@ export function ModalContribuinte({ contribuinte, aoFechar, aoSalvar }) {
                 placeholder="BA"
                 maxLength={2}
               />
+              <ErroCampo mensagem={erros['endereco.estado']} />
             </label>
           </div>
         </div>

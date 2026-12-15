@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { ErroCampo } from '../../../infrastructure/components/erro-campo.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
+import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-validacao-formulario.js'
 import {
   arredondar,
   calcularValorImposto,
@@ -21,6 +23,12 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
   const [cotaUnica, setCotaUnica] = useState(false)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const {
+    containerRef,
+    erros,
+    validar: validarCampos,
+    limparErro,
+  } = useValidacaoFormulario()
 
   const impostosDoAno = impostos.filter(
     (imposto) => Number(imposto.anoExercicio) === Number(formulario.ano),
@@ -44,10 +52,13 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
     !cotaUnica && quantidadeParcelas > 1 && valorEstimado > 0 && valorParcela < PARCELA_MINIMA
 
   function alterar(campo, valor) {
+    limparErro(campo)
     setFormulario((atual) => ({ ...atual, [campo]: valor }))
   }
 
   function alterarAno(valor) {
+    limparErro('ano')
+    limparErro('impostoId')
     setFormulario((atual) => {
       const impostoAtual = impostos.find(
         (imposto) => String(imposto.id) === String(atual.impostoId),
@@ -59,6 +70,7 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
   }
 
   function alterarCotaUnica(marcada) {
+    limparErro('quantidadeParcelas')
     setCotaUnica(marcada)
     if (marcada) alterar('quantidadeParcelas', 1)
   }
@@ -70,26 +82,31 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
     const parcelas = cotaUnica ? 1 : Number(formulario.quantidadeParcelas)
     const ano = Number(formulario.ano)
 
-    if (!Number.isInteger(ano) || ano < 2000) {
-      setErro('Informe um ano de exercício válido.')
-      return
-    }
-    if (!formulario.imovelId) {
-      setErro('Selecione um imóvel ativo.')
-      return
-    }
-    if (!formulario.impostoId) {
-      setErro('Selecione um imposto ativo do exercício informado.')
-      return
-    }
-    if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 12) {
-      setErro('A quantidade de parcelas deve ser entre 1 e 12.')
-      return
-    }
-    if (parcelaAbaixoDoMinimo) {
-      setErro(
-        `A parcela de ${formatarMoeda(valorParcela)} está abaixo do mínimo de ${formatarMoeda(PARCELA_MINIMA)}.`,
-      )
+    const mensagemValidacao = validarCampos([
+      (!Number.isInteger(ano) || ano < 2000) && {
+        campo: 'ano',
+        mensagem: 'Informe um ano válido',
+      },
+      !formulario.imovelId && {
+        campo: 'imovelId',
+        mensagem: 'Selecione um imóvel',
+      },
+      !formulario.impostoId && {
+        campo: 'impostoId',
+        mensagem: 'Selecione um imposto do exercício',
+      },
+      (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 12) && {
+        campo: 'quantidadeParcelas',
+        mensagem: 'Use de 1 a 12 parcelas',
+      },
+      parcelaAbaixoDoMinimo && {
+        campo: 'quantidadeParcelas',
+        mensagem: `Parcela abaixo do mínimo de ${formatarMoeda(PARCELA_MINIMA)}`,
+      },
+    ])
+
+    if (mensagemValidacao) {
+      setErro(mensagemValidacao)
       return
     }
 
@@ -130,12 +147,13 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
         </div>
       )}
 
-      <form className="formulario" onSubmit={aoEnviar}>
+      <form className="formulario" onSubmit={aoEnviar} ref={containerRef} noValidate>
         <div className="formulario__grade">
           <label className="grupo-campo">
             <span className="rotulo">Exercício (ano) *</span>
             <input
-              className="campo"
+              className={`campo${erros.ano ? ' campo--invalido' : ''}`}
+              data-campo="ano"
               type="number"
               min="2000"
               step="1"
@@ -143,6 +161,7 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
               disabled={editando}
               onChange={(evento) => alterarAno(evento.target.value)}
             />
+            <ErroCampo mensagem={erros.ano} />
             {editando && (
               <span className="formulario__dica">
                 O exercício não pode ser alterado depois do lançamento.
@@ -153,7 +172,8 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
           <label className="grupo-campo">
             <span className="rotulo">Quantidade de parcelas *</span>
             <input
-              className="campo"
+              className={`campo${erros.quantidadeParcelas ? ' campo--invalido' : ''}`}
+              data-campo="quantidadeParcelas"
               type="number"
               min="1"
               max="12"
@@ -162,12 +182,14 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
               disabled={cotaUnica}
               onChange={(evento) => alterar('quantidadeParcelas', evento.target.value)}
             />
+            <ErroCampo mensagem={erros.quantidadeParcelas} />
           </label>
 
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Imóvel ativo *</span>
             <select
-              className="campo"
+              className={`campo${erros.imovelId ? ' campo--invalido' : ''}`}
+              data-campo="imovelId"
               value={formulario.imovelId}
               onChange={(evento) => alterar('imovelId', evento.target.value)}
             >
@@ -178,6 +200,7 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
                 </option>
               ))}
             </select>
+            <ErroCampo mensagem={erros.imovelId} />
             {imoveis.length === 0 && (
               <span className="formulario__dica">Nenhum imóvel ativo disponível.</span>
             )}
@@ -186,7 +209,8 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
           <label className="grupo-campo formulario__campo--largo">
             <span className="rotulo">Imposto ativo do exercício *</span>
             <select
-              className="campo"
+              className={`campo${erros.impostoId ? ' campo--invalido' : ''}`}
+              data-campo="impostoId"
               value={formulario.impostoId}
               onChange={(evento) => alterar('impostoId', evento.target.value)}
             >
@@ -197,6 +221,7 @@ export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSal
                 </option>
               ))}
             </select>
+            <ErroCampo mensagem={erros.impostoId} />
             {impostosDoAno.length === 0 && (
               <span className="formulario__dica">
                 Nenhum imposto ativo cadastrado para o exercício {formulario.ano}.

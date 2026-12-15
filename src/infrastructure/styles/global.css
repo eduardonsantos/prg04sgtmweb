@@ -213,6 +213,25 @@ svg {
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
 }
 
+.campo--invalido {
+  border-color: var(--color-danger);
+  background: rgba(220, 38, 38, 0.04);
+}
+
+.campo--invalido:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.campo-erro {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-danger);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .campo--compacto {
   width: auto;
   padding: 0.36rem 0.5rem;
@@ -462,13 +481,19 @@ svg {
 }
 
 .formulario__acoes {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.35rem;
   padding-top: 0.9rem;
+  padding-bottom: 0.35rem;
   border-top: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  box-shadow: 0 -8px 12px -10px rgba(15, 23, 42, 0.25);
 }
 
 @media (max-width: 640px) {
