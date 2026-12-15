@@ -19,9 +19,6 @@ import {
 import { obterValorAtualizado } from '../services/boleto-service.js'
 import '../styles/dam.css'
 
-const MENSAGEM_PDF_BAIXADO =
-  'PDF gerado e baixado! Anexe o arquivo na conversa do WhatsApp aberta.'
-
 function formatarEndereco(endereco) {
   if (!endereco) return 'Não informado'
 
@@ -41,35 +38,6 @@ function boletoBloqueado(boleto) {
     ['CANCELADO', 'ESTORNADO'].includes(boleto.status) ||
     boleto.estornado === true
   )
-}
-
-function abrirEmNovaAba(url) {
-  const link = document.createElement('a')
-  link.href = url
-  link.target = '_blank'
-  link.rel = 'noopener noreferrer'
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-}
-
-function suportaCompartilharArquivo(arquivo) {
-  try {
-    return Boolean(
-      arquivo &&
-        typeof navigator !== 'undefined' &&
-        typeof navigator.share === 'function' &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [arquivo] }),
-    )
-  } catch {
-    return false
-  }
-}
-
-function arquivoPdfDeTeste() {
-  if (typeof File === 'undefined') return null
-  return new File([''], 'documento.pdf', { type: 'application/pdf' })
 }
 
 function GuiaDAM({
@@ -313,7 +281,6 @@ export function ModalDAM({
   const [pixQrCodes, setPixQrCodes] = useState({})
   const [copiado, setCopiado] = useState('')
   const [erroCopia, setErroCopia] = useState('')
-  const [aviso, setAviso] = useState('')
   const [erroAcao, setErroAcao] = useState('')
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const [emitidoEm] = useState(() => new Date())
@@ -447,6 +414,9 @@ export function ModalDAM({
     contribuinte?.telefone || imovel?.telefone || boleto.contribuinteTelefone || ''
   const inscricao =
     imovel?.inscricaoImobiliaria || lancamento?.imovelInscricao || boleto.inscricaoImobiliaria
+  const nomeImposto = lancamento?.impostoDescricao || boleto.impostoDescricao || 'IPTU'
+  const exercicio =
+    lancamento?.ano || boleto.ano || Number(String(boleto.dataVencimento || '').slice(0, 4)) || '—'
   const inscricaoArquivo = somenteDigitos(inscricao) || 'imovel'
   const nomeArquivo =
     visao === 'carne' && temCarne
@@ -458,37 +428,78 @@ export function ModalDAM({
   }
 
   function mensagemParcelaUnica() {
+    const numeroParcela = boleto.numeroParcela
+      ? `${boleto.numeroParcela}/${totalParcelas}`
+      : 'Única'
+
     return [
-      'DAM - Prefeitura Municipal de Central - BA',
-      `Contribuinte: ${nomeContribuinte}`,
-      `Inscrição: ${inscricao || 'Não informada'}`,
-      `Parcela: ${boleto.numeroParcela ? `${boleto.numeroParcela}/${totalParcelas}` : 'Única'}`,
-      `Vencimento: ${formatarData(boleto.dataVencimento)}`,
-      `Valor atualizado: ${formatarMoeda(valorDoBoleto(boleto))}`,
-      `Linha digitável: ${boleto.numeroCodigoBarras || 'Não informada'}`,
-      `PIX Copia e Cola: ${pixPorBoleto[boleto.id] || 'Não informado'}`,
+      '*PREFEITURA MUNICIPAL DE CENTRAL - BA*',
+      '*SGTM — Documento de Arrecadação Municipal (DAM)*',
+      '----------------------------------------',
+      `*Contribuinte:* ${nomeContribuinte}`,
+      `*Inscrição Imobiliária:* ${inscricao || 'Não informada'}`,
+      `*Tributo / Exercício:* ${nomeImposto} (${exercicio})`,
+      `*Parcela:* ${numeroParcela}`,
+      `*Vencimento:* ${formatarData(boleto.dataVencimento)}`,
+      `*Valor Atualizado:* ${formatarMoeda(valorDoBoleto(boleto))}`,
+      `*Situação:* ${boleto.status || '—'}`,
+      '----------------------------------------',
+      '',
+      '*PIX COPIA E COLA:*',
+      '',
+      pixPorBoleto[boleto.id] || 'Não informado',
+      '',
+      '*LINHA DIGITÁVEL:*',
+      boleto.numeroCodigoBarras || 'Não informada',
+      '----------------------------------------',
+      '_Toque em "Copiar código Pix" abaixo para pagar pelo aplicativo do seu banco._',
     ].join('\n')
   }
 
   function mensagemCarne() {
     const total = guias.reduce((soma, item) => soma + valorDoBoleto(item), 0)
+    const proximaEmAberto = guias.find(
+      (item) => !boletoBloqueado(item) && ['PENDENTE', 'VENCIDO'].includes(item.status),
+    )
 
-    return [
-      'DAM - Prefeitura Municipal de Central - BA',
-      `Contribuinte: ${nomeContribuinte}`,
-      `Inscrição: ${inscricao || 'Não informada'}`,
-      `Carnê completo: ${guias.length} parcelas`,
-      `Valor total: ${formatarMoeda(total)}`,
+    const linhas = [
+      '*PREFEITURA MUNICIPAL DE CENTRAL - BA*',
+      `*SGTM — Carnê Digital de IPTU (${exercicio})*`,
+      '----------------------------------------',
+      `*Contribuinte:* ${nomeContribuinte}`,
+      `*Inscrição Imobiliária:* ${inscricao || 'Não informada'}`,
+      `*Total de Parcelas:* ${guias.length}`,
+      `*Valor Total do Lançamento:* ${formatarMoeda(total)}`,
+      '========================================',
       '',
-      'Parcelas:',
+      '*CRONOGRAMA DE PARCELAS:*',
       ...guias.map((item) => {
         const numero = item.numeroParcela ?? 'única'
-        const status = item.status || '—'
-        return `Parcela ${numero} · Vencimento ${formatarData(
+        return `• *Parcela ${numero}/${guias.length}* — Venc.: ${formatarData(
           item.dataVencimento,
-        )} · ${formatarMoeda(valorDoBoleto(item))} · ${status}`
+        )} — ${formatarMoeda(valorDoBoleto(item))} — *${item.status || '—'}*`
       }),
-    ].join('\n')
+      '----------------------------------------',
+      '',
+    ]
+
+    if (proximaEmAberto) {
+      linhas.push(
+        `*PIX DA PRÓXIMA PARCELA EM ABERTO (Parcela ${
+          proximaEmAberto.numeroParcela ?? 'única'
+        }/${guias.length} — Venc. ${formatarData(proximaEmAberto.dataVencimento)}):*`,
+        '',
+        pixPorBoleto[proximaEmAberto.id] || 'Não informado',
+        '',
+        '_Toque em "Copiar código Pix" abaixo para pagar pelo aplicativo do seu banco._',
+      )
+    } else {
+      linhas.push(
+        '*Situação do Carnê:* Todas as parcelas deste exercício já foram quitadas.',
+      )
+    }
+
+    return linhas.join('\n')
   }
 
   function mensagemAtual() {
@@ -552,7 +563,6 @@ export function ModalDAM({
 
   async function baixarPdf() {
     setGerandoPdf(true)
-    setAviso('')
     setErroAcao('')
 
     try {
@@ -565,54 +575,20 @@ export function ModalDAM({
     }
   }
 
-  async function enviarWhatsApp() {
-    setGerandoPdf(true)
-    setAviso('')
+  function enviarWhatsApp() {
     setErroAcao('')
 
     const mensagem = mensagemAtual()
     const telefone = somenteDigitos(telefoneContribuinte)
-    const destino = telefone ? `55${telefone}` : ''
-    const enderecoWhatsApp = `https://wa.me/${destino}?text=${encodeURIComponent(mensagem)}`
-    const compartilhamentoNativo = suportaCompartilharArquivo(arquivoPdfDeTeste())
-    let janelaWhatsApp = null
+    const url = telefone
+      ? `https://wa.me/55${telefone}?text=${encodeURIComponent(mensagem)}`
+      : `https://wa.me/?text=${encodeURIComponent(mensagem)}`
 
-    if (!compartilhamentoNativo) {
-      janelaWhatsApp = window.open(enderecoWhatsApp, '_blank')
-      try {
-        if (janelaWhatsApp) janelaWhatsApp.opener = null
-      } catch {
-        // Alguns navegadores bloqueiam a alteração do opener em janelas externas.
-      }
-    }
-
-    try {
-      const pdf = await gerarPdf()
-      const blob = pdf.output('blob')
-      const arquivo = new File([blob], nomeArquivo, { type: 'application/pdf' })
-
-      if (suportaCompartilharArquivo(arquivo)) {
-        if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close()
-        try {
-          await navigator.share({
-            files: [arquivo],
-            title: 'DAM - Prefeitura de Central-BA',
-            text: mensagem,
-          })
-          return
-        } catch (error) {
-          if (error?.name === 'AbortError') return
-        }
-      }
-
-      pdf.save(nomeArquivo)
-      setAviso(MENSAGEM_PDF_BAIXADO)
-      if (!janelaWhatsApp || janelaWhatsApp.closed) abrirEmNovaAba(enderecoWhatsApp)
-    } catch (error) {
-      if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close()
-      setErroAcao(error.message || 'Não foi possível gerar o PDF. Tente novamente.')
-    } finally {
-      setGerandoPdf(false)
+    const janela = window.open(url, '_blank', 'noopener,noreferrer')
+    if (!janela) {
+      setErroAcao(
+        'Não foi possível abrir o WhatsApp. Permita pop-ups neste site e tente novamente.',
+      )
     }
   }
 
@@ -638,10 +614,10 @@ export function ModalDAM({
             type="button"
             className="botao botao--secundario"
             onClick={enviarWhatsApp}
-            disabled={bloqueado || gerandoPdf || carregandoValores}
+            disabled={bloqueado || carregandoValores}
           >
             <Icone nome="telefone" tamanho={16} />
-            {gerandoPdf ? 'Gerando PDF...' : 'Enviar via WhatsApp'}
+            Enviar via WhatsApp
           </button>
           <button
             type="button"
@@ -673,7 +649,6 @@ export function ModalDAM({
             className={`dam-visao__aba ${visao === 'parcela' ? 'dam-visao__aba--ativa' : ''}`}
             onClick={() => {
               setVisao('parcela')
-              setAviso('')
               setErroAcao('')
             }}
           >
@@ -687,7 +662,6 @@ export function ModalDAM({
             className={`dam-visao__aba ${visao === 'carne' ? 'dam-visao__aba--ativa' : ''}`}
             onClick={() => {
               setVisao('carne')
-              setAviso('')
               setErroAcao('')
             }}
           >
@@ -697,18 +671,11 @@ export function ModalDAM({
         </div>
       )}
 
-      {(aviso || erroAcao) && (
+      {erroAcao && (
         <div className="dam-avisos">
-          {aviso && (
-            <p className="dam-aviso dam-aviso--sucesso" role="status">
-              {aviso}
-            </p>
-          )}
-          {erroAcao && (
-            <p className="dam-aviso dam-aviso--erro" role="alert">
-              {erroAcao}
-            </p>
-          )}
+          <p className="dam-aviso dam-aviso--erro" role="alert">
+            {erroAcao}
+          </p>
         </div>
       )}
 

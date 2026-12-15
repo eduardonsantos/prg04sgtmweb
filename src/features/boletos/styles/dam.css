@@ -92,12 +92,6 @@
   line-height: 1.4;
 }
 
-.dam-aviso--sucesso {
-  border: 1px solid #86EFAC;
-  background: #F0FDF4;
-  color: #166534;
-}
-
 .dam-aviso--erro {
   border: 1px solid #FCA5A5;
   background: #FEF2F2;
