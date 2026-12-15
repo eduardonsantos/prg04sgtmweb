@@ -7,7 +7,10 @@ import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
+import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
+import { listarImoveis } from '../../imoveis/services/imovel-service.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
+import { ModalDAM } from '../components/modal-dam.jsx'
 import { ModalPagamentoBoleto } from '../components/modal-pagamento-boleto.jsx'
 import {
   alterarStatusBoleto as alterarStatusBoletoApi,
@@ -24,6 +27,8 @@ export function ConsultarBoletos() {
 
   const [boletos, setBoletos] = useState([])
   const [lancamentos, setLancamentos] = useState([])
+  const [imoveis, setImoveis] = useState([])
+  const [contribuintes, setContribuintes] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
@@ -32,31 +37,45 @@ export function ConsultarBoletos() {
   const [somentePendentes, setSomentePendentes] = useState(false)
   const [idsPendentes, setIdsPendentes] = useState(new Set())
   const [boletoPagamento, setBoletoPagamento] = useState(null)
+  const [boletoDAM, setBoletoDAM] = useState(null)
   const [codigoCopiado, setCodigoCopiado] = useState(null)
   const [versao, setVersao] = useState(0)
 
   useEffect(() => {
     let ativo = true
 
-    Promise.allSettled([listarBoletos(), listarLancamentos()]).then(
-      ([resultadoBoletos, resultadoLancamentos]) => {
-        if (!ativo) return
+    Promise.allSettled([
+      listarBoletos(),
+      listarLancamentos(),
+      listarImoveis(),
+      listarContribuintes(),
+    ]).then(([resultadoBoletos, resultadoLancamentos, resultadoImoveis, resultadoContribuintes]) => {
+      if (!ativo) return
 
-        if (resultadoBoletos.status === 'fulfilled') {
-          setBoletos(Array.isArray(resultadoBoletos.value) ? resultadoBoletos.value : [])
-        } else {
-          setErro(resultadoBoletos.reason?.message || 'Não foi possível carregar os boletos.')
-        }
+      if (resultadoBoletos.status === 'fulfilled') {
+        setBoletos(Array.isArray(resultadoBoletos.value) ? resultadoBoletos.value : [])
+      } else {
+        setErro(resultadoBoletos.reason?.message || 'Não foi possível carregar os boletos.')
+      }
 
-        if (resultadoLancamentos.status === 'fulfilled') {
-          setLancamentos(
-            Array.isArray(resultadoLancamentos.value) ? resultadoLancamentos.value : [],
-          )
-        }
+      if (resultadoLancamentos.status === 'fulfilled') {
+        setLancamentos(
+          Array.isArray(resultadoLancamentos.value) ? resultadoLancamentos.value : [],
+        )
+      }
 
-        setCarregando(false)
-      },
-    )
+      if (resultadoImoveis.status === 'fulfilled') {
+        setImoveis(Array.isArray(resultadoImoveis.value) ? resultadoImoveis.value : [])
+      }
+
+      if (resultadoContribuintes.status === 'fulfilled') {
+        setContribuintes(
+          Array.isArray(resultadoContribuintes.value) ? resultadoContribuintes.value : [],
+        )
+      }
+
+      setCarregando(false)
+    })
 
     return () => {
       ativo = false
@@ -70,6 +89,23 @@ export function ConsultarBoletos() {
     })
     return mapa
   }, [lancamentos])
+
+  const dadosDAM = useMemo(() => {
+    if (!boletoDAM) return null
+
+    const lancamento =
+      lancamentos.find((item) => String(item.id) === String(boletoDAM.lancamentoId)) || null
+    const imovel =
+      imoveis.find((item) => String(item.id) === String(lancamento?.imovelId)) || null
+    const contribuinte =
+      contribuintes.find(
+        (item) =>
+          String(item.id) ===
+          String(imovel?.contribuinteId ?? lancamento?.contribuinteId),
+      ) || null
+
+    return { boleto: boletoDAM, lancamento, imovel, contribuinte }
+  }, [boletoDAM, contribuintes, imoveis, lancamentos])
 
   function inscricaoDoBoleto(boleto) {
     return inscricaoPorLancamento.get(String(boleto.lancamentoId)) || '—'
@@ -309,6 +345,16 @@ export function ConsultarBoletos() {
             iconeVazio="boletos"
             tituloCard={(boleto) => `#${boleto.id} · ${inscricaoDoBoleto(boleto)}`}
             acoes={(boleto) => [
+              {
+                rotulo: 'Emitir DAM',
+                icone: 'documento',
+                variante: 'secundario',
+                ocultar:
+                  boleto.ativo === false ||
+                  boleto.status === 'ESTORNADO' ||
+                  boleto.estornado === true,
+                onClick: () => setBoletoDAM(boleto),
+              },
               ...(boleto.status === 'PENDENTE' || boleto.status === 'VENCIDO'
                 ? [
                     {
@@ -341,6 +387,17 @@ export function ConsultarBoletos() {
         }
         aviso="Código de barras com 44 dígitos. O atalho Pendentes/vencidos inclui também os boletos vencidos já listados."
       />
+
+      {dadosDAM && (
+        <ModalDAM
+          key={dadosDAM.boleto.id}
+          boleto={dadosDAM.boleto}
+          lancamento={dadosDAM.lancamento}
+          imovel={dadosDAM.imovel}
+          contribuinte={dadosDAM.contribuinte}
+          aoFechar={() => setBoletoDAM(null)}
+        />
+      )}
 
       {boletoPagamento && (
         <ModalPagamentoBoleto
