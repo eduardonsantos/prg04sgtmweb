@@ -408,6 +408,16 @@
     display: none !important;
   }
 
+  .dam-pix {
+    break-inside: avoid;
+  }
+
+  .dam-pix__qr {
+    display: block !important;
+    width: 32mm;
+    height: 32mm;
+  }
+
   .dam-pix__codigo {
     max-height: none;
     overflow: visible;

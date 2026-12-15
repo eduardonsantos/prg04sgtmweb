@@ -60,6 +60,7 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
       margin: 1,
       width: 240,
       errorCorrectionLevel: 'M',
+      type: 'image/png',
     })
       .then((url) => {
         if (ativo) setPixQrCode(url)
@@ -314,7 +315,13 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
               <h2>PIX</h2>
               <div className="dam-pix__conteudo">
                 {pixQrCode ? (
-                  <img className="dam-pix__qr" src={pixQrCode} alt="QR Code para pagamento PIX" />
+                  <img
+                    className="dam-pix__qr"
+                    src={pixQrCode}
+                    alt="QR Code para pagamento PIX"
+                    width={240}
+                    height={240}
+                  />
                 ) : (
                   <div className="dam-pix__qr-vazio">QR Code indisponível</div>
                 )}
