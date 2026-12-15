@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
@@ -216,6 +217,7 @@ export function GerenciarLancamentos() {
         icone="lancamentos"
         trilha={['Início', 'Tributação', 'Lançamentos']}
         resumo={resumoLancamentos}
+        avisoRegistros={descreverTotalRegistros(lancamentos)}
         acaoCabecalho={
           podeGerenciar ? (
             <button

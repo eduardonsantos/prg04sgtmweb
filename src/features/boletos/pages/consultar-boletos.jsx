@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
@@ -161,6 +162,7 @@ export function ConsultarBoletos() {
             .filter((boleto) => ['PENDENTE', 'VENCIDO'].includes(boleto.status))
             .reduce((soma, boleto) => soma + (Number(boleto.valorBoleto) || 0), 0),
         )}`}
+        avisoRegistros={descreverTotalRegistros(boletos)}
         acaoCabecalho={null}
         ferramentas={
           <>

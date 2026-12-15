@@ -18,6 +18,7 @@ export function PaginaModulo({
   filtros = [],
   placeholderBusca,
   aviso,
+  avisoRegistros,
   alerta,
   resumo,
   aoNovo,
@@ -181,6 +182,13 @@ export function PaginaModulo({
           </>
         )}
       </div>
+
+      {avisoRegistros && (
+        <p className="modulo__aviso-registros">
+          <Icone nome="info" tamanho={13} />
+          <span>{avisoRegistros}</span>
+        </p>
+      )}
 
       {conteudo ?? (
         <div className="modulo__tabela-wrapper">

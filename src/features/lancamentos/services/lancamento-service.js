@@ -1,5 +1,5 @@
 import { clienteHttp } from '../../../infrastructure/api/cliente-http.js'
-import { extrairLista } from '../../../infrastructure/api/resposta-api.js'
+import { extrairLista, parametrosListagem } from '../../../infrastructure/api/resposta-api.js'
 import { comFallbackDemonstracao } from '../../../infrastructure/demonstracao/apoio-demonstracao.js'
 import { bancoDemonstracao } from '../../../infrastructure/demonstracao/banco-demonstracao.js'
 import { gerarCodigoBarras } from '../../../infrastructure/utils/codigo-barras.js'
@@ -18,7 +18,10 @@ const PARCELA_MINIMA = 30
 
 export function listarLancamentos() {
   return comFallbackDemonstracao(
-    async () => extrairLista(await clienteHttp.get(`${RECURSO}/findall`)),
+    async () =>
+      extrairLista(
+        await clienteHttp.get(`${RECURSO}/findall${parametrosListagem('dataLancamento,desc')}`),
+      ),
     () => bancoDemonstracao.lancamentos.listar(),
   )
 }

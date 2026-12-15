@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
@@ -114,6 +115,7 @@ export function GerenciarContribuintes() {
         icone="contribuintes"
         trilha={['Início', 'Cadastros', 'Contribuintes']}
         resumo={`Registros: ${contribuintesFiltrados.length} | Ativos: ${contribuintesFiltrados.filter((contribuinte) => contribuinte.ativo !== false).length}`}
+        avisoRegistros={descreverTotalRegistros(contribuintes)}
         acaoCabecalho={
           <button
             type="button"

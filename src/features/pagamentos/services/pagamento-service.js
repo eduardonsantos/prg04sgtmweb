@@ -1,5 +1,5 @@
 import { clienteHttp } from '../../../infrastructure/api/cliente-http.js'
-import { extrairLista } from '../../../infrastructure/api/resposta-api.js'
+import { extrairLista, parametrosListagem } from '../../../infrastructure/api/resposta-api.js'
 import { lerSessaoLocal } from '../../../infrastructure/auth/sessao-local.js'
 import { comFallbackDemonstracao } from '../../../infrastructure/demonstracao/apoio-demonstracao.js'
 import { bancoDemonstracao } from '../../../infrastructure/demonstracao/banco-demonstracao.js'
@@ -15,7 +15,10 @@ const MEIOS_PAGAMENTO = ['PIX', 'BOLETO', 'DINHEIRO', 'CARTAO', 'TRANSFERENCIA',
 
 export function listarPagamentos() {
   return comFallbackDemonstracao(
-    async () => extrairLista(await clienteHttp.get(`${RECURSO}/findall`)),
+    async () =>
+      extrairLista(
+        await clienteHttp.get(`${RECURSO}/findall${parametrosListagem('dataPagamento,desc')}`),
+      ),
     () => bancoDemonstracao.pagamentos.listar(),
   )
 }
