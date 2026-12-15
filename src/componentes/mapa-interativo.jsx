@@ -11,9 +11,20 @@ const ZOOM_MAXIMO_MAPA = 19
 const TILE_TRANSPARENTE =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
+const URL_ROTULOS =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
+
+const OPCOES_ROTULOS = {
+  attribution: 'Rótulos &copy; Esri',
+  maxNativeZoom: 19,
+  maxZoom: ZOOM_MAXIMO_MAPA,
+  errorTileUrl: TILE_TRANSPARENTE,
+  pane: 'rotulos',
+}
+
 const CAMADAS_TILE = {
   ruas: {
-    rotulo: 'Mapa de Ruas',
+    rotulo: 'Ruas',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     opcoes: {
       attribution: '&copy; OpenStreetMap',
@@ -31,6 +42,18 @@ const CAMADAS_TILE = {
       maxZoom: ZOOM_MAXIMO_MAPA,
       errorTileUrl: TILE_TRANSPARENTE,
     },
+    comRotulos: true,
+  },
+  sateliteNitido: {
+    rotulo: 'Satélite nítido',
+    url: 'https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    opcoes: {
+      attribution: '&copy; Esri',
+      maxNativeZoom: 17,
+      maxZoom: ZOOM_MAXIMO_MAPA,
+      errorTileUrl: TILE_TRANSPARENTE,
+    },
+    comRotulos: true,
   },
 }
 
@@ -88,13 +111,14 @@ export function MapaInterativo({
   const containerRef = useRef(null)
   const mapaRef = useRef(null)
   const camadaTileRef = useRef(null)
+  const camadaRotulosRef = useRef(null)
   const camadaMarcadoresRef = useRef(null)
   const aoSelecionarPosicaoRef = useRef(aoSelecionarPosicao)
   const aoClicarMarcadorRef = useRef(aoClicarMarcador)
   const modoSelecaoRef = useRef(modoSelecao)
 
   const [camadaAtiva, setCamadaAtiva] = useState(
-    camadaInicial === 'satelite' ? 'satelite' : 'ruas',
+    CAMADAS_TILE[camadaInicial] ? camadaInicial : 'ruas',
   )
 
   useEffect(() => {
@@ -126,6 +150,12 @@ export function MapaInterativo({
       maxZoom: ZOOM_MAXIMO_MAPA,
       scrollWheelZoom: true,
     })
+
+    // Painel próprio para os rótulos ficarem acima da imagem e abaixo dos pinos.
+    mapa.createPane('rotulos')
+    const painelRotulos = mapa.getPane('rotulos')
+    painelRotulos.style.zIndex = 350
+    painelRotulos.style.pointerEvents = 'none'
 
     const grupoMarcadores = L.layerGroup().addTo(mapa)
     mapaRef.current = mapa
@@ -176,6 +206,7 @@ export function MapaInterativo({
       mapa.remove()
       mapaRef.current = null
       camadaTileRef.current = null
+      camadaRotulosRef.current = null
       camadaMarcadoresRef.current = null
     }
     // Inicializa a instância do Leaflet apenas na montagem do componente.
@@ -189,11 +220,21 @@ export function MapaInterativo({
     if (camadaTileRef.current) {
       mapa.removeLayer(camadaTileRef.current)
     }
+    if (camadaRotulosRef.current) {
+      mapa.removeLayer(camadaRotulosRef.current)
+      camadaRotulosRef.current = null
+    }
 
     const configuracao = CAMADAS_TILE[camadaAtiva] || CAMADAS_TILE.ruas
     const novaCamada = L.tileLayer(configuracao.url, configuracao.opcoes)
     novaCamada.addTo(mapa)
     camadaTileRef.current = novaCamada
+
+    if (configuracao.comRotulos) {
+      const rotulos = L.tileLayer(URL_ROTULOS, OPCOES_ROTULOS)
+      rotulos.addTo(mapa)
+      camadaRotulosRef.current = rotulos
+    }
   }, [camadaAtiva])
 
   useEffect(() => {
@@ -267,22 +308,17 @@ export function MapaInterativo({
         role="group"
         aria-label="Camada do mapa"
       >
-        <button
-          type="button"
-          className={`mapa-interativo__camada${camadaAtiva === 'ruas' ? ' mapa-interativo__camada--ativo' : ''}`}
-          aria-pressed={camadaAtiva === 'ruas'}
-          onClick={() => setCamadaAtiva('ruas')}
-        >
-          Mapa de Ruas
-        </button>
-        <button
-          type="button"
-          className={`mapa-interativo__camada${camadaAtiva === 'satelite' ? ' mapa-interativo__camada--ativo' : ''}`}
-          aria-pressed={camadaAtiva === 'satelite'}
-          onClick={() => setCamadaAtiva('satelite')}
-        >
-          Satélite
-        </button>
+        {Object.entries(CAMADAS_TILE).map(([chave, camada]) => (
+          <button
+            key={chave}
+            type="button"
+            className={`mapa-interativo__camada${camadaAtiva === chave ? ' mapa-interativo__camada--ativo' : ''}`}
+            aria-pressed={camadaAtiva === chave}
+            onClick={() => setCamadaAtiva(chave)}
+          >
+            {camada.rotulo}
+          </button>
+        ))}
       </div>
     </div>
   )
