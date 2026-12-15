@@ -173,6 +173,13 @@
   color: var(--color-primary);
 }
 
+.login__esqueci {
+  justify-self: center;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .login__nota {
   display: flex;
   align-items: center;

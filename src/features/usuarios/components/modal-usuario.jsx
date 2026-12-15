@@ -154,7 +154,9 @@ export function ModalUsuario({ usuario, ehProprioUsuario = false, aoFechar, aoSa
           </label>
 
           <label className="grupo-campo formulario__campo--largo">
-            <span className="rotulo">Senha {editando ? '(opcional)' : '*'}</span>
+            <span className="rotulo">
+              {editando ? 'Nova senha (deixe em branco para manter a atual)' : 'Senha *'}
+            </span>
             <input
               className={`campo${erros.senha ? ' campo--invalido' : ''}`}
               data-campo="senha"

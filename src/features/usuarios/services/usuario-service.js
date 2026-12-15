@@ -12,7 +12,19 @@ export function criarUsuario(dados) {
 }
 
 export function atualizarUsuario(dados) {
-  return clienteHttp.put(`${RECURSO}/update`, dados)
+  const { senha, ...resto } = dados || {}
+  const corpo = { ...resto }
+
+  // A senha só é enviada quando realmente informada (redefinição pelo ADMIN).
+  if (typeof senha === 'string' && senha.trim()) {
+    corpo.senha = senha
+  }
+
+  return clienteHttp.put(`${RECURSO}/update`, corpo)
+}
+
+export function alterarMinhaSenha({ senhaAtual, novaSenha }) {
+  return clienteHttp.patch(`${RECURSO}/minha-senha`, { senhaAtual, novaSenha })
 }
 
 export function excluirUsuario(id) {

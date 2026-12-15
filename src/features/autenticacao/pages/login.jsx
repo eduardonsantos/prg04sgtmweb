@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Brasao } from '../../../infrastructure/components/brasao.jsx'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { Modal } from '../../../infrastructure/components/modal.jsx'
 import { autenticar } from '../services/autenticacao-servico.js'
 import '../styles/login.css'
 
@@ -14,6 +15,7 @@ export function Login() {
   const [mostrarSenha, setMostrarSenha] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
+  const [avisoSenhaAberto, setAvisoSenhaAberto] = useState(false)
 
   if (sessao) {
     return <Navigate to={localizacao.state?.de?.pathname || '/'} replace />
@@ -142,6 +144,15 @@ export function Login() {
                 </>
               )}
             </button>
+
+            <button
+              type="button"
+              className="botao botao--fantasma login__esqueci"
+              onClick={() => setAvisoSenhaAberto(true)}
+            >
+              <Icone nome="bloqueado" tamanho={14} />
+              Esqueci minha senha
+            </button>
           </form>
 
           <p className="login__nota">
@@ -149,6 +160,38 @@ export function Login() {
           </p>
         </div>
       </section>
+
+      {avisoSenhaAberto && (
+        <Modal
+          titulo="Recuperação de senha"
+          sobretitulo="Aviso institucional"
+          largura="compacta"
+          aoFechar={() => setAvisoSenhaAberto(false)}
+        >
+          <div className="alerta alerta--info">
+            <Icone nome="escudo" tamanho={18} />
+            <span>
+              Por segurança cadastral, a redefinição de credenciais esquecidas é realizada
+              exclusivamente pelo Administrador do Setor (ADMIN).
+            </span>
+          </div>
+
+          <p className="modal__nota">
+            Após o acesso, cada servidor pode alterar a própria senha a qualquer momento no menu
+            superior, no botão <strong>Alterar senha</strong>.
+          </p>
+
+          <div className="formulario__acoes">
+            <button
+              type="button"
+              className="botao botao--primario"
+              onClick={() => setAvisoSenhaAberto(false)}
+            >
+              Entendi
+            </button>
+          </div>
+        </Modal>
+      )}
     </main>
   )
 }

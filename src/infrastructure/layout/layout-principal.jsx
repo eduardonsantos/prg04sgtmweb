@@ -6,6 +6,7 @@ import { urlApi } from '../api/cliente-http.js'
 import { Brasao } from '../components/brasao.jsx'
 import { Icone } from '../components/icone.jsx'
 import { Modal } from '../components/modal.jsx'
+import { ModalAlterarSenha } from '../../features/usuarios/components/modal-alterar-senha.jsx'
 import './layout-principal.css'
 
 const ITENS_NAVEGACAO = [
@@ -91,6 +92,7 @@ export function LayoutPrincipal() {
   const menuCompacto = useMenuCompacto()
   const [menuAberto, setMenuAberto] = useState(false)
   const [modalAberto, setModalAberto] = useState(false)
+  const [modalSenhaAberto, setModalSenhaAberto] = useState(false)
   const navegar = useNavigate()
 
   const itensVisiveis = ITENS_NAVEGACAO.filter(
@@ -142,6 +144,14 @@ export function LayoutPrincipal() {
                 <strong>{sessao?.nome || 'Servidor municipal'}</strong>
                 <span>{ROTULOS_PERFIL[sessao?.nivelAcesso] || sessao?.nivelAcesso || 'Servidor'}</span>
               </div>
+              <button
+                type="button"
+                className="botao botao--claro-discreto"
+                onClick={() => setModalSenhaAberto(true)}
+              >
+                <Icone nome="bloqueado" tamanho={14} />
+                Alterar senha
+              </button>
               <button type="button" className="botao botao--claro" onClick={aoSair}>
                 <Icone nome="sair" tamanho={15} />
                 Sair
@@ -247,6 +257,14 @@ export function LayoutPrincipal() {
                   <strong>{sessao?.nome || 'Servidor municipal'}</strong>
                   <span>{sessao?.nivelAcesso}</span>
                 </div>
+                <button
+                  type="button"
+                  className="botao botao--secundario"
+                  onClick={() => setModalSenhaAberto(true)}
+                >
+                  <Icone nome="bloqueado" tamanho={15} />
+                  Alterar senha
+                </button>
                 <button type="button" className="botao botao--secundario" onClick={aoSair}>
                   <Icone nome="sair" tamanho={15} />
                   Sair
@@ -277,6 +295,10 @@ export function LayoutPrincipal() {
 
       {modalAberto && (
         <ModalInformacoesSistema sessao={sessao} aoFechar={() => setModalAberto(false)} />
+      )}
+
+      {modalSenhaAberto && (
+        <ModalAlterarSenha aoFechar={() => setModalSenhaAberto(false)} />
       )}
     </div>
   )

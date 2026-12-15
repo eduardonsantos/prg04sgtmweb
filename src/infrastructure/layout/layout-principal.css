@@ -136,6 +136,20 @@
   background: #E2E8F0;
 }
 
+.botao--claro-discreto {
+  padding: 0.35rem 0.6rem;
+  border-color: rgba(255, 255, 255, 0.32);
+  background: transparent;
+  color: #E2E8F0;
+  font-size: 0.72rem;
+}
+
+.botao--claro-discreto:hover {
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
 .botao-icone--info {
   border-color: rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.06);
