@@ -223,6 +223,45 @@
   overflow: hidden;
 }
 
+.mapa-cadastral__status-mapa {
+  position: absolute;
+  top: 52px;
+  right: 10px;
+  z-index: 460;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.mapa-cadastral__contador-pinos,
+.mapa-cadastral__foco-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #09356B;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.mapa-cadastral__foco-badge {
+  border-color: #0B4F9F;
+  background: #0B4F9F;
+  color: #FFFFFF;
+}
+
+.mapa-cadastral__voltar-mapa {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 460;
+  box-shadow: var(--shadow-sm);
+}
+
 .mapa-cadastral__detalhes {
   display: grid;
   gap: 0.8rem;

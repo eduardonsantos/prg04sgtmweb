@@ -157,6 +157,22 @@ export function MapaCadastral() {
     [imoveisClassificados, imovelSelecionadoId],
   )
 
+  // Em foco, somente o pino selecionado é renderizado.
+  const marcadoresExibidos = useMemo(() => {
+    if (!imovelSelecionado) return marcadoresMapa
+
+    return [
+      {
+        id: imovelSelecionado.id,
+        latitude: Number(imovelSelecionado.latitude),
+        longitude: Number(imovelSelecionado.longitude),
+        cor: imovelSelecionado.situacaoFiscal.cor,
+        titulo: `${imovelSelecionado.inscricaoImobiliaria} · ${imovelSelecionado.situacaoFiscal.rotulo}`,
+        imovel: imovelSelecionado,
+      },
+    ]
+  }, [imovelSelecionado, marcadoresMapa])
+
   const imovelPossuiDebitosEmAberto = useMemo(() => {
     const lancamentosPorImovel = new Map()
     lancamentos
@@ -184,8 +200,21 @@ export function MapaCadastral() {
     setVersao((atual) => atual + 1)
   }
 
+  function voltarVisaoGeral() {
+    setImovelSelecionadoId(null)
+    setCentroMapa([-11.1325, -42.1135])
+    setZoomMapa(16)
+  }
+
   function selecionarImovelGeorreferenciado(imovel) {
     if (!possuiCoordenadasImovel(imovel)) return
+
+    // Clicar novamente no imóvel já selecionado volta para a visão geral.
+    if (String(imovelSelecionadoId) === String(imovel.id)) {
+      voltarVisaoGeral()
+      return
+    }
+
     setImovelSelecionadoId(imovel.id)
     setCentroMapa([Number(imovel.latitude), Number(imovel.longitude)])
     setZoomMapa(18)
@@ -194,9 +223,7 @@ export function MapaCadastral() {
   function limparFiltros() {
     setBusca('')
     setSituacaoFiltro('TODOS')
-    setImovelSelecionadoId(null)
-    setCentroMapa([-11.1325, -42.1135])
-    setZoomMapa(16)
+    voltarVisaoGeral()
   }
 
   async function salvarDemarcacao(dados) {
@@ -276,10 +303,6 @@ export function MapaCadastral() {
                 )
               })}
             </div>
-
-            <span className="modulo__contagem">
-              <strong>{marcadoresMapa.length}</strong> pino(s) exibido(s)
-            </span>
 
             {(busca || situacaoFiltro !== 'TODOS') && (
               <button
@@ -439,7 +462,7 @@ export function MapaCadastral() {
                 zoom={zoomMapa}
                 altura="500px"
                 camadaInicial="satelite"
-                marcadores={marcadoresMapa}
+                marcadores={marcadoresExibidos}
                 marcadorSelecionadoId={imovelSelecionadoId}
                 aoClicarMarcador={(marcador) => {
                   if (marcador?.imovel) {
@@ -447,7 +470,31 @@ export function MapaCadastral() {
                   }
                 }}
                 tituloAria="Mapa cadastral dos imóveis de Central-BA"
-              />
+              >
+                <div className="mapa-cadastral__status-mapa" aria-live="polite">
+                  {imovelSelecionado ? (
+                    <span className="mapa-cadastral__foco-badge">
+                      <Icone nome="local" tamanho={13} />
+                      Modo foco: 1 imóvel em exibição
+                    </span>
+                  ) : (
+                    <span className="mapa-cadastral__contador-pinos">
+                      {marcadoresExibidos.length} pino(s) exibido(s)
+                    </span>
+                  )}
+                </div>
+
+                {imovelSelecionado && (
+                  <button
+                    type="button"
+                    className="botao botao--primario botao--compacto mapa-cadastral__voltar-mapa"
+                    onClick={voltarVisaoGeral}
+                  >
+                    <Icone nome="seta" tamanho={14} />
+                    Voltar para visão geral
+                  </button>
+                )}
+              </MapaInterativo>
 
               {imovelSelecionado ? (
                 <div className="mapa-cadastral__detalhes" aria-live="polite">
@@ -470,6 +517,14 @@ export function MapaCadastral() {
                       >
                         <Icone nome="lapis" tamanho={14} />
                         Reposicionar pino
+                      </button>
+                      <button
+                        type="button"
+                        className="botao botao--secundario botao--compacto"
+                        onClick={voltarVisaoGeral}
+                      >
+                        <Icone nome="seta" tamanho={14} />
+                        Voltar para visão geral
                       </button>
                     </div>
                   </div>

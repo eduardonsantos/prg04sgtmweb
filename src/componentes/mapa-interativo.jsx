@@ -96,6 +96,7 @@ export function MapaInterativo({
   aoClicarMarcador,
   tituloAria = 'Mapa interativo de Central-BA',
   className = '',
+  children,
 }) {
   const containerRef = useRef(null)
   const mapaRef = useRef(null)
@@ -233,8 +234,9 @@ export function MapaInterativo({
   }, [centroLatEfetivo, centroLngEfetivo, zoomEfetivo])
 
   useEffect(() => {
+    const mapa = mapaRef.current
     const grupo = camadaMarcadoresRef.current
-    if (!grupo) return
+    if (!mapa || !grupo) return
 
     grupo.clearLayers()
 
@@ -278,6 +280,20 @@ export function MapaInterativo({
 
       pino.addTo(grupo)
     })
+
+    // Visão geral: enquadra todos os pinos visíveis. Com 0 ou 1 ponto,
+    // mantém o centro/zoom recebidos por props.
+    const pontos = marcadores
+      .filter((marcador) => coordenadaValida(marcador.latitude, marcador.longitude))
+      .map((marcador) => [Number(marcador.latitude), Number(marcador.longitude)])
+
+    if (!modoSelecao && pontos.length > 1) {
+      mapa.fitBounds(L.latLngBounds(pontos), {
+        padding: [48, 48],
+        maxZoom: ZOOM_MAXIMO_MAPA,
+        animate: true,
+      })
+    }
   }, [marcadores, marcadorSelecionadoId, modoSelecao, posicaoSelecionada])
 
   return (
@@ -309,6 +325,8 @@ export function MapaInterativo({
           </button>
         ))}
       </div>
+
+      {children}
     </div>
   )
 }
