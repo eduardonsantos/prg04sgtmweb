@@ -151,7 +151,7 @@
 }
 
 .botao--menu {
-  display: none;
+  display: none !important;
   border-color: rgba(255, 255, 255, 0.35);
   background: transparent;
   color: #FFFFFF;
@@ -464,7 +464,7 @@
   }
 
   .botao--menu {
-    display: inline-flex;
+    display: inline-flex !important;
   }
 
   .navegacao-institucional {
