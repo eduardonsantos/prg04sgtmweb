@@ -5,6 +5,11 @@ import './mapa-interativo.css'
 
 const CENTRO_CENTRAL_BA = [-11.1325, -42.1135]
 const ZOOM_PADRAO_MAPA = 16
+const ZOOM_MAXIMO_MAPA = 20
+
+// GIF transparente de 1x1 usado quando um tile falha ao carregar.
+const TILE_TRANSPARENTE =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 const CAMADAS_TILE = {
   ruas: {
@@ -13,7 +18,8 @@ const CAMADAS_TILE = {
     opcoes: {
       attribution: '&copy; OpenStreetMap',
       maxNativeZoom: 19,
-      maxZoom: 20,
+      maxZoom: ZOOM_MAXIMO_MAPA,
+      errorTileUrl: TILE_TRANSPARENTE,
     },
   },
   satelite: {
@@ -22,7 +28,8 @@ const CAMADAS_TILE = {
     opcoes: {
       attribution: '&copy; Esri',
       maxNativeZoom: 18,
-      maxZoom: 20,
+      maxZoom: ZOOM_MAXIMO_MAPA,
+      errorTileUrl: TILE_TRANSPARENTE,
     },
   },
 }
@@ -116,6 +123,7 @@ export function MapaInterativo({
     const mapa = L.map(elemento, {
       center: [centroLatEfetivo, centroLngEfetivo],
       zoom: zoomEfetivo,
+      maxZoom: ZOOM_MAXIMO_MAPA,
       scrollWheelZoom: true,
     })
 
@@ -142,12 +150,27 @@ export function MapaInterativo({
       observador.observe(elemento)
     }
 
-    const temporizador = setTimeout(() => {
+    function invalidarTamanho() {
       mapa.invalidateSize({ pan: false })
-    }, 180)
+    }
+
+    // Garante o cálculo correto do container quando o mapa é montado dentro
+    // de um modal, inclusive durante/logo após a animação de abertura.
+    let quadroInvalidacao = null
+    if (typeof requestAnimationFrame !== 'undefined') {
+      quadroInvalidacao = requestAnimationFrame(invalidarTamanho)
+    }
+
+    const temporizadores = [
+      setTimeout(invalidarTamanho, 180),
+      setTimeout(invalidarTamanho, 400),
+    ]
 
     return () => {
-      clearTimeout(temporizador)
+      if (quadroInvalidacao !== null && typeof cancelAnimationFrame !== 'undefined') {
+        cancelAnimationFrame(quadroInvalidacao)
+      }
+      temporizadores.forEach((temporizador) => clearTimeout(temporizador))
       observador?.disconnect()
       mapa.off('click', aoClicarMapa)
       mapa.remove()
