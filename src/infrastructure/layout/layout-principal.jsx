@@ -80,7 +80,7 @@ function ModalInformacoesSistema({ sessao, aoFechar }) {
       </dl>
 
       <p className="modal__nota">
-        Sistema de Gestão de Tributos Municipais (IPTU) para a administração tributária de
+        Sistema de Gestão de Tributos Municipais para a administração tributária de
         Central-BA.
       </p>
     </Modal>

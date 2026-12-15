@@ -64,7 +64,7 @@ export function Login() {
               Tributação municipal com <span>gestão simples</span> e transparente.
             </h1>
             <p>
-              Administre IPTU, contribuintes, imóveis, lançamentos, boletos e pagamentos em um
+              Administre tributos, contribuintes, imóveis, lançamentos, boletos e pagamentos em um
               único ambiente.
             </p>
             <ul className="login__destaques">

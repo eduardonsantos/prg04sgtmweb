@@ -25,7 +25,7 @@ export const SITUACOES_FISCAIS = [
   {
     codigo: 'SEM_LANCAMENTO',
     rotulo: 'Sem Lançamento',
-    descricao: 'Imóvel cadastrado sem IPTU lançado no exercício.',
+    descricao: 'Imóvel cadastrado sem tributo lançado no exercício.',
     cor: '#0B4F9F',
     tom: 'info',
   },

@@ -477,7 +477,7 @@ export function ModalDAM({
   const inscricaoArquivo = somenteDigitos(inscricao) || 'imovel'
   const nomeArquivo =
     visao === 'carne' && temCarneIsolado
-      ? `Carne_IPTU_${inscricaoArquivo}.pdf`
+      ? `Carne_Tributos_${inscricaoArquivo}.pdf`
       : `DAM_${inscricaoArquivo}_parcela_${boleto.numeroParcela ?? 1}.pdf`
 
   function valorDoBoleto(item) {

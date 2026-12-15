@@ -247,7 +247,7 @@ export function MapaCadastral() {
     <>
       <PaginaModulo
         titulo="Mapa Cadastral"
-        descricao="Georreferenciamento dos imóveis de Central-BA com situação fiscal do IPTU e demarcação de terrenos."
+        descricao="Georreferenciamento dos imóveis de Central-BA com situação fiscal dos tributos e demarcação de terrenos."
         icone="mapa"
         trilha={['Início', 'Cadastros', 'Mapa Cadastral']}
         resumo={`Georreferenciados: ${totalGeorreferenciados} de ${imoveisClassificados.length}`}

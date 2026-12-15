@@ -296,7 +296,7 @@ export function GerenciarImoveis() {
             tituloCard={(imovel) => `#${imovel.id} · ${imovel.inscricaoImobiliaria}`}
             acoes={(imovel) => [
               {
-                rotulo: 'Lançar IPTU',
+                rotulo: 'Lançar tributo',
                 icone: 'impostos',
                 ocultar: !podeLancar || imovel.ativo === false,
                 onClick: () =>
