@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
@@ -15,6 +16,7 @@ import {
 import '../styles/usuarios.css'
 
 export function GerenciarUsuarios() {
+  const { sessao } = useAutenticacao()
   const [usuarios, setUsuarios] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -61,6 +63,14 @@ export function GerenciarUsuarios() {
       normalizarTexto(`${usuario.nome} ${usuario.login} ${usuario.nivelAcesso}`).includes(termo),
     )
   }, [busca, usuariosAtivos])
+
+  function ehUsuarioLogado(usuario) {
+    if (!usuario || !sessao) return false
+    if (sessao.usuarioId !== null && sessao.usuarioId !== undefined) {
+      return String(usuario.id) === String(sessao.usuarioId)
+    }
+    return Boolean(sessao.nome) && usuario.nome === sessao.nome
+  }
 
   function recarregar() {
     setCarregando(true)
@@ -213,6 +223,10 @@ export function GerenciarUsuarios() {
                 rotulo: 'Inativar',
                 icone: 'bloqueado',
                 variante: 'perigo',
+                desabilitado: ehUsuarioLogado(usuario),
+                titulo: ehUsuarioLogado(usuario)
+                  ? 'Você não pode desativar a própria conta.'
+                  : undefined,
                 onClick: () => inativarUsuario(usuario),
               },
             ]}
@@ -224,6 +238,7 @@ export function GerenciarUsuarios() {
       {modalAberto && (
         <ModalUsuario
           usuario={usuarioEmEdicao}
+          ehProprioUsuario={ehUsuarioLogado(usuarioEmEdicao)}
           aoFechar={() => {
             setModalAberto(false)
             setUsuarioEmEdicao(null)

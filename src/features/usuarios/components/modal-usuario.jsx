@@ -5,7 +5,7 @@ import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-valida
 
 const PERFIS = ['ADMIN', 'FISCAL', 'ATENDENTE']
 
-export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
+export function ModalUsuario({ usuario, ehProprioUsuario = false, aoFechar, aoSalvar }) {
   const editando = Boolean(usuario?.id)
   const [formulario, setFormulario] = useState({
     nome: usuario?.nome || '',
@@ -19,6 +19,7 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
     containerRef,
     erros,
     validar,
+    marcarErro,
     limparErro,
   } = useValidacaoFormulario()
 
@@ -76,6 +77,9 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
       aoFechar()
     } catch (error) {
       setErro(error.message || 'Não foi possível salvar o usuário.')
+      if (Number(error.status) === 400) {
+        marcarErro('nivelAcesso', 'Ajuste o perfil de acesso')
+      }
     } finally {
       setSalvando(false)
     }
@@ -128,8 +132,10 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
           <label className="grupo-campo">
             <span className="rotulo">Perfil de acesso *</span>
             <select
-              className="campo"
+              className={`campo${erros.nivelAcesso ? ' campo--invalido' : ''}`}
+              data-campo="nivelAcesso"
               value={formulario.nivelAcesso}
+              disabled={ehProprioUsuario}
               onChange={(evento) => alterar('nivelAcesso', evento.target.value)}
             >
               {PERFIS.map((perfil) => (
@@ -138,6 +144,12 @@ export function ModalUsuario({ usuario, aoFechar, aoSalvar }) {
                 </option>
               ))}
             </select>
+            <ErroCampo mensagem={erros.nivelAcesso} />
+            {ehProprioUsuario && (
+              <span className="formulario__dica">
+                Você não pode alterar o próprio perfil nem desativar a própria conta.
+              </span>
+            )}
           </label>
 
           <label className="grupo-campo formulario__campo--largo">

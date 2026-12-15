@@ -31,6 +31,15 @@ export function useValidacaoFormulario() {
     elemento.focus({ preventScroll: true })
   }, [])
 
+  const marcarErro = useCallback(
+    (campo, mensagem) => {
+      if (!campo) return
+      setErros((atuais) => ({ ...atuais, [campo]: mensagem || 'Verifique este campo' }))
+      requestAnimationFrame(() => focarCampo(campo))
+    },
+    [focarCampo],
+  )
+
   /**
    * Recebe uma lista ordenada de regras no formato { campo, mensagem } (ou
    * valores falsy, para regras condicionais). Retorna a mensagem do primeiro
@@ -55,5 +64,5 @@ export function useValidacaoFormulario() {
     [focarCampo],
   )
 
-  return { containerRef, erros, validar, limparErro, limparErros }
+  return { containerRef, erros, validar, marcarErro, limparErro, limparErros }
 }

@@ -35,6 +35,7 @@ export function Login() {
         token: resposta.token,
         nome: resposta.nome,
         nivelAcesso: resposta.nivelAcesso,
+        usuarioId: resposta.usuarioId ?? resposta.id ?? resposta.usuario?.id,
       })
     } catch (error) {
       setErro(error.message || 'Não foi possível entrar. Tente novamente.')

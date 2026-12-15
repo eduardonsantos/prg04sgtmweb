@@ -16,6 +16,7 @@ export function ProvedorAutenticacao({ children }) {
       token: dados.token,
       nome: dados.nome,
       nivelAcesso: dados.nivelAcesso,
+      usuarioId: dados.usuarioId ?? null,
     }
     salvarSessaoLocal(novaSessao)
     setSessao(novaSessao)
