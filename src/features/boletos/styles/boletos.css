@@ -2,15 +2,48 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  max-width: 260px;
+  max-width: 200px;
 }
 
 .codigo-barras__celula .codigo-barras {
   flex: 1;
+  min-width: 0;
+}
+
+.codigo-barras--resumido {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.boletos__inscricao {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 160px;
+}
+
+.boletos__contribuinte {
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.boletos__coluna-parcela,
+.boletos__coluna-valor,
+.boletos__coluna-vencimento,
+.boletos__coluna-status,
+.boletos__coluna-codigo {
+  width: 1%;
+  white-space: nowrap;
 }
 
 .boleto-valor {
   color: var(--text-primary);
+  font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

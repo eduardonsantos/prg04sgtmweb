@@ -49,34 +49,36 @@ export function Login() {
   return (
     <main className="login">
       <section className="login__apresentacao">
-        <div className="login__marca">
-          <Brasao tamanho={52} />
-          <div>
-            <strong>SGTM</strong>
-            <span>Sistema de Gestão de Tributos Municipais</span>
+        <div className="login__bloco">
+          <div className="login__marca">
+            <Brasao tamanho={68} />
+            <div>
+              <strong>SGTM</strong>
+              <span>Sistema de Gestão de Tributos Municipais</span>
+            </div>
           </div>
-        </div>
 
-        <div className="login__titulo">
-          <p className="login__sobretitulo">Prefeitura Municipal de Central · Bahia</p>
-          <h1>
-            Tributação municipal com <span>gestão simples</span> e transparente.
-          </h1>
-          <p>
-            Administre IPTU, contribuintes, imóveis, lançamentos, boletos e pagamentos em um único
-            ambiente.
-          </p>
-          <ul className="login__destaques">
-            <li>
-              <Icone nome="escudo" tamanho={15} /> Acesso por perfil
-            </li>
-            <li>
-              <Icone nome="documento" tamanho={15} /> Boletos digitais
-            </li>
-            <li>
-              <Icone nome="cidade" tamanho={15} /> Central-BA
-            </li>
-          </ul>
+          <div className="login__titulo">
+            <p className="login__sobretitulo">Prefeitura Municipal de Central · Bahia</p>
+            <h1>
+              Tributação municipal com <span>gestão simples</span> e transparente.
+            </h1>
+            <p>
+              Administre IPTU, contribuintes, imóveis, lançamentos, boletos e pagamentos em um
+              único ambiente.
+            </p>
+            <ul className="login__destaques">
+              <li>
+                <Icone nome="escudo" tamanho={16} /> Acesso por perfil
+              </li>
+              <li>
+                <Icone nome="documento" tamanho={16} /> Boletos digitais
+              </li>
+              <li>
+                <Icone nome="cidade" tamanho={16} /> Central-BA
+              </li>
+            </ul>
+          </div>
         </div>
 
         <p className="login__rodape">SGTM · Secretaria Municipal de Finanças · Central-BA</p>
@@ -85,9 +87,6 @@ export function Login() {
       <section className="login__painel">
         <div className="login__cartao">
           <header className="login__cabecalho">
-            <span className="login__selo">
-              <Icone nome="escudo" tamanho={14} /> Ambiente institucional
-            </span>
             <h2>Acessar o sistema</h2>
             <p>Entre com suas credenciais municipais para continuar.</p>
           </header>

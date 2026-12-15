@@ -81,7 +81,7 @@ export function TabelaFiscal({
           <thead>
             <tr>
               {colunas.map((coluna) => (
-                <th key={coluna.chave} scope="col">
+                <th key={coluna.chave} scope="col" className={coluna.classe}>
                   {coluna.rotulo}
                 </th>
               ))}
@@ -94,7 +94,7 @@ export function TabelaFiscal({
             {linhas.map((linha) => (
               <tr key={linha.id}>
                 {colunas.map((coluna) => (
-                  <td key={coluna.chave}>
+                  <td key={coluna.chave} className={coluna.classe}>
                     <CelulaTabela linha={linha} coluna={coluna} />
                   </td>
                 ))}

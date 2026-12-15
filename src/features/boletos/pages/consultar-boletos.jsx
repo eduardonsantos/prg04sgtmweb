@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
@@ -13,11 +12,7 @@ import { listarImoveis } from '../../imoveis/services/imovel-service.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
 import { ModalDAM } from '../components/modal-dam.jsx'
 import { ModalPagamentoBoleto } from '../components/modal-pagamento-boleto.jsx'
-import {
-  alterarStatusBoleto as alterarStatusBoletoApi,
-  listarBoletos,
-  listarBoletosPendentes,
-} from '../services/boleto-service.js'
+import { listarBoletos, listarBoletosPendentes } from '../services/boleto-service.js'
 import '../styles/boletos.css'
 
 const TONS_STATUS = { PAGO: 'pago', PENDENTE: 'pendente', VENCIDO: 'vencido' }
@@ -26,10 +21,13 @@ function valorCsv(valor) {
   return (Number(valor) || 0).toFixed(2).replace('.', ',')
 }
 
-export function ConsultarBoletos() {
-  const { sessao } = useAutenticacao()
-  const podeGerenciar = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
+function resumirCodigoBarras(codigo) {
+  const texto = String(codigo || '')
+  if (texto.length <= 20) return texto
+  return `${texto.slice(0, 12)}...${texto.slice(-5)}`
+}
 
+export function ConsultarBoletos() {
   const [boletos, setBoletos] = useState([])
   const [lancamentos, setLancamentos] = useState([])
   const [imoveis, setImoveis] = useState([])
@@ -114,13 +112,19 @@ export function ConsultarBoletos() {
 
   const cadastroPorLancamento = useMemo(() => {
     const imovelPorId = new Map(imoveis.map((imovel) => [String(imovel.id), imovel]))
+    const imovelPorInscricao = new Map(
+      imoveis.map((imovel) => [String(imovel.inscricaoImobiliaria), imovel]),
+    )
     const contribuintePorId = new Map(
       contribuintes.map((contribuinte) => [String(contribuinte.id), contribuinte]),
     )
     const mapa = new Map()
 
     lancamentos.forEach((lancamento) => {
-      const imovel = imovelPorId.get(String(lancamento.imovelId)) || null
+      const imovel =
+        imovelPorId.get(String(lancamento.imovelId)) ||
+        imovelPorInscricao.get(String(lancamento.imovelInscricao)) ||
+        null
       const contribuinte =
         contribuintePorId.get(
           String(imovel?.contribuinteId ?? lancamento.contribuinteId),
@@ -132,7 +136,13 @@ export function ConsultarBoletos() {
   }, [contribuintes, imoveis, lancamentos])
 
   function inscricaoDoBoleto(boleto) {
-    return inscricaoPorLancamento.get(String(boleto.lancamentoId)) || '—'
+    return (
+      inscricaoPorLancamento.get(String(boleto.lancamentoId)) ||
+      cadastroDoBoleto(boleto).imovel?.inscricaoImobiliaria ||
+      boleto.inscricaoImobiliaria ||
+      boleto.imovelInscricao ||
+      '—'
+    )
   }
 
   function cadastroDoBoleto(boleto) {
@@ -162,7 +172,13 @@ export function ConsultarBoletos() {
       .filter((boleto) => boleto.ativo !== false)
       .filter((boleto) => {
         const inscricao = inscricaoPorLancamento.get(String(boleto.lancamentoId)) || ''
-        return !termo || normalizarTexto(inscricao).includes(termo)
+        const cadastro = cadastroPorLancamento.get(String(boleto.lancamentoId))
+        const contribuinte =
+          cadastro?.contribuinte?.nome ||
+          cadastro?.imovel?.contribuinteNome ||
+          boleto.contribuinteNome ||
+          ''
+        return !termo || normalizarTexto(`${inscricao} ${contribuinte}`).includes(termo)
       })
       .filter((boleto) => {
         if (somentePendentes) {
@@ -179,6 +195,7 @@ export function ConsultarBoletos() {
     somentePendentes,
     idsPendentes,
     inscricaoPorLancamento,
+    cadastroPorLancamento,
   ])
 
   function exportarBoletosCsv() {
@@ -241,18 +258,6 @@ export function ConsultarBoletos() {
     }
   }
 
-  async function trocarStatus(boleto, novoStatus) {
-    setErro('')
-    setSucesso('')
-    try {
-      await alterarStatusBoletoApi(boleto.id, novoStatus)
-      setSucesso(`Status do boleto #${boleto.id} alterado para ${novoStatus}.`)
-      recarregar()
-    } catch (error) {
-      setErro(error.message || 'Não foi possível alterar o status do boleto.')
-    }
-  }
-
   return (
     <>
       <PaginaModulo
@@ -275,8 +280,8 @@ export function ConsultarBoletos() {
                 type="search"
                 value={buscaInscricao}
                 onChange={(evento) => setBuscaInscricao(evento.target.value)}
-                placeholder="Filtrar por inscrição imobiliária..."
-                aria-label="Filtrar boletos por inscrição imobiliária"
+                placeholder="Filtrar por inscrição ou contribuinte..."
+                aria-label="Filtrar boletos por inscrição imobiliária ou contribuinte"
               />
             </label>
 
@@ -366,19 +371,32 @@ export function ConsultarBoletos() {
               {
                 chave: 'numeroParcela',
                 rotulo: 'Parcela',
-                renderizar: (boleto) => boleto.numeroParcela ?? 'Única',
+                classe: 'boletos__coluna-parcela',
+                renderizar: (boleto) => parcelaDoBoleto(boleto),
               },
               {
                 chave: 'lancamentoId',
                 rotulo: 'Inscrição',
-                renderizar: (boleto) => inscricaoDoBoleto(boleto),
+                classe: 'boletos__coluna-inscricao',
+                renderizar: (boleto) => (
+                  <div className="boletos__inscricao">
+                    <strong className="tabela__destaque">{inscricaoDoBoleto(boleto)}</strong>
+                    <span className="boletos__contribuinte">{contribuinteDoBoleto(boleto)}</span>
+                  </div>
+                ),
               },
               {
                 chave: 'numeroCodigoBarras',
                 rotulo: 'Código de barras',
+                classe: 'boletos__coluna-codigo',
                 renderizar: (boleto) => (
                   <div className="codigo-barras__celula">
-                    <code className="codigo-barras">{boleto.numeroCodigoBarras}</code>
+                    <code
+                      className="codigo-barras codigo-barras--resumido"
+                      title={boleto.numeroCodigoBarras}
+                    >
+                      {resumirCodigoBarras(boleto.numeroCodigoBarras)}
+                    </code>
                     <button
                       type="button"
                       className="botao-tabela"
@@ -398,6 +416,7 @@ export function ConsultarBoletos() {
               {
                 chave: 'valorBoleto',
                 rotulo: 'Valor',
+                classe: 'boletos__coluna-valor',
                 renderizar: (boleto) => (
                   <span className="boleto-valor">{formatarMoeda(boleto.valorBoleto)}</span>
                 ),
@@ -405,11 +424,13 @@ export function ConsultarBoletos() {
               {
                 chave: 'dataVencimento',
                 rotulo: 'Vencimento',
+                classe: 'boletos__coluna-vencimento',
                 renderizar: (boleto) => formatarData(boleto.dataVencimento),
               },
               {
                 chave: 'status',
                 rotulo: 'Status',
+                classe: 'boletos__coluna-status',
                 renderizar: (boleto) => (
                   <Selo tom={TONS_STATUS[boleto.status] || 'neutro'}>{boleto.status}</Selo>
                 ),
@@ -438,23 +459,6 @@ export function ConsultarBoletos() {
                       icone: 'cifrao',
                       variante: 'primario',
                       onClick: () => setBoletoPagamento(boleto),
-                    },
-                  ]
-                : []),
-              ...(podeGerenciar && boleto.status !== 'PAGO'
-                ? [
-                    {
-                      elemento: (
-                        <select
-                          className="campo campo--compacto"
-                          value={boleto.status}
-                          aria-label={`Alterar status do boleto ${boleto.id}`}
-                          onChange={(evento) => trocarStatus(boleto, evento.target.value)}
-                        >
-                          <option value="PENDENTE">PENDENTE</option>
-                          <option value="VENCIDO">VENCIDO</option>
-                        </select>
-                      ),
                     },
                   ]
                 : []),

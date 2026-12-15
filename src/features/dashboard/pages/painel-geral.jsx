@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { urlApi } from '../../../infrastructure/api/cliente-http.js'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
-import { ROTULOS_PERFIL } from '../../../infrastructure/auth/perfis.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
+import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
+import { listarImoveis } from '../../imoveis/services/imovel-service.js'
+import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
 import { CardIndicador } from '../components/card-indicador.jsx'
 import { obterResumoDashboard } from '../services/dashboard-servico.js'
 import '../styles/painel-geral.css'
@@ -16,61 +17,6 @@ const RESUMO_VAZIO = {
   totalVencido: 0,
   boletosPorStatus: {},
 }
-
-const ATALHOS = [
-  {
-    rota: '/contribuintes',
-    titulo: 'Contribuintes',
-    descricao: 'Pessoas físicas e jurídicas cadastradas.',
-    icone: 'contribuintes',
-  },
-  {
-    rota: '/imoveis',
-    titulo: 'Imóveis',
-    descricao: 'Cadastro imobiliário e valores venais.',
-    icone: 'imoveis',
-  },
-  {
-    rota: '/impostos',
-    titulo: 'Impostos',
-    descricao: 'Alíquotas e tributos municipais.',
-    icone: 'impostos',
-    perfis: ['ADMIN', 'GERENTE', 'FISCAL'],
-  },
-  {
-    rota: '/lancamentos',
-    titulo: 'Lançamentos',
-    descricao: 'Exercícios, parcelas e valores.',
-    icone: 'lancamentos',
-    perfis: ['ADMIN', 'GERENTE', 'FISCAL'],
-  },
-  {
-    rota: '/boletos',
-    titulo: 'Boletos',
-    descricao: 'Emissão, status e valores atualizados.',
-    icone: 'boletos',
-    perfis: ['ADMIN', 'GERENTE', 'FISCAL'],
-  },
-  {
-    rota: '/pagamentos',
-    titulo: 'Pagamentos',
-    descricao: 'Baixas, estornos e arrecadação.',
-    icone: 'pagamentos',
-  },
-  {
-    rota: '/mapa-cadastral',
-    titulo: 'Mapa Cadastral',
-    descricao: 'Georreferenciamento de imóveis e situação fiscal.',
-    icone: 'mapa',
-  },
-  {
-    rota: '/usuarios',
-    titulo: 'Usuários',
-    descricao: 'Equipe e níveis de acesso.',
-    icone: 'usuarios',
-    perfis: ['ADMIN'],
-  },
-]
 
 const CORES_STATUS = {
   pago: 'var(--color-accent-green)',
@@ -121,6 +67,12 @@ export function PainelGeral() {
   const [resumo, setResumo] = useState(RESUMO_VAZIO)
   const [origem, setOrigem] = useState(podeVerIndicadores ? 'carregando' : 'restrito')
   const [erro, setErro] = useState('')
+  const [cadastro, setCadastro] = useState({
+    contribuintesAtivos: 0,
+    imoveis: 0,
+    lancamentosExercicio: 0,
+  })
+  const [cadastroCarregando, setCadastroCarregando] = useState(true)
 
   const apiOnline = origem === 'api'
   const carregando = origem === 'carregando'
@@ -153,6 +105,39 @@ export function PainelGeral() {
       ativo = false
     }
   }, [podeVerIndicadores])
+
+  useEffect(() => {
+    let ativo = true
+
+    Promise.allSettled([listarContribuintes(), listarImoveis(), listarLancamentos()]).then(
+      ([resultadoContribuintes, resultadoImoveis, resultadoLancamentos]) => {
+        if (!ativo) return
+
+        const contribuintes =
+          resultadoContribuintes.status === 'fulfilled' ? resultadoContribuintes.value : []
+        const imoveis = resultadoImoveis.status === 'fulfilled' ? resultadoImoveis.value : []
+        const lancamentos =
+          resultadoLancamentos.status === 'fulfilled' ? resultadoLancamentos.value : []
+
+        setCadastro({
+          contribuintesAtivos: contribuintes.filter(
+            (contribuinte) => contribuinte.ativo !== false,
+          ).length,
+          imoveis: imoveis.length,
+          lancamentosExercicio: lancamentos.filter(
+            (lancamento) =>
+              lancamento.ativo !== false &&
+              String(lancamento.ano) === String(EXERCICIO_ATUAL),
+          ).length,
+        })
+        setCadastroCarregando(false)
+      },
+    )
+
+    return () => {
+      ativo = false
+    }
+  }, [])
 
   const indicadores = [
     {
@@ -190,10 +175,6 @@ export function PainelGeral() {
     quantidade: Number(quantidade) || 0,
   }))
   const totalBoletos = statusBoletos.reduce((total, item) => total + item.quantidade, 0)
-
-  const atalhosVisiveis = ATALHOS.filter(
-    (atalho) => !atalho.perfis || atalho.perfis.includes(nivelAcesso),
-  )
 
   return (
     <div className="painel-geral">
@@ -271,27 +252,6 @@ export function PainelGeral() {
         </section>
       )}
 
-      <section aria-labelledby="titulo-atalhos">
-        <div className="painel-geral__secao-cabecalho">
-          <h2 id="titulo-atalhos">Acessos rápidos</h2>
-          <span>Módulos do SGTM</span>
-        </div>
-        <div className="atalhos">
-          {atalhosVisiveis.map((atalho) => (
-            <Link key={atalho.rota} to={atalho.rota} className="atalho">
-              <span className="atalho__icone">
-                <Icone nome={atalho.icone} tamanho={20} />
-              </span>
-              <span className="atalho__texto">
-                <strong>{atalho.titulo}</strong>
-                <span>{atalho.descricao}</span>
-              </span>
-              <Icone nome="seta" tamanho={16} className="atalho__seta" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <div className={`painel-geral__grade${podeVerIndicadores ? '' : ' painel-geral__grade--unica'}`}>
         {podeVerIndicadores && (
         <section className="painel-secao" aria-labelledby="titulo-status">
@@ -329,44 +289,48 @@ export function PainelGeral() {
         </section>
         )}
 
-        <section className="painel-secao" aria-labelledby="titulo-ambiente">
+        <section className="painel-secao" aria-labelledby="titulo-cadastro">
           <div className="painel-secao__cabecalho">
             <div>
-              <h2 id="titulo-ambiente">Ambiente de acesso</h2>
-              <p>Informações da sessão atual.</p>
+              <h2 id="titulo-cadastro">Resumo cadastral do município</h2>
+              <p>Base cadastral e lançamentos do exercício {EXERCICIO_ATUAL}.</p>
             </div>
-            <Icone nome="configuracoes" tamanho={20} />
+            <Icone nome="cidade" tamanho={20} />
           </div>
-          <dl className="ambiente-lista">
+
+          <dl className="resumo-cadastral">
             <div>
-              <dt>Perfil</dt>
-              <dd>{ROTULOS_PERFIL[nivelAcesso] || nivelAcesso || '—'}</dd>
-            </div>
-            <div>
-              <dt>Modo</dt>
-              <dd>Autenticado</dd>
-            </div>
-            <div>
-              <dt>Conexão com o sistema</dt>
+              <dt>Contribuintes ativos</dt>
               <dd>
-                <span className={`ponto-status${apiOnline ? ' ponto-status--online' : ''}`} />
-                {!podeVerIndicadores
-                  ? 'Consulta restrita ao perfil'
-                  : apiOnline
-                    ? 'Conectada'
-                    : 'Sem resposta'}
+                {cadastroCarregando
+                  ? '—'
+                  : cadastro.contribuintesAtivos.toLocaleString('pt-BR')}
               </dd>
             </div>
             <div>
-              <dt>Endereço do sistema</dt>
+              <dt>Imóveis cadastrados</dt>
+              <dd>{cadastroCarregando ? '—' : cadastro.imoveis.toLocaleString('pt-BR')}</dd>
+            </div>
+            <div>
+              <dt>Lançamentos no exercício</dt>
               <dd>
-                <code>{urlApi}</code>
+                {cadastroCarregando
+                  ? '—'
+                  : cadastro.lancamentosExercicio.toLocaleString('pt-BR')}
               </dd>
             </div>
           </dl>
-          <Link to="/mapa-cadastral" className="ambiente-lista__link">
-            Abrir Mapa Cadastral <Icone nome="seta" tamanho={15} />
-          </Link>
+
+          <div className="resumo-cadastral__acoes">
+            <Link to="/boletos" className="botao botao--primario botao--compacto">
+              <Icone nome="documento" tamanho={15} />
+              Emitir DAM / Boletos
+            </Link>
+            <Link to="/mapa-cadastral" className="botao botao--secundario botao--compacto">
+              <Icone nome="mapa" tamanho={15} />
+              Mapa Cadastral
+            </Link>
+          </div>
         </section>
       </div>
     </div>

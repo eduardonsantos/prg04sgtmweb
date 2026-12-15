@@ -10,50 +10,61 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 2.5rem;
-  padding: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem) 5rem;
   border-bottom: 3px solid var(--color-gold);
   background: var(--color-navy);
   color: #FFFFFF;
 }
 
+.login__bloco {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.6rem, 3vw, 2.5rem);
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+}
+
 .login__marca {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .login__marca strong {
   display: block;
-  font-size: 1.35rem;
-  letter-spacing: 0.16em;
+  font-size: 1.75rem;
+  letter-spacing: 0.18em;
 }
 
 .login__marca span {
   display: block;
-  margin-top: 0.1rem;
-  color: #94A3B8;
-  font-size: 0.72rem;
+  margin-top: 0.2rem;
+  color: #CBD5E1;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
 }
 
 .login__titulo {
-  max-width: 560px;
+  max-width: 580px;
 }
 
 .login__sobretitulo {
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.85rem;
   color: var(--color-gold);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .login__titulo h1 {
-  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  font-size: clamp(1.9rem, 3.2vw, 2.85rem);
   letter-spacing: -0.03em;
-  line-height: 1.12;
+  line-height: 1.14;
 }
 
 .login__titulo h1 span {
@@ -61,35 +72,41 @@
 }
 
 .login__titulo > p:not(.login__sobretitulo) {
-  max-width: 460px;
-  margin-top: 1rem;
+  max-width: 520px;
+  margin: 1.1rem auto 0;
   color: #CBD5E1;
-  font-size: 0.9rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .login__destaques {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 1.35rem;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
 }
 
 .login__destaques li {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.38rem 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.42rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #E2E8F0;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
 }
 
 .login__rodape {
-  color: #64748B;
-  font-size: 0.72rem;
+  position: absolute;
+  right: 0;
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  left: 0;
+  color: #94A3B8;
+  font-size: 0.76rem;
+  text-align: center;
 }
 
 /* Formulário */
@@ -109,20 +126,14 @@
   box-shadow: var(--shadow-sm);
 }
 
-.login__selo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.9rem;
-  padding: 0.22rem 0.5rem;
-  border: 1px solid var(--color-primary-100);
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.login__cartao .campo {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.login__cartao .rotulo {
+  color: #334155;
+  font-size: 15px;
 }
 
 .login__cabecalho h2 {
@@ -196,12 +207,19 @@
   }
 
   .login__apresentacao {
+    padding: 1.6rem 1.15rem 1.25rem;
+  }
+
+  .login__bloco {
     gap: 1.25rem;
-    padding: 1.5rem 1.15rem;
+  }
+
+  .login__marca strong {
+    font-size: 1.45rem;
   }
 
   .login__titulo h1 {
-    font-size: clamp(1.4rem, 6vw, 1.9rem);
+    font-size: clamp(1.45rem, 6vw, 1.95rem);
   }
 
   .login__titulo > p:not(.login__sobretitulo) {
@@ -213,7 +231,8 @@
   }
 
   .login__rodape {
-    display: none;
+    position: static;
+    margin-top: 1.4rem;
   }
 
   .login__painel {

@@ -150,18 +150,6 @@
   color: #FFFFFF;
 }
 
-.botao-icone--info {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
-}
-
-.botao-icone--info:hover {
-  border-color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-}
-
 .botao--menu {
   display: none;
   border-color: rgba(255, 255, 255, 0.35);
@@ -469,9 +457,9 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 960px) {
   .topbar-institucional__usuario > .usuario-institucional,
-  .botao-icone--info {
+  .topbar-institucional__sistema {
     display: none;
   }
 

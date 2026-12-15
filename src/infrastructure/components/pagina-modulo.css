@@ -163,28 +163,30 @@
 .modulo__tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  color: #0F172A;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
 .modulo__tabela th {
-  padding: 0.55rem 0.7rem;
+  padding: 0.6rem 0.75rem;
   border-bottom: 1px solid var(--border-subtle);
   background: #F8FAFC;
-  color: #475569;
-  font-size: 0.7rem;
-  font-weight: 600;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-align: left;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   white-space: nowrap;
 }
 
 .modulo__tabela td {
-  padding: 0.55rem 0.7rem;
+  padding: 0.68rem 0.75rem;
   border-bottom: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 14px;
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.45;
   vertical-align: middle;
 }
 

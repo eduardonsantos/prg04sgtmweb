@@ -160,12 +160,12 @@ export function LayoutPrincipal() {
 
             <button
               type="button"
-              className="botao-icone botao-icone--info"
+              className="botao botao--claro-discreto topbar-institucional__sistema"
               title="Informações do sistema"
-              aria-label="Informações do sistema"
               onClick={() => setModalAberto(true)}
             >
-              <Icone nome="info" tamanho={18} />
+              <Icone nome="info" tamanho={15} />
+              Sistema
             </button>
 
             <button
