@@ -87,7 +87,7 @@ export function ModalIptu({ imposto, aoFechar, aoSalvar }) {
               type="text"
               value={formulario.descricao}
               onChange={(evento) => alterar('descricao', evento.target.value)}
-              placeholder="Ex.: IPTU 2026, IPTU Progressivo no Tempo 2026, Contribuição de Melhoria 2026"
+              placeholder="Ex.: IPTU, IPTU Progressivo no Tempo, Contribuição de Melhoria"
               maxLength={120}
               autoFocus
             />
