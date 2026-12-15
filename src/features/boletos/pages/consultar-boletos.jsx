@@ -5,6 +5,7 @@ import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-ap
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { exportarParaCsv } from '../../../infrastructure/utils/exportar-csv.js'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
@@ -20,6 +21,10 @@ import {
 import '../styles/boletos.css'
 
 const TONS_STATUS = { PAGO: 'pago', PENDENTE: 'pendente', VENCIDO: 'vencido' }
+
+function valorCsv(valor) {
+  return (Number(valor) || 0).toFixed(2).replace('.', ',')
+}
 
 export function ConsultarBoletos() {
   const { sessao } = useAutenticacao()
@@ -107,8 +112,47 @@ export function ConsultarBoletos() {
     return { boleto: boletoDAM, lancamento, imovel, contribuinte }
   }, [boletoDAM, contribuintes, imoveis, lancamentos])
 
+  const cadastroPorLancamento = useMemo(() => {
+    const imovelPorId = new Map(imoveis.map((imovel) => [String(imovel.id), imovel]))
+    const contribuintePorId = new Map(
+      contribuintes.map((contribuinte) => [String(contribuinte.id), contribuinte]),
+    )
+    const mapa = new Map()
+
+    lancamentos.forEach((lancamento) => {
+      const imovel = imovelPorId.get(String(lancamento.imovelId)) || null
+      const contribuinte =
+        contribuintePorId.get(
+          String(imovel?.contribuinteId ?? lancamento.contribuinteId),
+        ) || null
+      mapa.set(String(lancamento.id), { lancamento, imovel, contribuinte })
+    })
+
+    return mapa
+  }, [contribuintes, imoveis, lancamentos])
+
   function inscricaoDoBoleto(boleto) {
     return inscricaoPorLancamento.get(String(boleto.lancamentoId)) || '—'
+  }
+
+  function cadastroDoBoleto(boleto) {
+    return cadastroPorLancamento.get(String(boleto.lancamentoId)) || {}
+  }
+
+  function contribuinteDoBoleto(boleto) {
+    const cadastro = cadastroDoBoleto(boleto)
+    return (
+      cadastro.contribuinte?.nome ||
+      cadastro.imovel?.contribuinteNome ||
+      boleto.contribuinteNome ||
+      'Não informado'
+    )
+  }
+
+  function parcelaDoBoleto(boleto) {
+    if (!boleto.numeroParcela) return 'Única'
+    const total = cadastroDoBoleto(boleto).lancamento?.quantidadeBoletos
+    return total ? `${boleto.numeroParcela}/${total}` : String(boleto.numeroParcela)
   }
 
   const boletosFiltrados = useMemo(() => {
@@ -136,6 +180,29 @@ export function ConsultarBoletos() {
     idsPendentes,
     inscricaoPorLancamento,
   ])
+
+  function exportarBoletosCsv() {
+    exportarParaCsv(
+      'boletos',
+      [
+        { rotulo: 'Número', valor: (boleto) => boleto.id },
+        { rotulo: 'Contribuinte', valor: contribuinteDoBoleto },
+        { rotulo: 'Inscrição Imobiliária', valor: inscricaoDoBoleto },
+        { rotulo: 'Parcela', valor: parcelaDoBoleto },
+        { rotulo: 'Vencimento', valor: (boleto) => formatarData(boleto.dataVencimento) },
+        { rotulo: 'Valor Original', valor: (boleto) => valorCsv(boleto.valorBoleto) },
+        {
+          rotulo: 'Valor Atualizado',
+          valor: (boleto) =>
+            valorCsv(
+              boleto.valorAtualizado ?? boleto.valorTotalAtualizado ?? boleto.valorBoleto,
+            ),
+        },
+        { rotulo: 'Situação', valor: (boleto) => boleto.status || '—' },
+      ],
+      boletosFiltrados,
+    )
+  }
 
   function recarregar() {
     setCarregando(true)
@@ -244,6 +311,15 @@ export function ConsultarBoletos() {
             <span className="modulo__contagem">
               <strong>{boletosFiltrados.length}</strong> boleto(s)
             </span>
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={exportarBoletosCsv}
+              disabled={boletosFiltrados.length === 0}
+            >
+              <Icone nome="documento" tamanho={15} />
+              Exportar CSV
+            </button>
             <button type="button" className="botao botao--primario" onClick={recarregar}>
               <Icone nome="filtro" tamanho={15} />
               Filtrar

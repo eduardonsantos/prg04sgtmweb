@@ -5,6 +5,7 @@ import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-ap
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { exportarParaCsv } from '../../../infrastructure/utils/exportar-csv.js'
 import { formatarData, formatarDataHora, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
@@ -15,6 +16,23 @@ import '../styles/pagamentos.css'
 
 function estaEstornado(pagamento) {
   return pagamento.ativo === false || pagamento.status === 'ESTORNADO'
+}
+
+function valorCsv(valor) {
+  return (Number(valor) || 0).toFixed(2).replace('.', ',')
+}
+
+function obterVencimento(pagamento, boleto) {
+  return (
+    pagamento.dataVencimento ||
+    pagamento.vencimento ||
+    pagamento.dataVencimentoBoleto ||
+    boleto?.dataVencimento
+  )
+}
+
+function obterSituacao(pagamento) {
+  return estaEstornado(pagamento) ? 'ESTORNADO' : pagamento.status || 'APROVADO'
 }
 
 function obterContribuinte(pagamento) {
@@ -156,6 +174,48 @@ export function GerenciarPagamentos() {
     inscricaoPorBoleto,
   ])
 
+  function exportarPagamentosCsv() {
+    exportarParaCsv(
+      'pagamentos',
+      [
+        { rotulo: 'Recibo', valor: (pagamento) => pagamento.id },
+        { rotulo: 'Contribuinte', valor: obterContribuinte },
+        {
+          rotulo: 'Inscrição Imobiliária',
+          valor: (pagamento) =>
+            inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—',
+        },
+        {
+          rotulo: 'Parcela',
+          valor: (pagamento) => {
+            const boleto = boletoPorId.get(String(pagamento.boletoId))
+            const lancamento = lancamentoPorId.get(String(boleto?.lancamentoId))
+            return obterParcela(pagamento, boleto, lancamento)
+          },
+        },
+        {
+          rotulo: 'Vencimento',
+          valor: (pagamento) =>
+            formatarData(
+              obterVencimento(pagamento, boletoPorId.get(String(pagamento.boletoId))),
+            ),
+        },
+        { rotulo: 'Data Pagamento', valor: (pagamento) => formatarData(pagamento.dataPagamento) },
+        { rotulo: 'Meio de Pagamento', valor: (pagamento) => pagamento.meioPagamento || 'BALCAO' },
+        { rotulo: 'Valor Pago', valor: (pagamento) => valorCsv(pagamento.valorPago) },
+        { rotulo: 'Situação', valor: obterSituacao },
+        {
+          rotulo: 'Motivo Estorno',
+          valor: (pagamento) =>
+            estaEstornado(pagamento)
+              ? pagamento.motivoEstorno || pagamento.motivo || ''
+              : '',
+        },
+      ],
+      pagamentosFiltrados,
+    )
+  }
+
   function recarregar() {
     setCarregando(true)
     setVersao((atual) => atual + 1)
@@ -245,6 +305,15 @@ export function GerenciarPagamentos() {
           <span className="modulo__contagem">
             <strong>{pagamentosFiltrados.length}</strong> pagamento(s)
           </span>
+          <button
+            type="button"
+            className="botao botao--secundario"
+            onClick={exportarPagamentosCsv}
+            disabled={pagamentosFiltrados.length === 0}
+          >
+            <Icone nome="documento" tamanho={15} />
+            Exportar CSV
+          </button>
           <button type="button" className="botao botao--primario" onClick={recarregar}>
             <Icone nome="filtro" tamanho={15} />
             Filtrar
@@ -324,12 +393,7 @@ export function GerenciarPagamentos() {
               rotulo: 'Vencimento',
               renderizar: (pagamento) => {
                 const boleto = boletoPorId.get(String(pagamento.boletoId))
-                return formatarData(
-                  pagamento.dataVencimento ||
-                    pagamento.vencimento ||
-                    pagamento.dataVencimentoBoleto ||
-                    boleto?.dataVencimento,
-                )
+                return formatarData(obterVencimento(pagamento, boleto))
               },
             },
             {
