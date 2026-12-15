@@ -35,17 +35,6 @@ const CAMADAS_TILE = {
   },
   satelite: {
     rotulo: 'Satélite',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    opcoes: {
-      attribution: '&copy; Esri',
-      maxNativeZoom: 17,
-      maxZoom: ZOOM_MAXIMO_MAPA,
-      errorTileUrl: TILE_TRANSPARENTE,
-    },
-    comRotulos: true,
-  },
-  sateliteNitido: {
-    rotulo: 'Satélite nítido',
     url: 'https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     opcoes: {
       attribution: '&copy; Esri',
