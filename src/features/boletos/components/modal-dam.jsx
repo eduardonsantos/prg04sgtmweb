@@ -1,92 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import QRCode from 'qrcode'
 import { Brasao } from '../../../infrastructure/components/brasao.jsx'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import {
+  gerarPixCopiaECola,
+  gerarSvgCodigoBarras,
+  formatarLinhaDigitavel,
+} from '../../../infrastructure/utils/documento-arrecadacao.js'
 import {
   formatarCep,
   formatarCpfCnpj,
   formatarData,
   formatarDataHora,
   formatarMoeda,
+  somenteDigitos,
 } from '../../../infrastructure/utils/formatadores.js'
 import { obterValorAtualizado } from '../services/boleto-service.js'
 import '../styles/dam.css'
-
-// Padrões do Interleaved 2 of 5: 1 = módulo estreito, 2 = módulo largo.
-const PADROES_ITF = {
-  0: [1, 1, 2, 2, 1],
-  1: [2, 1, 1, 1, 2],
-  2: [1, 2, 1, 1, 2],
-  3: [2, 2, 1, 1, 1],
-  4: [1, 1, 2, 1, 2],
-  5: [2, 1, 2, 1, 1],
-  6: [1, 2, 2, 1, 1],
-  7: [1, 1, 1, 2, 2],
-  8: [2, 1, 1, 2, 1],
-  9: [1, 2, 1, 2, 1],
-}
-
-function gerarModulosITF(valor) {
-  const digitos = String(valor || '').replace(/\D/g, '')
-  if (digitos.length < 2 || digitos.length % 2 !== 0) return null
-
-  const modulos = []
-  const adicionar = (largura, barra) => {
-    for (let i = 0; i < largura; i += 1) modulos.push(barra)
-  }
-
-  adicionar(1, true)
-  adicionar(1, false)
-  adicionar(1, true)
-  adicionar(1, false)
-
-  for (let i = 0; i < digitos.length; i += 2) {
-    const barras = PADROES_ITF[digitos[i]]
-    const espacos = PADROES_ITF[digitos[i + 1]]
-    if (!barras || !espacos) return null
-    for (let j = 0; j < 5; j += 1) {
-      adicionar(barras[j], true)
-      adicionar(espacos[j], false)
-    }
-  }
-
-  adicionar(2, true)
-  adicionar(1, false)
-  adicionar(1, true)
-
-  return modulos
-}
-
-function CodigoBarrasITF({ valor, altura = 64, unidade = 2 }) {
-  const modulos = useMemo(() => gerarModulosITF(valor), [valor])
-  if (!modulos) return null
-
-  const largura = modulos.length * unidade
-  let x = 0
-  const barras = []
-
-  modulos.forEach((barra, indice) => {
-    if (barra) {
-      barras.push(
-        <rect key={indice} x={x} y={0} width={unidade} height={altura} fill="#000000" />,
-      )
-    }
-    x += unidade
-  })
-
-  return (
-    <svg
-      className="dam-codigo-barras"
-      width={largura}
-      height={altura}
-      viewBox={`0 0 ${largura} ${altura}`}
-      role="img"
-      aria-label="Código de barras do DAM"
-    >
-      {barras}
-    </svg>
-  )
-}
 
 function formatarEndereco(endereco) {
   if (!endereco) return 'Não informado'
@@ -104,13 +35,43 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
   const [valor, setValor] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [erroCopia, setErroCopia] = useState('')
+  const [copiado, setCopiado] = useState('')
+  const [pixQrCode, setPixQrCode] = useState('')
   const [emitidoEm] = useState(() => new Date())
+
+  const total = Number(valor?.valorTotal ?? boleto?.valorBoleto) || 0
+  const pixCopiaECola = useMemo(
+    () => (boleto ? gerarPixCopiaECola({ boletoId: boleto.id, valor: total }) : ''),
+    [boleto, total],
+  )
 
   const bloqueado =
     !boleto ||
     boleto.ativo === false ||
-    boleto.status === 'ESTORNADO' ||
+    ['CANCELADO', 'ESTORNADO'].includes(boleto.status) ||
     boleto.estornado === true
+
+  useEffect(() => {
+    if (!pixCopiaECola) return undefined
+
+    let ativo = true
+    QRCode.toDataURL(pixCopiaECola, {
+      margin: 1,
+      width: 240,
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => {
+        if (ativo) setPixQrCode(url)
+      })
+      .catch(() => {
+        if (ativo) setPixQrCode('')
+      })
+
+    return () => {
+      ativo = false
+    }
+  }, [pixCopiaECola])
 
   useEffect(() => {
     function aoTeclar(evento) {
@@ -147,13 +108,11 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
   const valorOriginal = Number(valor?.valorOriginal ?? boleto.valorBoleto) || 0
   const multa = Number(valor?.multa) || 0
   const juros = Number(valor?.juros) || 0
-  const total = Number(valor?.valorTotal ?? boleto.valorBoleto) || 0
+  const linhaDigitavel = boleto.numeroCodigoBarras || ''
+  const codigoBarrasSvg = gerarSvgCodigoBarras(linhaDigitavel)
 
   const exercicio =
-    lancamento?.ano ||
-    boleto.ano ||
-    Number(String(boleto.dataVencimento || '').slice(0, 4)) ||
-    '—'
+    lancamento?.ano || boleto.ano || Number(String(boleto.dataVencimento || '').slice(0, 4)) || '—'
   const tipoImposto = lancamento?.impostoDescricao || boleto.impostoDescricao || 'IPTU'
   const totalParcelas = lancamento?.quantidadeBoletos || boleto.quantidadeParcelas
   const parcela = boleto.numeroParcela
@@ -172,8 +131,49 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
     boleto.contribuinteCpfCnpj ||
     lancamento?.contribuinteCpfCnpj ||
     ''
+  const telefoneContribuinte =
+    contribuinte?.telefone || imovel?.telefone || boleto.contribuinteTelefone || ''
   const inscricao =
     imovel?.inscricaoImobiliaria || lancamento?.imovelInscricao || boleto.inscricaoImobiliaria
+  const enderecoImovel = imovel?.endereco
+    ? formatarEndereco(imovel.endereco)
+    : lancamento?.imovelEndereco || 'Não informado'
+
+  async function copiarTexto(texto, chave) {
+    if (!texto) return
+    try {
+      await navigator.clipboard.writeText(texto)
+      setCopiado(chave)
+      setErroCopia('')
+      window.setTimeout(() => {
+        setCopiado((atual) => (atual === chave ? '' : atual))
+      }, 2000)
+    } catch {
+      setErroCopia('Não foi possível copiar automaticamente. Selecione o texto manualmente.')
+    }
+  }
+
+  function enviarWhatsApp() {
+    const mensagem = [
+      'DAM - Prefeitura Municipal de Central - BA',
+      `Contribuinte: ${nomeContribuinte}`,
+      `Inscrição: ${inscricao || 'Não informada'}`,
+      `Parcela: ${parcela}`,
+      `Vencimento: ${formatarData(boleto.dataVencimento)}`,
+      `Valor atualizado: ${formatarMoeda(total)}`,
+      `Linha digitável: ${linhaDigitavel || 'Não informada'}`,
+      `PIX Copia e Cola: ${pixCopiaECola}`,
+    ].join('\n')
+
+    const telefone = somenteDigitos(telefoneContribuinte)
+    const destino = telefone ? `55${telefone}` : ''
+
+    window.open(
+      `https://wa.me/${destino}?text=${encodeURIComponent(mensagem)}`,
+      '_blank',
+      'noopener,noreferrer',
+    )
+  }
 
   const documento = (
     <div
@@ -183,13 +183,20 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
       aria-label="Documento de Arrecadação Municipal"
     >
       <div className="dam-barra">
-        <span className="dam-barra__titulo">
-          DAM · Boleto #{boleto.id}
-        </span>
+        <span className="dam-barra__titulo">DAM · Boleto #{boleto.id}</span>
         <div className="dam-barra__acoes">
           <button type="button" className="botao botao--secundario" onClick={aoFechar}>
             <Icone nome="fechar" tamanho={16} />
             Fechar
+          </button>
+          <button
+            type="button"
+            className="botao botao--secundario"
+            onClick={enviarWhatsApp}
+            disabled={bloqueado}
+          >
+            <Icone nome="telefone" tamanho={16} />
+            Enviar via WhatsApp
           </button>
           <button
             type="button"
@@ -222,7 +229,7 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
 
         {bloqueado ? (
           <p className="dam-bloqueado">
-            Este boleto está estornado ou inativo e não pode ser emitido.
+            Este boleto está cancelado ou estornado e não pode ser emitido.
           </p>
         ) : (
           <>
@@ -233,7 +240,15 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
               </div>
               <div>
                 <span>CPF/CNPJ</span>
-                <strong>{documentoContribuinte ? formatarCpfCnpj(documentoContribuinte) : 'Não informado'}</strong>
+                <strong>
+                  {documentoContribuinte
+                    ? formatarCpfCnpj(documentoContribuinte)
+                    : 'Não informado'}
+                </strong>
+              </div>
+              <div>
+                <span>Telefone</span>
+                <strong>{telefoneContribuinte || 'Não informado'}</strong>
               </div>
               <div>
                 <span>Inscrição imobiliária</span>
@@ -241,7 +256,7 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
               </div>
               <div className="dam-largo">
                 <span>Endereço do imóvel</span>
-                <strong>{formatarEndereco(imovel?.endereco)}</strong>
+                <strong>{enderecoImovel}</strong>
               </div>
             </section>
 
@@ -276,7 +291,7 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
               <table className="dam-valores">
                 <tbody>
                   <tr>
-                    <th>Valor original</th>
+                    <th>Valor Original</th>
                     <td>{formatarMoeda(valorOriginal)}</td>
                   </tr>
                   <tr>
@@ -288,25 +303,73 @@ export function ModalDAM({ boleto, lancamento, imovel, contribuinte, aoFechar })
                     <td>{formatarMoeda(juros)}</td>
                   </tr>
                   <tr className="dam-valores__total">
-                    <th>Total atualizado</th>
+                    <th>Valor Total Atualizado</th>
                     <td>{carregando ? 'Calculando...' : formatarMoeda(total)}</td>
                   </tr>
                 </tbody>
               </table>
             </section>
 
+            <section className="dam-secao dam-pix">
+              <h2>PIX</h2>
+              <div className="dam-pix__conteudo">
+                {pixQrCode ? (
+                  <img className="dam-pix__qr" src={pixQrCode} alt="QR Code para pagamento PIX" />
+                ) : (
+                  <div className="dam-pix__qr-vazio">QR Code indisponível</div>
+                )}
+
+                <div className="dam-pix__dados">
+                  <span className="dam-pix__rotulo">PIX Copia e Cola</span>
+                  <code className="dam-pix__codigo">{pixCopiaECola}</code>
+                  {erroCopia && <span className="dam-erro">{erroCopia}</span>}
+                  <button
+                    type="button"
+                    className="botao botao--secundario botao--compacto"
+                    onClick={() => copiarTexto(pixCopiaECola, 'pix')}
+                  >
+                    <Icone nome={copiado === 'pix' ? 'check' : 'copiar'} tamanho={14} />
+                    {copiado === 'pix' ? 'Copiado' : 'Copiar código PIX'}
+                  </button>
+                </div>
+              </div>
+            </section>
+
             <section className="dam-secao dam-codigo">
-              <h2>Linha digitável</h2>
-              <code className="dam-linha-digitavel">
-                {boleto.numeroCodigoBarras || 'Não informada'}
-              </code>
-              <CodigoBarrasITF valor={boleto.numeroCodigoBarras} />
+              <h2>Ficha de Compensação</h2>
+
+              <div className="dam-codigo__linha">
+                <span>Linha Digitável</span>
+                <code className="dam-linha-digitavel">
+                  {formatarLinhaDigitavel(linhaDigitavel) || 'Não informada'}
+                </code>
+                <button
+                  type="button"
+                  className="botao botao--secundario botao--compacto"
+                  onClick={() => copiarTexto(linhaDigitavel, 'linha')}
+                  disabled={!linhaDigitavel}
+                >
+                  <Icone nome={copiado === 'linha' ? 'check' : 'copiar'} tamanho={14} />
+                  {copiado === 'linha' ? 'Copiado' : 'Copiar linha digitável'}
+                </button>
+              </div>
+
+              {codigoBarrasSvg ? (
+                <div
+                  className="dam-codigo-barras"
+                  dangerouslySetInnerHTML={{ __html: codigoBarrasSvg }}
+                />
+              ) : (
+                <code className="dam-fallback-barras">
+                  {linhaDigitavel || 'Código de barras não informado'}
+                </code>
+              )}
             </section>
           </>
         )}
 
         <footer className="dam-rodape">
-          <p>Documento gerado pelo SGTM. Código de barras simulado para fins acadêmicos.</p>
+          <p>Documento gerado pelo SGTM. Código de barras e PIX simulados para fins acadêmicos.</p>
           <span>Emitido em {formatarDataHora(emitidoEm)}</span>
         </footer>
       </article>

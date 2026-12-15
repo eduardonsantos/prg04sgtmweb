@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { Modal } from '../../../infrastructure/components/modal.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
+import { ModalDAM } from '../../boletos/components/modal-dam.jsx'
 import { listarBoletosPorLancamento } from '../../boletos/services/boleto-service.js'
+import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
+import { listarImoveis } from '../../imoveis/services/imovel-service.js'
 
 const TONS_STATUS = {
   PAGO: 'pago',
@@ -11,30 +14,70 @@ const TONS_STATUS = {
   VENCIDO: 'vencido',
 }
 
+function podeEmitirDAM(boleto) {
+  return (
+    boleto.ativo !== false &&
+    !['CANCELADO', 'ESTORNADO'].includes(boleto.status) &&
+    boleto.estornado !== true
+  )
+}
+
 export function ModalBoletosLancamento({ lancamento, aoFechar }) {
   const [boletos, setBoletos] = useState([])
+  const [imoveis, setImoveis] = useState([])
+  const [contribuintes, setContribuintes] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [boletoDAM, setBoletoDAM] = useState(null)
 
   useEffect(() => {
     let ativo = true
 
-    listarBoletosPorLancamento(lancamento.id)
-      .then((dados) => {
-        if (!ativo) return
-        setBoletos(Array.isArray(dados) ? dados : [])
-      })
-      .catch((error) => {
-        if (ativo) setErro(error.message || 'Não foi possível carregar os boletos.')
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false)
-      })
+    Promise.allSettled([
+      listarBoletosPorLancamento(lancamento.id),
+      listarImoveis(),
+      listarContribuintes(),
+    ]).then(([resultadoBoletos, resultadoImoveis, resultadoContribuintes]) => {
+      if (!ativo) return
+
+      if (resultadoBoletos.status === 'fulfilled') {
+        setBoletos(Array.isArray(resultadoBoletos.value) ? resultadoBoletos.value : [])
+      } else {
+        setErro(resultadoBoletos.reason?.message || 'Não foi possível carregar os boletos.')
+      }
+
+      if (resultadoImoveis.status === 'fulfilled') {
+        setImoveis(Array.isArray(resultadoImoveis.value) ? resultadoImoveis.value : [])
+      }
+
+      if (resultadoContribuintes.status === 'fulfilled') {
+        setContribuintes(
+          Array.isArray(resultadoContribuintes.value) ? resultadoContribuintes.value : [],
+        )
+      }
+
+      setCarregando(false)
+    })
 
     return () => {
       ativo = false
     }
   }, [lancamento.id])
+
+  const dadosDAM = useMemo(() => {
+    if (!boletoDAM) return null
+
+    const imovel =
+      imoveis.find((item) => String(item.id) === String(lancamento.imovelId)) || null
+    const contribuinte =
+      contribuintes.find(
+        (item) =>
+          String(item.id) ===
+          String(imovel?.contribuinteId ?? lancamento.contribuinteId),
+      ) || null
+
+    return { boleto: boletoDAM, imovel, contribuinte }
+  }, [boletoDAM, contribuintes, imoveis, lancamento])
 
   return (
     <Modal
@@ -68,6 +111,7 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
                 <th scope="col">Valor</th>
                 <th scope="col">Vencimento</th>
                 <th scope="col">Status</th>
+                <th scope="col">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -90,6 +134,18 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
                   <td>
                     <Selo tom={TONS_STATUS[boleto.status] || 'neutro'}>{boleto.status}</Selo>
                   </td>
+                  <td>
+                    {podeEmitirDAM(boleto) && (
+                      <button
+                        type="button"
+                        className="botao-tabela"
+                        onClick={() => setBoletoDAM(boleto)}
+                      >
+                        <Icone nome="documento" tamanho={13} />
+                        Emitir DAM
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -100,6 +156,17 @@ export function ModalBoletosLancamento({ lancamento, aoFechar }) {
       <p className="modal__nota">
         Os códigos de barras são gerados automaticamente pelo sistema.
       </p>
+
+      {dadosDAM && (
+        <ModalDAM
+          key={dadosDAM.boleto.id}
+          boleto={dadosDAM.boleto}
+          lancamento={lancamento}
+          imovel={dadosDAM.imovel}
+          contribuinte={dadosDAM.contribuinte}
+          aoFechar={() => setBoletoDAM(null)}
+        />
+      )}
     </Modal>
   )
 }

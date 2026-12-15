@@ -351,7 +351,7 @@ export function ConsultarBoletos() {
                 variante: 'secundario',
                 ocultar:
                   boleto.ativo === false ||
-                  boleto.status === 'ESTORNADO' ||
+                  !['PENDENTE', 'VENCIDO', 'PAGO'].includes(boleto.status) ||
                   boleto.estornado === true,
                 onClick: () => setBoletoDAM(boleto),
               },

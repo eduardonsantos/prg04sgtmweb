@@ -12,10 +12,21 @@ const ANO_ATUAL = new Date().getFullYear()
 const PARCELA_MINIMA = 30
 const DESCONTO_COTA_UNICA = 0.1
 
-export function ModalLancamento({ lancamento, imoveis, impostos, aoFechar, aoSalvar }) {
+export function ModalLancamento({
+  lancamento,
+  imovelIdInicial,
+  imoveis,
+  impostos,
+  aoFechar,
+  aoSalvar,
+}) {
   const editando = Boolean(lancamento?.id)
   const [formulario, setFormulario] = useState({
-    imovelId: lancamento?.imovelId ? String(lancamento.imovelId) : '',
+    imovelId: lancamento?.imovelId
+      ? String(lancamento.imovelId)
+      : imovelIdInicial
+        ? String(imovelIdInicial)
+        : '',
     impostoId: lancamento?.impostoId ? String(lancamento.impostoId) : '',
     quantidadeParcelas: lancamento?.quantidadeBoletos || 1,
     ano: lancamento?.ano ?? ANO_ATUAL,

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
@@ -24,6 +25,8 @@ const ANO_ATUAL = new Date().getFullYear()
 
 export function GerenciarLancamentos() {
   const { sessao } = useAutenticacao()
+  const localizacao = useLocation()
+  const navegar = useNavigate()
   const podeGerenciar = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
   const { confirmar, elementoConfirmacao } = useConfirmacao()
 
@@ -37,10 +40,20 @@ export function GerenciarLancamentos() {
   const [busca, setBusca] = useState('')
   const [exercicioFiltro, setExercicioFiltro] = useState('TODOS')
   const [tributoFiltro, setTributoFiltro] = useState('TODOS')
-  const [modalAberto, setModalAberto] = useState(false)
+  const [modalAberto, setModalAberto] = useState(
+    () => Boolean(localizacao.state?.imovelId) && podeGerenciar,
+  )
   const [lancamentoEmEdicao, setLancamentoEmEdicao] = useState(null)
   const [lancamentoBoletos, setLancamentoBoletos] = useState(null)
+  const [imovelIdInicial, setImovelIdInicial] = useState(() =>
+    podeGerenciar ? localizacao.state?.imovelId ?? null : null,
+  )
   const [versao, setVersao] = useState(0)
+
+  useEffect(() => {
+    if (!localizacao.state?.imovelId) return
+    navegar(localizacao.pathname, { replace: true, state: null })
+  }, [localizacao, navegar])
 
   useEffect(() => {
     let ativo = true
@@ -435,11 +448,13 @@ export function GerenciarLancamentos() {
       {modalAberto && podeGerenciar && (
         <ModalLancamento
           lancamento={lancamentoEmEdicao}
+          imovelIdInicial={imovelIdInicial}
           imoveis={imoveisAtivos}
           impostos={impostosAtivos}
           aoFechar={() => {
             setModalAberto(false)
             setLancamentoEmEdicao(null)
+            setImovelIdInicial(null)
           }}
           aoSalvar={salvarLancamento}
         />

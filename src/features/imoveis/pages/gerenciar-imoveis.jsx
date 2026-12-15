@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
@@ -22,6 +23,7 @@ import '../styles/imoveis.css'
 
 export function GerenciarImoveis() {
   const { sessao } = useAutenticacao()
+  const navegar = useNavigate()
   const { confirmar, elementoConfirmacao } = useConfirmacao()
   const [imoveis, setImoveis] = useState([])
   const [contribuintes, setContribuintes] = useState([])
@@ -37,6 +39,7 @@ export function GerenciarImoveis() {
   const [versao, setVersao] = useState(0)
 
   const podeInativar = sessao?.nivelAcesso !== 'ATENDENTE'
+  const podeLancar = ['ADMIN', 'GERENTE', 'FISCAL'].includes(sessao?.nivelAcesso)
 
   useEffect(() => {
     let ativo = true
@@ -292,6 +295,13 @@ export function GerenciarImoveis() {
             iconeVazio="imoveis"
             tituloCard={(imovel) => `#${imovel.id} · ${imovel.inscricaoImobiliaria}`}
             acoes={(imovel) => [
+              {
+                rotulo: 'Lançar IPTU',
+                icone: 'impostos',
+                ocultar: !podeLancar || imovel.ativo === false,
+                onClick: () =>
+                  navegar('/lancamentos', { state: { imovelId: imovel.id } }),
+              },
               {
                 rotulo: 'Editar',
                 icone: 'lapis',
