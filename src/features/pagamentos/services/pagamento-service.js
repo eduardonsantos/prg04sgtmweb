@@ -6,7 +6,9 @@ const RECURSO = '/pagamentos'
 
 export async function listarPagamentos() {
   return extrairLista(
-    await clienteHttp.get(`${RECURSO}/findall${parametrosListagem('dataPagamento,desc')}`),
+    await clienteHttp.get(
+      `${RECURSO}/findall${parametrosListagem('dataPagamento,desc')}&incluirEstornados=true`,
+    ),
   )
 }
 

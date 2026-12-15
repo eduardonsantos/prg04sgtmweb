@@ -17,6 +17,38 @@ function estaEstornado(pagamento) {
   return pagamento.ativo === false || pagamento.status === 'ESTORNADO'
 }
 
+function obterContribuinte(pagamento) {
+  if (typeof pagamento.contribuinte === 'string') return pagamento.contribuinte
+
+  return (
+    pagamento.contribuinteNome ||
+    pagamento.nomeContribuinte ||
+    pagamento.contribuinte?.nome ||
+    '—'
+  )
+}
+
+function obterParcela(pagamento, boleto, lancamento) {
+  if (pagamento.parcela && String(pagamento.parcela).includes('/')) {
+    return pagamento.parcela
+  }
+
+  const numero =
+    pagamento.numeroParcela ??
+    boleto?.numeroParcela ??
+    (/^\d+$/.test(String(pagamento.parcela ?? '')) ? pagamento.parcela : null)
+
+  if (numero === null || numero === undefined || numero === '') return 'Única'
+
+  const total =
+    pagamento.totalParcelas ??
+    pagamento.quantidadeParcelas ??
+    pagamento.numeroParcelas ??
+    lancamento?.quantidadeBoletos
+
+  return total ? `${numero}/${total}` : String(numero)
+}
+
 export function GerenciarPagamentos() {
   const { sessao } = useAutenticacao()
   const podeEstornar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
@@ -68,16 +100,21 @@ export function GerenciarPagamentos() {
     }
   }, [versao])
 
-  const inscricaoPorBoleto = useMemo(() => {
-    const lancamentoPorId = new Map(
+  const { boletoPorId, lancamentoPorId, inscricaoPorBoleto } = useMemo(() => {
+    const mapaBoletos = new Map(boletos.map((boleto) => [String(boleto.id), boleto]))
+    const mapaLancamentos = new Map(
       lancamentos.map((lancamento) => [String(lancamento.id), lancamento]),
     )
-    const mapa = new Map()
+    const mapaInscricoes = new Map()
     boletos.forEach((boleto) => {
-      const lancamento = lancamentoPorId.get(String(boleto.lancamentoId))
-      mapa.set(String(boleto.id), lancamento?.imovelInscricao || '')
+      const lancamento = mapaLancamentos.get(String(boleto.lancamentoId))
+      mapaInscricoes.set(String(boleto.id), lancamento?.imovelInscricao || '')
     })
-    return mapa
+    return {
+      boletoPorId: mapaBoletos,
+      lancamentoPorId: mapaLancamentos,
+      inscricaoPorBoleto: mapaInscricoes,
+    }
   }, [boletos, lancamentos])
 
   const operadores = useMemo(
@@ -268,6 +305,33 @@ export function GerenciarPagamentos() {
                 inscricaoPorBoleto.get(String(pagamento.boletoId)) || '—',
             },
             {
+              chave: 'contribuinte',
+              rotulo: 'Contribuinte',
+              renderizar: (pagamento) => obterContribuinte(pagamento),
+            },
+            {
+              chave: 'parcela',
+              rotulo: 'Parcela',
+              renderizar: (pagamento) => {
+                const boleto = boletoPorId.get(String(pagamento.boletoId))
+                const lancamento = lancamentoPorId.get(String(boleto?.lancamentoId))
+                return obterParcela(pagamento, boleto, lancamento)
+              },
+            },
+            {
+              chave: 'vencimento',
+              rotulo: 'Vencimento',
+              renderizar: (pagamento) => {
+                const boleto = boletoPorId.get(String(pagamento.boletoId))
+                return formatarData(
+                  pagamento.dataVencimento ||
+                    pagamento.vencimento ||
+                    pagamento.dataVencimentoBoleto ||
+                    boleto?.dataVencimento,
+                )
+              },
+            },
+            {
               chave: 'usuarioNome',
               rotulo: 'Operador',
               renderizar: (pagamento) => pagamento.usuarioNome || 'Operador não informado',
@@ -304,9 +368,22 @@ export function GerenciarPagamentos() {
                   </Selo>
                   {estaEstornado(pagamento) && (
                     <div className="pagamento-status__estorno">
-                      <span>Motivo: {pagamento.motivoEstorno || '—'}</span>
-                      <span>Por: {pagamento.estornadoPor || '—'}</span>
-                      <span>Em: {formatarDataHora(pagamento.estornadoEm)}</span>
+                      <span>Motivo: {pagamento.motivoEstorno || pagamento.motivo || '—'}</span>
+                      <span>
+                        Por:{' '}
+                        {pagamento.estornadoPor ||
+                          pagamento.responsavelEstorno ||
+                          pagamento.usuarioEstorno ||
+                          '—'}
+                      </span>
+                      <span>
+                        Em:{' '}
+                        {formatarDataHora(
+                          pagamento.estornadoEm ||
+                            pagamento.dataEstorno ||
+                            pagamento.dataHoraEstorno,
+                        )}
+                      </span>
                     </div>
                   )}
                 </div>

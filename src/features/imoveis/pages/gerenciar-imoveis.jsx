@@ -6,6 +6,7 @@ import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.j
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
+import { useConfirmacao } from '../../../infrastructure/hooks/use-confirmacao.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
@@ -21,6 +22,7 @@ import '../styles/imoveis.css'
 
 export function GerenciarImoveis() {
   const { sessao } = useAutenticacao()
+  const { confirmar, elementoConfirmacao } = useConfirmacao()
   const [imoveis, setImoveis] = useState([])
   const [contribuintes, setContribuintes] = useState([])
   const [lancamentos, setLancamentos] = useState([])
@@ -148,7 +150,12 @@ export function GerenciarImoveis() {
   }
 
   async function inativarImovel(imovel) {
-    if (!window.confirm(`Inativar o imóvel "${imovel.inscricaoImobiliaria}"?`)) return
+    const confirmado = await confirmar({
+      titulo: 'Inativar imóvel',
+      mensagem: `Inativar o imóvel "${imovel.inscricaoImobiliaria}"?`,
+      detalhe: 'O imóvel deixará de aparecer nas listagens ativas.',
+    })
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -321,6 +328,8 @@ export function GerenciarImoveis() {
           aoSalvar={salvarImovel}
         />
       )}
+
+      {elementoConfirmacao}
     </>
   )
 }

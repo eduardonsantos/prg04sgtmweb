@@ -5,6 +5,7 @@ import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-ap
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { useConfirmacao } from '../../../infrastructure/hooks/use-confirmacao.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { ModalUsuario } from '../components/modal-usuario.jsx'
 import {
@@ -17,6 +18,7 @@ import '../styles/usuarios.css'
 
 export function GerenciarUsuarios() {
   const { sessao } = useAutenticacao()
+  const { confirmar, elementoConfirmacao } = useConfirmacao()
   const [usuarios, setUsuarios] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -90,7 +92,12 @@ export function GerenciarUsuarios() {
   }
 
   async function inativarUsuario(usuario) {
-    if (!window.confirm(`Inativar o usuário "${usuario.nome}"?`)) return
+    const confirmado = await confirmar({
+      titulo: 'Inativar usuário',
+      mensagem: `Inativar o usuário "${usuario.nome}"?`,
+      detalhe: 'Ele perderá o acesso ao sistema até ser reativado.',
+    })
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -246,6 +253,8 @@ export function GerenciarUsuarios() {
           aoSalvar={salvarUsuario}
         />
       )}
+
+      {elementoConfirmacao}
     </>
   )
 }

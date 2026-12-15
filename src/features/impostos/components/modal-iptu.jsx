@@ -55,7 +55,12 @@ export function ModalIptu({ imposto, aoFechar, aoSalvar }) {
       await aoSalvar(dados)
       aoFechar()
     } catch (error) {
-      setErro(error.message || 'Não foi possível salvar o imposto.')
+      if (Number(error?.status) === 400 && error.message) {
+        // Mantém no topo a mensagem de validação devolvida pelo backend.
+        setErro(error.message)
+      } else {
+        setErro(error.message || 'Não foi possível salvar o imposto.')
+      }
     } finally {
       setSalvando(false)
     }

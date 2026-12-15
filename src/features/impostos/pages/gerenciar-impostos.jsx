@@ -4,6 +4,7 @@ import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { useConfirmacao } from '../../../infrastructure/hooks/use-confirmacao.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { ModalIptu } from '../components/modal-iptu.jsx'
 import {
@@ -25,6 +26,7 @@ function formatarPercentual(valor) {
 export function GerenciarImpostos() {
   const { sessao } = useAutenticacao()
   const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const { confirmar, elementoConfirmacao } = useConfirmacao()
 
   const [impostos, setImpostos] = useState([])
   const [carregando, setCarregando] = useState(true)
@@ -96,7 +98,12 @@ export function GerenciarImpostos() {
   }
 
   async function inativarImposto(imposto) {
-    if (!window.confirm(`Inativar o imposto "${imposto.descricao}"?`)) return
+    const confirmado = await confirmar({
+      titulo: 'Inativar imposto',
+      mensagem: `Inativar o imposto "${imposto.descricao}"?`,
+      detalhe: 'Ele deixará de aparecer nas listagens de impostos ativos.',
+    })
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -270,6 +277,8 @@ export function GerenciarImpostos() {
           aoSalvar={salvarImposto}
         />
       )}
+
+      {elementoConfirmacao}
     </>
   )
 }

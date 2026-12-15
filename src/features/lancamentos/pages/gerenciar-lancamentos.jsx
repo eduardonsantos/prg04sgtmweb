@@ -5,6 +5,7 @@ import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-ap
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
+import { useConfirmacao } from '../../../infrastructure/hooks/use-confirmacao.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
 import { listarImoveis } from '../../imoveis/services/imovel-service.js'
@@ -24,6 +25,7 @@ const ANO_ATUAL = new Date().getFullYear()
 export function GerenciarLancamentos() {
   const { sessao } = useAutenticacao()
   const podeGerenciar = ['ADMIN', 'FISCAL'].includes(sessao?.nivelAcesso)
+  const { confirmar, elementoConfirmacao } = useConfirmacao()
 
   const [lancamentos, setLancamentos] = useState([])
   const [imoveis, setImoveis] = useState([])
@@ -196,7 +198,12 @@ export function GerenciarLancamentos() {
   }
 
   async function inativarLancamento(lancamento) {
-    if (!window.confirm(`Inativar o lançamento #${lancamento.id}?`)) return
+    const confirmado = await confirmar({
+      titulo: 'Inativar lançamento',
+      mensagem: `Inativar o lançamento #${lancamento.id}?`,
+      detalhe: 'Os boletos vinculados também serão inativados.',
+    })
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -444,6 +451,8 @@ export function GerenciarLancamentos() {
           aoFechar={() => setLancamentoBoletos(null)}
         />
       )}
+
+      {elementoConfirmacao}
     </>
   )
 }

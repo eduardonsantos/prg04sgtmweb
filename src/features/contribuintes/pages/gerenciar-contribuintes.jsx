@@ -10,6 +10,7 @@ import {
   formatarTelefone,
   somenteDigitos,
 } from '../../../infrastructure/utils/formatadores.js'
+import { useConfirmacao } from '../../../infrastructure/hooks/use-confirmacao.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { ModalContribuinte } from '../components/modal-contribuinte.jsx'
 import { ModalImoveisContribuinte } from '../components/modal-imoveis-contribuinte.jsx'
@@ -23,6 +24,7 @@ import '../styles/contribuintes.css'
 
 export function GerenciarContribuintes() {
   const { sessao } = useAutenticacao()
+  const { confirmar, elementoConfirmacao } = useConfirmacao()
   const [contribuintes, setContribuintes] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -94,7 +96,12 @@ export function GerenciarContribuintes() {
   }
 
   async function inativarContribuinte(contribuinte) {
-    if (!window.confirm(`Inativar o contribuinte "${contribuinte.nome}"?`)) return
+    const confirmado = await confirmar({
+      titulo: 'Inativar contribuinte',
+      mensagem: `Inativar o contribuinte "${contribuinte.nome}"?`,
+      detalhe: 'Ele deixará de aparecer nas listagens de contribuintes ativos.',
+    })
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -290,6 +297,8 @@ export function GerenciarContribuintes() {
           aoFechar={() => setContribuinteImoveis(null)}
         />
       )}
+
+      {elementoConfirmacao}
     </>
   )
 }
