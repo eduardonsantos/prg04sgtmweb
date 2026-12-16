@@ -6,6 +6,7 @@ export const SITUACOES_FISCAIS = [
     rotulo: 'Adimplente',
     descricao: 'Possui lançamento e nenhum boleto vencido ou em atraso.',
     cor: '#16A34A',
+    corTexto: '#0F172A',
     tom: 'pago',
   },
   {
@@ -13,6 +14,7 @@ export const SITUACOES_FISCAIS = [
     rotulo: 'Pendente',
     descricao: 'Possui parcelas futuras a vencer.',
     cor: '#D97706',
+    corTexto: '#0F172A',
     tom: 'pendente',
   },
   {
@@ -20,6 +22,7 @@ export const SITUACOES_FISCAIS = [
     rotulo: 'Inadimplente',
     descricao: 'Possui boleto vencido.',
     cor: '#DC2626',
+    corTexto: '#FFFFFF',
     tom: 'vencido',
   },
   {
@@ -27,6 +30,7 @@ export const SITUACOES_FISCAIS = [
     rotulo: 'Sem Lançamento',
     descricao: 'Imóvel cadastrado sem tributo lançado no exercício.',
     cor: '#0B4F9F',
+    corTexto: '#FFFFFF',
     tom: 'info',
   },
 ]

@@ -6,7 +6,7 @@
 
 .pagamentos__contribuinte {
   color: #334155;
-  font-size: 13px;
+  font-size: var(--font-size-secundario);
   line-height: 1.35;
 }
 
@@ -23,12 +23,12 @@
 
 .pagamento-meio strong {
   color: var(--text-primary);
-  font-size: 0.74rem;
+  font-size: var(--font-size-secundario);
 }
 
 .pagamento-meio span {
   color: var(--text-secondary);
-  font-size: 0.68rem;
+  font-size: var(--font-size-selo);
 }
 
 .pagamento-status {
@@ -40,7 +40,7 @@
   display: grid;
   gap: 0.02rem;
   color: var(--text-secondary);
-  font-size: 0.66rem;
+  font-size: var(--font-size-selo);
 }
 
 .estorno-resumo {
@@ -61,7 +61,7 @@
 
 .estorno-resumo span {
   color: var(--text-secondary);
-  font-size: 0.64rem;
+  font-size: var(--font-size-selo);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -69,7 +69,7 @@
 
 .estorno-resumo strong {
   color: var(--text-primary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-secundario);
 }
 
 @media (max-width: 640px) {
@@ -85,5 +85,5 @@
 .campo--filtro {
   min-width: 140px;
   padding: 0.55rem 0.7rem;
-  font-size: 0.88rem;
+  font-size: var(--font-size-corpo);
 }

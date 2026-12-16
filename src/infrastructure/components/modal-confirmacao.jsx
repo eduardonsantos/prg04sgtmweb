@@ -22,14 +22,18 @@ export function ModalConfirmacao({
       </div>
 
       <div className="formulario__acoes">
-        <button type="button" className="botao botao--secundario" onClick={aoFechar}>
+        <button
+          type="button"
+          className="botao botao--secundario"
+          onClick={aoFechar}
+          autoFocus
+        >
           {rotuloCancelar}
         </button>
         <button
           type="button"
           className={`botao botao--${variante}`}
           onClick={aoConfirmar}
-          autoFocus
         >
           {rotuloConfirmar}
         </button>

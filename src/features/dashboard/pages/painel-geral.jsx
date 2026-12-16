@@ -139,31 +139,34 @@ export function PainelGeral() {
     }
   }, [])
 
+  const formatarValorIndicador = (valor) =>
+    carregando ? '—' : formatarMoeda(valor)
+
   const indicadores = [
     {
       rotulo: 'Total lançado',
-      valor: formatarMoeda(resumo.totalLancado),
+      valor: formatarValorIndicador(resumo.totalLancado),
       nota: 'Total do exercício',
       icone: 'documento',
       variante: 'lancado',
     },
     {
       rotulo: 'Total arrecadado',
-      valor: formatarMoeda(resumo.totalArrecadado),
+      valor: formatarValorIndicador(resumo.totalArrecadado),
       nota: 'Pagamentos confirmados',
       icone: 'cifrao',
       variante: 'arrecadado',
     },
     {
       rotulo: 'Em aberto',
-      valor: formatarMoeda(resumo.totalEmAberto),
+      valor: formatarValorIndicador(resumo.totalEmAberto),
       nota: 'Boletos pendentes',
       icone: 'relogio',
       variante: 'aberto',
     },
     {
       rotulo: 'Vencido',
-      valor: formatarMoeda(resumo.totalVencido),
+      valor: formatarValorIndicador(resumo.totalVencido),
       nota: 'Requer cobrança',
       icone: 'alerta',
       variante: 'vencido',
@@ -212,7 +215,7 @@ export function PainelGeral() {
             </div>
           )}
 
-          <section aria-labelledby="titulo-indicadores">
+          <section aria-labelledby="titulo-indicadores" aria-busy={carregando}>
             <div className="painel-geral__secao-cabecalho">
               <h2 id="titulo-indicadores">Indicadores do exercício</h2>
               <span>

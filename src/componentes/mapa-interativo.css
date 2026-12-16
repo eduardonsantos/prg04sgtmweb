@@ -40,7 +40,7 @@
   border: 0;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
   transition:
     background var(--transition-fast),
@@ -76,7 +76,7 @@
 }
 
 .mapa-interativo .leaflet-control-attribution {
-  font-size: 10px;
+  font-size: var(--font-size-secundario);
   background: rgba(255, 255, 255, 0.85);
 }
 
@@ -86,7 +86,7 @@
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: var(--font-size-secundario);
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }

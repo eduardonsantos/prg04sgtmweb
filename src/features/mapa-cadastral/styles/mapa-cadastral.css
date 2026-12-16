@@ -14,7 +14,7 @@
   border-radius: var(--radius-sm);
   background: var(--bg-card);
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
   transition:
     background var(--transition-fast),
@@ -30,11 +30,11 @@
 .legenda-situacao--ativo {
   border-color: var(--cor);
   background: var(--cor);
-  color: #FFFFFF;
+  color: var(--cor-texto, #FFFFFF);
 }
 
 .legenda-situacao--ativo:hover {
-  color: #FFFFFF;
+  color: var(--cor-texto, #FFFFFF);
 }
 
 .legenda-situacao__ponto {
@@ -95,7 +95,7 @@
   border-radius: var(--radius-sm);
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-size: 0.7rem;
+  font-size: var(--font-size-selo);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -171,7 +171,7 @@
   gap: 0.4rem;
   min-width: 0;
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: var(--font-size-secundario);
   font-weight: 700;
 }
 
@@ -196,13 +196,13 @@
 
 .imovel-mapa-item__corpo strong {
   color: var(--text-primary);
-  font-size: 0.78rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
 }
 
 .imovel-mapa-item__corpo span {
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--font-size-secundario);
   line-height: 1.35;
 }
 
@@ -243,7 +243,7 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.96);
   color: #09356B;
-  font-size: 0.7rem;
+  font-size: var(--font-size-selo);
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
@@ -281,7 +281,7 @@
 .mapa-cadastral__detalhes-sobretitulo {
   display: block;
   color: var(--color-primary);
-  font-size: 0.62rem;
+  font-size: var(--font-size-selo);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -317,7 +317,7 @@
 
 .mapa-cadastral__ficha dt {
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: var(--font-size-selo);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -326,7 +326,7 @@
 .mapa-cadastral__ficha dd {
   margin: 0;
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
   word-break: break-word;
 }
@@ -339,7 +339,7 @@
   border-top: 1px solid var(--border-subtle);
   background: #F8FAFC;
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-secundario);
 }
 
 @media (max-width: 1100px) {
