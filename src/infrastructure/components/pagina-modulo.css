@@ -187,7 +187,7 @@
 }
 
 .modulo__tabela td {
-  padding: 0.68rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--border-subtle);
   color: #334155;
   font-size: var(--font-size-corpo);
@@ -229,6 +229,7 @@
 
 .modulo__acoes-coluna {
   width: 1%;
+  min-width: 174px;
   text-align: right !important;
   white-space: nowrap;
 }
