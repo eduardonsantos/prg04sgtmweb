@@ -183,7 +183,7 @@
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .modulo__tabela td {
@@ -229,9 +229,8 @@
 
 .modulo__acoes-coluna {
   width: 1%;
-  min-width: 174px;
   text-align: right !important;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /* Estado vazio */

@@ -421,7 +421,6 @@ svg {
 
 .acoes-tabela .botao-tabela {
   width: 100%;
-  min-width: 150px;
   min-height: var(--alvo-toque);
   font-size: var(--font-size-secundario);
   white-space: nowrap;
