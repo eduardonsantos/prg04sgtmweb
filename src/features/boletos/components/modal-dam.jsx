@@ -16,7 +16,7 @@ import {
   formatarMoeda,
   somenteDigitos,
 } from '../../../infrastructure/utils/formatadores.js'
-import { obterValorAtualizado } from '../services/boleto-service.js'
+import { obterValorAtualizadoEmCache } from '../services/valor-atualizado-cache.js'
 import '../styles/dam.css'
 
 function formatarEndereco(endereco) {
@@ -362,7 +362,7 @@ export function ModalDAM({
 
     Promise.allSettled(
       alvos.map((item) =>
-        obterValorAtualizado(item.id).then((dados) => ({ id: item.id, dados })),
+        obterValorAtualizadoEmCache(item.id).then((dados) => ({ id: item.id, dados })),
       ),
     ).then((resultados) => {
       if (!ativo) return

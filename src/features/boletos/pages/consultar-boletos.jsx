@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
+import { boletoAtivo, boletoEmAtraso } from '../../../infrastructure/utils/boleto.js'
+import { diasDeAtraso, hojeIso } from '../../../infrastructure/utils/datas.js'
 import { exportarParaCsv } from '../../../infrastructure/utils/exportar-csv.js'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
@@ -12,7 +15,7 @@ import { listarImoveis } from '../../imoveis/services/imovel-service.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
 import { ModalDAM } from '../components/modal-dam.jsx'
 import { ModalPagamentoBoleto } from '../components/modal-pagamento-boleto.jsx'
-import { listarBoletos, listarBoletosPendentes } from '../services/boleto-service.js'
+import { listarBoletos } from '../services/boleto-service.js'
 import '../styles/boletos.css'
 
 const TONS_STATUS = { PAGO: 'pago', PENDENTE: 'pendente', VENCIDO: 'vencido' }
@@ -28,6 +31,7 @@ function resumirCodigoBarras(codigo) {
 }
 
 export function ConsultarBoletos() {
+  const localizacao = useLocation()
   const [boletos, setBoletos] = useState([])
   const [lancamentos, setLancamentos] = useState([])
   const [imoveis, setImoveis] = useState([])
@@ -37,12 +41,14 @@ export function ConsultarBoletos() {
   const [sucesso, setSucesso] = useState('')
   const [buscaInscricao, setBuscaInscricao] = useState('')
   const [statusFiltro, setStatusFiltro] = useState('TODOS')
-  const [somentePendentes, setSomentePendentes] = useState(false)
-  const [idsPendentes, setIdsPendentes] = useState(new Set())
+  const [somenteAtrasados, setSomenteAtrasados] = useState(
+    localizacao.state?.filtro === 'em-atraso',
+  )
   const [boletoPagamento, setBoletoPagamento] = useState(null)
   const [boletoDAM, setBoletoDAM] = useState(null)
   const [codigoCopiado, setCodigoCopiado] = useState(null)
   const [versao, setVersao] = useState(0)
+  const hoje = hojeIso()
 
   useEffect(() => {
     let ativo = true
@@ -236,7 +242,7 @@ export function ConsultarBoletos() {
     const termo = normalizarTexto(buscaInscricao.trim())
 
     return boletos
-      .filter((boleto) => boleto.ativo !== false)
+      .filter((boleto) => boletoAtivo(boleto))
       .filter((boleto) => {
         const inscricao = inscricaoPorLancamento.get(String(boleto.lancamentoId)) || ''
         const cadastro = cadastroPorLancamento.get(String(boleto.lancamentoId))
@@ -248,9 +254,7 @@ export function ConsultarBoletos() {
         return !termo || normalizarTexto(`${inscricao} ${contribuinte}`).includes(termo)
       })
       .filter((boleto) => {
-        if (somentePendentes) {
-          return boleto.status === 'VENCIDO' || idsPendentes.has(String(boleto.id))
-        }
+        if (somenteAtrasados) return boletoEmAtraso(boleto, hoje)
         if (statusFiltro !== 'TODOS') return boleto.status === statusFiltro
         return true
       })
@@ -315,8 +319,8 @@ export function ConsultarBoletos() {
     boletos,
     buscaInscricao,
     statusFiltro,
-    somentePendentes,
-    idsPendentes,
+    somenteAtrasados,
+    hoje,
     inscricaoPorLancamento,
     cadastroPorLancamento,
   ])
@@ -347,27 +351,13 @@ export function ConsultarBoletos() {
 
   function recarregar() {
     setCarregando(true)
-    setSomentePendentes(false)
-    setIdsPendentes(new Set())
+    setSomenteAtrasados(false)
     setVersao((atual) => atual + 1)
   }
 
-  async function alternarPendentes() {
-    if (somentePendentes) {
-      setSomentePendentes(false)
-      return
-    }
-
-    try {
-      const dados = await listarBoletosPendentes()
-      const lista = Array.isArray(dados) ? dados : []
-      setIdsPendentes(new Set(lista.map((boleto) => String(boleto.id))))
-      setSomentePendentes(true)
-      setStatusFiltro('TODOS')
-      setErro('')
-    } catch (error) {
-      setErro(error.message || 'Não foi possível carregar os boletos pendentes.')
-    }
+  function alternarAtrasados() {
+    setSomenteAtrasados((atual) => !atual)
+    setStatusFiltro('TODOS')
   }
 
   async function copiarCodigo(boleto) {
@@ -391,7 +381,7 @@ export function ConsultarBoletos() {
         trilha={['Início', 'Tributação', 'Boletos / DAM']}
         resumo={`Boletos: ${boletosFiltrados.length} | Em aberto: ${formatarMoeda(
           boletosFiltrados
-            .filter((boleto) => ['PENDENTE', 'VENCIDO'].includes(boleto.status))
+            .filter((boleto) => boleto.status !== 'PAGO')
             .reduce((soma, boleto) => soma + (Number(boleto.valorBoleto) || 0), 0),
         )}`}
         avisoRegistros={descreverTotalRegistros(boletos)}
@@ -416,9 +406,9 @@ export function ConsultarBoletos() {
                 value={statusFiltro}
                 onChange={(evento) => {
                   setStatusFiltro(evento.target.value)
-                  setSomentePendentes(false)
+                  setSomenteAtrasados(false)
                 }}
-                disabled={somentePendentes}
+                disabled={somenteAtrasados}
               >
                 <option value="TODOS">Status: todos</option>
                 <option value="PENDENTE">PENDENTE</option>
@@ -429,12 +419,13 @@ export function ConsultarBoletos() {
 
             <button
               type="button"
-              className={`botao ${somentePendentes ? 'botao--primario' : 'botao--secundario'}`}
-              aria-pressed={somentePendentes}
-              onClick={alternarPendentes}
+              className={`botao ${somenteAtrasados ? 'botao--primario' : 'botao--secundario'}`}
+              aria-pressed={somenteAtrasados}
+              title="Mostra boletos vencidos e pendentes com vencimento já passado"
+              onClick={alternarAtrasados}
             >
               <Icone nome="alerta" tamanho={16} />
-              Pendentes / vencidos
+              Em atraso
             </button>
 
             <span className="modulo__contagem">
@@ -449,15 +440,14 @@ export function ConsultarBoletos() {
               <Icone nome="documento" tamanho={15} />
               Exportar CSV
             </button>
-            {(buscaInscricao || statusFiltro !== 'TODOS' || somentePendentes) && (
+            {(buscaInscricao || statusFiltro !== 'TODOS' || somenteAtrasados) && (
               <button
                 type="button"
                 className="botao botao--secundario"
                 onClick={() => {
                   setBuscaInscricao('')
                   setStatusFiltro('TODOS')
-                  setSomentePendentes(false)
-                  setIdsPendentes(new Set())
+                  setSomenteAtrasados(false)
                 }}
               >
                 <Icone nome="fechar" tamanho={15} />
@@ -558,9 +548,21 @@ export function ConsultarBoletos() {
                 chave: 'status',
                 rotulo: 'Status',
                 classe: 'boletos__coluna-status',
-                renderizar: (boleto) => (
-                  <Selo tom={TONS_STATUS[boleto.status] || 'neutro'}>{boleto.status}</Selo>
-                ),
+                renderizar: (boleto) => {
+                  const atrasado = boletoEmAtraso(boleto, hoje)
+                  if (atrasado) {
+                    const dias = diasDeAtraso(boleto.dataVencimento)
+                    return (
+                      <div className="boletos__situacao">
+                        <Selo tom="vencido">EM ATRASO</Selo>
+                        <span className="boletos__situacao-nota">
+                          {dias} dia(s) de atraso
+                        </span>
+                      </div>
+                    )
+                  }
+                  return <Selo tom={TONS_STATUS[boleto.status] || 'neutro'}>{boleto.status}</Selo>
+                },
               },
             ]}
             linhas={boletosFiltrados}
@@ -594,7 +596,7 @@ export function ConsultarBoletos() {
             ]}
           />
         }
-        aviso="Código de barras com 44 dígitos. O atalho Pendentes/vencidos inclui também os boletos vencidos já listados."
+        aviso="Código de barras com 44 dígitos. O atalho Em atraso mostra boletos vencidos e também pendentes com vencimento já passado."
       />
 
       {dadosDAM && (

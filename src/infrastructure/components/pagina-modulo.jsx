@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CelulaTabela } from './celula-tabela.jsx'
+import { BotaoAjuda } from './ajuda-tela.jsx'
 import { Icone } from './icone.jsx'
 import { normalizarTexto } from '../utils/texto.js'
 import './pagina-modulo.css'
@@ -88,26 +89,29 @@ export function PaginaModulo({
           </div>
         </div>
 
-        {acaoCabecalho !== undefined ? (
-          acaoCabecalho ? <div className="modulo__acao">{acaoCabecalho}</div> : null
-        ) : (
-          <button
-            type="button"
-            className="botao botao--primario modulo__acao-principal"
-            onClick={() => {
-              if (aoNovo) {
-                aoNovo()
-                return
-              }
-              setMensagem(
-                `O cadastro de ${titulo.toLowerCase()} estará disponível em breve.`,
-              )
-            }}
-          >
-            <Icone nome="mais" tamanho={17} />
-            {rotuloNovo}
-          </button>
-        )}
+        <div className="modulo__acao">
+          <BotaoAjuda tela={titulo} />
+          {acaoCabecalho !== undefined ? (
+            acaoCabecalho
+          ) : (
+            <button
+              type="button"
+              className="botao botao--primario modulo__acao-principal"
+              onClick={() => {
+                if (aoNovo) {
+                  aoNovo()
+                  return
+                }
+                setMensagem(
+                  `O cadastro de ${titulo.toLowerCase()} estará disponível em breve.`,
+                )
+              }}
+            >
+              <Icone nome="mais" tamanho={17} />
+              {rotuloNovo}
+            </button>
+          )}
+        </div>
       </header>
 
       {alerta}

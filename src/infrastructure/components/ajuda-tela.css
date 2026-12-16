@@ -1,0 +1,14 @@
+.ajuda-tela__passos {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--text-primary);
+  font-size: var(--font-size-corpo);
+  line-height: 1.55;
+}
+
+.ajuda-tela__passos li::marker {
+  color: var(--color-primary);
+  font-weight: 800;
+}

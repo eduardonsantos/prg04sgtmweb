@@ -13,6 +13,7 @@ import {
 import { useConfirmacao } from '../../../infrastructure/hooks/use-confirmacao.jsx'
 import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { ModalContribuinte } from '../components/modal-contribuinte.jsx'
+import { ModalExtratoContribuinte } from '../components/modal-extrato-contribuinte.jsx'
 import { ModalImoveisContribuinte } from '../components/modal-imoveis-contribuinte.jsx'
 import {
   atualizarContribuinte,
@@ -34,6 +35,7 @@ export function GerenciarContribuintes() {
   const [modalAberto, setModalAberto] = useState(false)
   const [contribuinteEmEdicao, setContribuinteEmEdicao] = useState(null)
   const [contribuinteImoveis, setContribuinteImoveis] = useState(null)
+  const [contribuinteExtrato, setContribuinteExtrato] = useState(null)
   const [versao, setVersao] = useState(0)
 
   const podeInativar = sessao?.nivelAcesso !== 'ATENDENTE'
@@ -253,6 +255,11 @@ export function GerenciarContribuintes() {
             }
             acoes={(contribuinte) => [
               {
+                rotulo: 'Extrato',
+                icone: 'documento',
+                onClick: () => setContribuinteExtrato(contribuinte),
+              },
+              {
                 rotulo: 'Imóveis',
                 icone: 'imoveis',
                 onClick: () => setContribuinteImoveis(contribuinte),
@@ -293,6 +300,13 @@ export function GerenciarContribuintes() {
         <ModalImoveisContribuinte
           contribuinte={contribuinteImoveis}
           aoFechar={() => setContribuinteImoveis(null)}
+        />
+      )}
+
+      {contribuinteExtrato && (
+        <ModalExtratoContribuinte
+          contribuinte={contribuinteExtrato}
+          aoFechar={() => setContribuinteExtrato(null)}
         />
       )}
 
