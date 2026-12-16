@@ -14,7 +14,11 @@ export function GraficoBarras({
   aoVerDetalhes,
   larguraTotal = false,
 }) {
-  const maiorValor = Math.max(...itens.map((item) => Number(item.valor) || 0), 0)
+  const lista = Array.isArray(itens) ? itens : []
+  const maiorValor = lista.reduce(
+    (maior, item) => Math.max(maior, Number(item?.valor) || 0),
+    0,
+  )
 
   return (
     <article className={`painel-secao grafico-card${larguraTotal ? ' grafico-card--largo' : ''}`}>
@@ -23,7 +27,7 @@ export function GraficoBarras({
           <h2>{titulo}</h2>
           <p>{descricao}</p>
         </div>
-        {!carregando && itens.length > 0 && aoVerDetalhes && (
+        {!carregando && lista.length > 0 && aoVerDetalhes && (
           <button
             type="button"
             className="botao botao--secundario botao--compacto"
@@ -36,14 +40,14 @@ export function GraficoBarras({
 
       {carregando ? (
         <p className="grafico-card__estado">Carregando dados...</p>
-      ) : itens.length === 0 ? (
+      ) : lista.length === 0 ? (
         <div className="grafico-card__vazio">
           <Icone nome="info" tamanho={18} />
           <p>{mensagemVazia}</p>
         </div>
       ) : (
         <ul className={`grafico-barras${larguraTotal ? ' grafico-barras--duas-colunas' : ''}`}>
-          {itens.map((item) => {
+          {lista.map((item) => {
             const percentual =
               maiorValor > 0
                 ? Math.max(2, Math.round(((Number(item.valor) || 0) / maiorValor) * 100))
