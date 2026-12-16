@@ -1,8 +1,19 @@
-# SGTM · Sistema de Gestão de Tributos Municipais
+# SGTM · Sistema de Gerenciamento de Tributos Municipais
 
-Front-end React do **SGTM**, o Sistema de Gestão de Tributos Municipais da **Prefeitura Municipal de Central-BA**. O foco do sistema é a administração do **IPTU** (Imposto Predial e Territorial Urbano), reunindo cadastros, lançamentos, boletos, pagamentos e indicadores em um único ambiente.
+Front-end React do **SGTM**, o Sistema de Gerenciamento de Tributos Municipais da **Prefeitura Municipal de Central-BA**. O foco do sistema é a administração do **IPTU** (Imposto Predial e Territorial Urbano), reunindo cadastros, lançamentos, boletos, pagamentos e indicadores em um único ambiente.
 
 Este repositório é a camada de apresentação (React + Vite). A regra de negócio fica na API REST do SGTM, consumida via HTTP/JSON.
+
+## Acesso para avaliação
+
+| Item | Endereço / Valor |
+| --- | --- |
+| Aplicação em produção | https://prg04sgtmweb.vercel.app |
+| Usuário de avaliação | `gerente.tributos` |
+| Senha de avaliação | `Gerente2025` |
+| Repositório do back-end | https://github.com/eduardonsantos/prg04sgtm-backend |
+
+> **Atenção ao primeiro acesso:** a API está hospedada no plano gratuito do Render, que suspende o serviço após um período sem uso. A primeira requisição (login ou carregamento do painel) pode levar **até cerca de 1 minuto**. Se a tela ficar em "Carregando...", aguarde e tente novamente; as requisições seguintes são rápidas.
 
 ## Identidade visual
 
@@ -25,22 +36,23 @@ O tema usa a paleta inspirada na bandeira de Central-BA, definida em `src/infras
 - **React 19** + **Vite**
 - **React Router DOM 6** (rotas protegidas)
 - **Leaflet** (Mapa Cadastral interativo com camadas de Ruas e Satélite)
+- **QR Code PIX** (padrão EMVCo) e geração de PDF para documentos
 - **JavaScript + JSX + CSS** puro (tokens, CSS global e CSS por feature)
 - **API REST** do SGTM (Spring Boot + PostgreSQL) em repositório separado
 
 ## Como rodar localmente
 
-Pré-requisitos: [Node.js](https://nodejs.org) em versão LTS e a API do SGTM (opcional para navegar em modo demonstração).
+Pré-requisitos: [Node.js](https://nodejs.org) em versão LTS e a API do SGTM em execução (local ou publicada). **O front-end não funciona sem a API**: não há modo demonstração.
 
 ```bash
 # clone o repositório
-git clone <url-do-repositorio>
+git clone https://github.com/eduardonsantos/prg04sgtmweb.git
 cd prg04sgtmweb
 
 # instale as dependências
 npm install
 
-# (opcional) configure a URL da API
+# configure a URL da API
 cp .env.example .env.local
 
 # suba o servidor de desenvolvimento
@@ -53,13 +65,9 @@ Abra o endereço exibido no terminal (normalmente `http://localhost:5173`).
 
 | Variável | Padrão no código | Descrição |
 | --- | --- | --- |
-| `VITE_API_URL` | `http://localhost:8080` | URL base da API do SGTM. Em produção, configure na Vercel. |
+| `VITE_API_URL` | `http://localhost:8080` | URL base da API do SGTM. **Obrigatória em produção:** sem ela o build passa, mas todas as requisições apontam para `localhost` e falham. Configure na Vercel. |
 
-O arquivo `.env.local` não é versionado. Use `.env.example` como referência.
-
-### Modo demonstração
-
-Sem a API ligada, clique em **“Entrar em modo demonstração local”** na tela de login. A sessão é gravada em `localStorage` (`sgtm_sessao`) e permite navegar por todas as telas com dados ilustrativos. O perfil usado na demonstração é `ADMIN`; nenhuma chamada real à API é feita nesse modo. O estado mockado compartilhado fica em `sgtm_demonstracao_dados` e cobre usuários, contribuintes, imóveis, impostos, lançamentos, boletos e pagamentos. Com ele é possível testar listagem, cadastro, edição, geração de parcelas, baixa de pagamento, estorno e o recálculo dos indicadores do painel.
+O arquivo `.env.local` não é versionado. Use `.env.example` como referência. Após alterar uma variável na Vercel, é necessário um novo deploy.
 
 ## Arquitetura
 
@@ -68,102 +76,34 @@ O projeto segue **Package by Feature + Infrastructure**:
 - `src/features/<dominio>/` - tudo de um domínio de negócio (páginas, componentes, serviços e estilos próprios).
 - `src/infrastructure/` - o que é compartilhado por todo o sistema: cliente HTTP, autenticação, layout, componentes reutilizáveis, tokens e utilitários.
 
+Estrutura resumida (os principais diretórios; cada pasta contém mais arquivos do que os listados):
+
 ```
 prg04sgtmweb/
 ├── src/
-│   ├── assets/
-│   │   └── brasao-central.png       # Brasão oficial de Central-BA
 │   ├── app.jsx                      # Rotas da aplicação
 │   ├── main.jsx                     # Entrada (Router + Auth + estilos)
+│   ├── assets/                      # Brasão oficial de Central-BA
 │   ├── componentes/
 │   │   └── mapa-interativo.jsx      # Mapa Leaflet reutilizável (ruas e satélite)
 │   ├── features/
-│   │   ├── autenticacao/
-│   │   │   ├── pages/login.jsx
-│   │   │   ├── services/autenticacao-servico.js
-│   │   │   └── styles/login.css
-│   │   ├── dashboard/
-│   │   │   ├── components/card-indicador.jsx
-│   │   │   ├── pages/painel-geral.jsx
-│   │   │   ├── services/dashboard-servico.js
-│   │   │   └── styles/painel-geral.css
-│   │   ├── usuarios/
-│   │   │   ├── components/modal-usuario.jsx
-│   │   │   ├── pages/gerenciar-usuarios.jsx
-│   │   │   ├── services/usuario-service.js
-│   │   │   └── styles/usuarios.css
-│   │   ├── contribuintes/
-│   │   │   ├── components/
-│   │   │   │   ├── modal-contribuinte.jsx
-│   │   │   │   └── modal-imoveis-contribuinte.jsx
-│   │   │   ├── pages/gerenciar-contribuintes.jsx
-│   │   │   ├── services/contribuinte-service.js
-│   │   │   └── styles/contribuintes.css
-│   │   ├── imoveis/
-│   │   │   ├── components/modal-imovel.jsx
-│   │   │   ├── pages/gerenciar-imoveis.jsx
-│   │   │   ├── services/imovel-service.js
-│   │   │   └── styles/imoveis.css
-│   │   ├── impostos/
-│   │   │   ├── components/modal-iptu.jsx
-│   │   │   ├── pages/gerenciar-impostos.jsx
-│   │   │   ├── services/imposto-service.js
-│   │   │   └── styles/impostos.css
-│   │   ├── lancamentos/
-│   │   │   ├── components/
-│   │   │   │   ├── modal-boletos-lancamento.jsx
-│   │   │   │   └── modal-lancamento.jsx
-│   │   │   ├── pages/gerenciar-lancamentos.jsx
-│   │   │   ├── services/lancamento-service.js
-│   │   │   └── styles/lancamentos.css
-│   │   ├── boletos/
-│   │   │   ├── components/modal-pagamento-boleto.jsx
-│   │   │   ├── pages/consultar-boletos.jsx
-│   │   │   ├── services/boleto-service.js
-│   │   │   └── styles/boletos.css
-│   │   ├── pagamentos/
-│   │   │   ├── pages/gerenciar-pagamentos.jsx
-│   │   │   ├── services/pagamento-service.js
-│   │   │   └── styles/pagamentos.css
-│   │   └── mapa-cadastral/
-│   │       ├── pages/mapa-cadastral.jsx
-│   │       ├── services/mapa-cadastral-servico.js
-│   │       └── styles/mapa-cadastral.css
+│   │   ├── autenticacao/            # Login
+│   │   ├── dashboard/               # Painel geral, indicadores e gráficos
+│   │   ├── usuarios/                # Gestão de usuários (somente ADMIN)
+│   │   ├── contribuintes/           # Cadastro, imóveis vinculados e extrato financeiro
+│   │   ├── imoveis/                 # Cadastro imobiliário e valor venal
+│   │   ├── impostos/                # Parametrização de tributos por exercício
+│   │   ├── lancamentos/             # Lançamento e parcelamento
+│   │   ├── boletos/                 # Consulta, DAM, PIX e CND
+│   │   ├── pagamentos/              # Baixa e estorno
+│   │   └── mapa-cadastral/          # Mapa georreferenciado
 │   └── infrastructure/
-│       ├── api/
-│       │   ├── cliente-http.js
-│       │   └── resposta-api.js
-│       ├── auth/
-│       │   ├── contexto-autenticacao.jsx
-│       │   ├── contexto.js
-│       │   ├── perfis.js
-│       │   ├── rota-protegida.jsx
-│       │   ├── sessao-local.js
-│       │   └── use-autenticacao.js
-│       ├── components/
-│       │   ├── acesso-negado.jsx
-│       │   ├── brasao.jsx
-│       │   ├── icone.jsx
-│       │   ├── modal.jsx
-│       │   ├── modal.css
-│       │   ├── pagina-modulo.jsx
-│       │   ├── pagina-modulo.css
-│       │   └── selo.jsx
-│       ├── demonstracao/
-│       │   ├── apoio-demonstracao.js
-│       │   └── banco-demonstracao.js
-│       ├── layout/
-│       │   ├── layout-principal.jsx
-│       │   └── layout-principal.css
-│       ├── styles/
-│       │   ├── tokens.css
-│       │   └── global.css
-│       └── utils/
-│           ├── calculo-tributario.js
-│           ├── codigo-barras.js
-│           ├── datas.js
-│           ├── formatadores.js
-│           └── texto.js
+│       ├── api/                     # cliente-http.js e resposta-api.js
+│       ├── auth/                    # contexto, sessão, perfis e rota protegida
+│       ├── components/              # modal, tabela, selo, acesso negado, etc.
+│       ├── layout/                  # layout principal e menu
+│       ├── styles/                  # tokens.css e global.css
+│       └── utils/                   # cálculo, datas, formatadores, CSV, código de barras
 ├── .env.example
 ├── index.html
 ├── package.json
@@ -171,7 +111,7 @@ prg04sgtmweb/
 └── vite.config.js
 ```
 
-Cada feature de cadastro segue o mesmo desenho: `pages/` (tela), `services/` (chamadas à API) e, quando necessário, `components/` e `styles/`. Todas as páginas de domínio usam o componente compartilhado `PaginaModulo`, que já entrega cabeçalho, busca, filtros, tabela responsiva, estado vazio e ação de novo cadastro.
+Cada feature de cadastro segue o mesmo desenho: `pages/` (tela), `services/` (chamadas à API) e, quando necessário, `components/` e `styles/`.
 
 ### Nomenclatura (kebab-case)
 
@@ -188,33 +128,48 @@ Dentro dos arquivos:
 
 ## Rotas e perfis
 
-As rotas autenticadas ficam dentro de `LayoutPrincipal` e são protegidas por `RotaProtegida`. O menu de navegação é filtrado pelo `nivelAcesso` da sessão.
+As rotas autenticadas ficam dentro de `LayoutPrincipal`. A proteção funciona em duas camadas:
 
-| Rota | Tela | Perfis permitidos |
+1. **Guarda de rota (`RotaProtegida`):** visitantes sem sessão vão para `/login`. A rota `/usuarios` exige perfil `ADMIN`; quem acessa essa URL manualmente com outro perfil vê a tela de acesso negado.
+2. **Ocultação de ações na interface:** nas demais telas, botões e ações restritas (por exemplo, estorno, edição de tributos e lançamentos) ficam ocultos conforme o perfil da sessão. O menu de navegação também é filtrado pelo perfil.
+
+> **Importante:** a segurança efetiva é responsabilidade do **back-end**, que valida o token JWT e o perfil em cada requisição e responde `401`/`403`. A ocultação no front-end é apenas reforço de usabilidade.
+
+| Rota | Tela | Acesso no front-end |
 | --- | --- | --- |
-| `/login` | Login (com modo demonstração) | Público |
+| `/login` | Login | Público |
 | `/` | Painel geral (dashboard) | Todos autenticados |
-| `/contribuintes` | Contribuintes | ADMIN, FISCAL, ATENDENTE |
-| `/imoveis` | Imóveis | ADMIN, FISCAL, ATENDENTE |
-| `/impostos` | Impostos (consulta para ATENDENTE) | Todos autenticados |
-| `/lancamentos` | Lançamentos (consulta para ATENDENTE) | Todos autenticados |
-| `/boletos` | Boletos (pagamento liberado a todos) | Todos autenticados |
-| `/pagamentos` | Pagamentos | ADMIN, FISCAL, ATENDENTE |
+| `/contribuintes` | Contribuintes e extrato financeiro | Todos autenticados |
+| `/imoveis` | Imóveis | Todos autenticados |
+| `/impostos` | Impostos | Todos autenticados (ações restritas ocultas por perfil) |
+| `/lancamentos` | Lançamentos | Todos autenticados (ações restritas ocultas por perfil) |
+| `/boletos` | Boletos, DAM e CND | Todos autenticados |
+| `/pagamentos` | Pagamentos | Todos autenticados (estorno oculto por perfil) |
 | `/mapa-cadastral` | Mapa Cadastral | Todos autenticados |
-| `/usuarios` | Usuários | ADMIN |
+| `/usuarios` | Usuários | Somente `ADMIN` |
 
-Perfis do sistema: `ADMIN` (administra tudo, incluindo usuários), `FISCAL` (cadastros tributários, lançamentos, boletos, estornos) e `ATENDENTE` (contribuintes, imóveis, pagamentos e leitura geral).
+Perfis do sistema (definidos no back-end):
+
+- **ADMIN**: acesso irrestrito, incluindo a área de usuários.
+- **GERENTE**: gestão de tributos, lançamentos, boletos, pagamentos e cadastros.
+- **FISCAL**: cadastros, lançamentos, boletos e estornos; consulta de impostos.
+- **ATENDENTE**: contribuintes, imóveis e baixa de pagamentos; demais telas somente leitura.
+
+### Recuperação de senha
+
+Não há recuperação pública de senha por e-mail, por decisão de segurança (evita enumeração de usuários). A redefinição é feita presencialmente por um `ADMIN` na tela de Usuários, e o servidor altera a senha provisória em seguida.
 
 ## Autenticação e cliente HTTP
 
-- `contexto-autenticacao.jsx` gerencia a sessão `{ token, nome, nivelAcesso }` no `localStorage`, sob a chave `sgtm_sessao`, e expõe `entrar`, `entrarEmDemonstracao` e `sair`. O hook `useAutenticacao` fica em `use-autenticacao.js`.
+- `contexto-autenticacao.jsx` gerencia a sessão `{ token, nome, perfil }` no `localStorage`, sob a chave `sgtm_sessao`, e expõe `entrar` e `sair`. A expiração do JWT é verificada no cliente. O hook `useAutenticacao` fica em `use-autenticacao.js`.
 - `rota-protegida.jsx` redireciona visitantes para `/login` e bloqueia perfis sem permissão com a tela de acesso restrito.
 - `cliente-http.js` encapsula o `fetch`, usa `import.meta.env.VITE_API_URL || 'http://localhost:8080'`, envia `Authorization: Bearer <token>`, limpa a sessão e redireciona para `/login` em `401`, e lança `Error` com `dados.message` + a lista formatada de `dados.camposInvalidos` quando houver erro de validação.
-- Os services normalizam respostas paginadas do Spring (`content`) para arrays e usam `comFallbackDemonstracao` quando a API está offline ou a sessão é local.
+- Os services normalizam respostas paginadas do Spring (`content`) para arrays.
+- O token fica em `localStorage`, padrão comum em SPAs. É uma escolha consciente de simplicidade; o risco associado (XSS) é mitigado pela ausência de HTML injetado e pela expiração do token.
 
 ## Integração com a API
 
-Os serviços de cada feature já apontam para os recursos do back-end do SGTM:
+Os serviços de cada feature apontam para os recursos do back-end do SGTM. A tabela abaixo resume os módulos; a lista oficial de rotas, com os perfis exigidos, está no README do repositório do back-end.
 
 | Módulo | Endpoints principais |
 | --- | --- |
@@ -229,11 +184,18 @@ Os serviços de cada feature já apontam para os recursos do back-end do SGTM:
 | Dashboard | `GET /dashboard/resumo` |
 | Mapa Cadastral | Leaflet com classificação fiscal dos imóveis georreferenciados e demarcação de terrenos |
 
-O dashboard consome `GET /dashboard/resumo` apenas para perfis `ADMIN` e `FISCAL` (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Para `ATENDENTE`, a tela não chama o endpoint e exibe atalhos operacionais, evitando erro 403. No modo demonstração, os totais são recalculados a partir do estado mockado (lançamentos ativos, boletos em aberto, pagamentos aprovados e estornos).
+O dashboard consome `GET /dashboard/resumo` apenas para perfis com permissão de visão gerencial (`totalLancado`, `totalArrecadado`, `totalEmAberto`, `totalVencido` e `boletosPorStatus`). Para perfis operacionais, a tela não chama o endpoint e exibe atalhos, evitando erro 403.
 
 O pagamento de boleto envia apenas `boletoId`, `valorPago` e `dataPagamento` em `POST /pagamentos/save`. O operador é identificado pelo token JWT, nunca por `usuarioId` no payload.
 
-O Mapa Cadastral exibe os imóveis georreferenciados com pinos SVG coloridos conforme a situação fiscal (Adimplente, Pendente, Inadimplente ou Sem Lançamento), alternância entre Mapa de Ruas (OpenStreetMap) e Satélite (Esri World Imagery), além de demarcação por clique ou GPS no cadastro/edição do imóvel.
+O Mapa Cadastral exibe os imóveis georreferenciados com pinos coloridos conforme a situação fiscal (Adimplente, Pendente, Inadimplente ou Sem Lançamento), alternância entre Mapa de Ruas (OpenStreetMap) e Satélite (Esri World Imagery), além de demarcação por clique ou GPS no cadastro/edição do imóvel.
+
+### Limites conhecidos
+
+- **Listagens:** as telas carregam até **200 registros** por consulta (`size=200`), e busca e filtros são feitos no cliente. Quando há mais registros que o limite, a interface avisa com "Exibindo X de Y registros". Paginação e filtros no servidor estão previstos como evolução.
+- **Cold start da API:** não há timeout nem nova tentativa automática nas requisições; veja o aviso na seção "Acesso para avaliação".
+- **Cálculo de valor venal:** a prévia exibida no cadastro usa valores por m² definidos em `src/infrastructure/utils/calculo-tributario.js`. O valor oficial é o calculado e persistido pelo back-end.
+- **Testes automatizados:** o projeto ainda não possui testes nem pipeline de CI; a verificação é feita por `npm run lint` e `npm run build`.
 
 ## Scripts
 
@@ -249,7 +211,7 @@ O Mapa Cadastral exibe os imóveis georreferenciados com pinos SVG coloridos con
 O projeto é compatível com o deploy automático da Vercel:
 
 1. Importe este repositório na Vercel. O preset **Vite** é detectado automaticamente (`npm run build`, saída `dist`).
-2. Configure `VITE_API_URL` em **Settings → Environment Variables** apontando para a API publicada do SGTM.
+2. Configure `VITE_API_URL` em **Settings → Environment Variables** apontando para a API publicada do SGTM (por exemplo, `https://SEU-BACKEND.onrender.com`) e faça um novo deploy.
 3. O `vercel.json` já contém o rewrite de SPA, necessário para recarregar rotas como `/contribuintes` sem 404:
 
 ```json
@@ -263,3 +225,4 @@ O projeto é compatível com o deploy automático da Vercel:
 ## Autor
 
 Desenvolvido por **Eduardo Nascimento Santos** para a Prefeitura Municipal de Central-BA.
+Disciplina: PRG04 [2026.2].
