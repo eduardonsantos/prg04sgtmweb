@@ -486,6 +486,11 @@ svg {
   font-weight: 600;
 }
 
+.formulario__dica--discreta {
+  color: #64748B;
+  font-size: 0.75rem;
+}
+
 .opcao-checkbox {
   display: flex;
   align-items: flex-start;

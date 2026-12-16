@@ -284,7 +284,6 @@ export function GerenciarContribuintes() {
             ]}
           />
         }
-        aviso="O perfil ATENDENTE pode cadastrar e editar, mas não inativar contribuintes."
       />
 
       {modalAberto && (

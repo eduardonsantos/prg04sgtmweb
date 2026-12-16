@@ -571,7 +571,6 @@ export function MapaCadastral() {
             </section>
           </div>
         }
-        aviso="Use a rolagem do mouse para zoom direto e alterne entre Satélite e Mapa de Ruas no canto superior direito do mapa."
       />
 
       {imovelParaDemarcar && (

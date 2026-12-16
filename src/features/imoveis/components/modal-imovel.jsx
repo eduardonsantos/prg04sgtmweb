@@ -447,6 +447,10 @@ export function ModalImovel({
             <span className="formulario__dica">
               Preencha apenas se o valor venal for diferente do calculado pela metragem.
             </span>
+            <span className="formulario__dica formulario__dica--discreta">
+              Cálculo automático: (Área do terreno × R$ 500,00) + (Área construída × R$
+              800,00).
+            </span>
             <ErroCampo mensagem={erros.valorVenalManual} />
           </label>
         </div>

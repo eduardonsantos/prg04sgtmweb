@@ -440,7 +440,6 @@ export function GerenciarLancamentos() {
             }}
           />
         }
-        aviso="Ações de criar, editar e inativar exigem Administrador, Gerente do Setor ou Fiscal. Lançamentos com boleto PAGO não podem ser editados nem inativados."
       />
 
       {modalAberto && podeGerenciar && (

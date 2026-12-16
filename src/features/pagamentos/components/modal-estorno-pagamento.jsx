@@ -69,8 +69,8 @@ export function ModalEstornoPagamento({ pagamento, aoFechar, aoEstornar }) {
         </label>
 
         <p className="formulario__dica">
-          O motivo será registrado junto com o seu nome e a data/hora do estorno. O boleto
-          vinculado será reaberto como PENDENTE ou VENCIDO.
+          O estorno reabre o boleto vinculado como PENDENTE ou VENCIDO e registra o motivo,
+          o operador responsável e a data/hora da ação.
         </p>
 
         <div className="formulario__acoes">

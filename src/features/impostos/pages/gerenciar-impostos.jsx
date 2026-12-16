@@ -263,7 +263,6 @@ export function GerenciarImpostos() {
             }
           />
         }
-        aviso="A criação e a edição de alíquotas e impostos são exclusivas do Gerente do Setor ou do Administrador."
       />
 
       {modalAberto && podeGerenciar && (

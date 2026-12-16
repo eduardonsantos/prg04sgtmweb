@@ -579,7 +579,6 @@ export function GerenciarPagamentos() {
           ]}
         />
       }
-      aviso="O estorno reabre o boleto e registra motivo, responsável e data/hora. A ação exige Administrador, Gerente do Setor ou Fiscal."
     />
 
     {pagamentoEstorno && (

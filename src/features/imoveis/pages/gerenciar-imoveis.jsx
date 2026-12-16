@@ -358,7 +358,6 @@ export function GerenciarImoveis() {
             ]}
           />
         }
-        aviso="Quando o valor venal não é informado manualmente, o sistema usa areaTerreno × R$ 500,00 + areaConstruida × R$ 800,00."
       />
 
       {modalAberto && (

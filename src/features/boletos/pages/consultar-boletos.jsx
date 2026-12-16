@@ -596,7 +596,6 @@ export function ConsultarBoletos() {
             ]}
           />
         }
-        aviso="Código de barras com 44 dígitos. O atalho Em atraso mostra boletos vencidos e também pendentes com vencimento já passado."
       />
 
       {dadosDAM && (
