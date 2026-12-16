@@ -201,6 +201,12 @@
   font-size: var(--font-size-secundario);
 }
 
+/* Texto do modal de recuperação de senha */
+.login__aviso-senha,
+.modal__nota.login__aviso-senha {
+  font-size: var(--font-size-corpo);
+}
+
 @media (max-width: 900px) {
   .login {
     grid-template-columns: 1fr;

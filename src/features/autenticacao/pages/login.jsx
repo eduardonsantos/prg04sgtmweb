@@ -169,15 +169,14 @@ export function Login() {
         >
           <div className="alerta alerta--info">
             <Icone nome="escudo" tamanho={18} />
-            <span>
-              Por segurança cadastral, a redefinição de credenciais esquecidas é realizada
-              exclusivamente pelo Administrador do Setor (ADMIN).
+            <span className="login__aviso-senha">
+              Esqueceu a senha? Procure o Administrador do sistema na Secretaria da Fazenda.
+              Ele vai redefinir seu acesso com uma senha provisória.
             </span>
           </div>
 
-          <p className="modal__nota">
-            Após o acesso, cada servidor pode alterar a própria senha a qualquer momento no menu
-            superior, no botão <strong>Alterar senha</strong>.
+          <p className="modal__nota login__aviso-senha">
+            Depois de entrar, troque-a no botão <strong>Alterar senha</strong>, no topo da tela.
           </p>
 
           <div className="formulario__acoes">
