@@ -131,8 +131,8 @@
 
 .card-fiscal__acoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
   padding: 0.5rem 0.7rem 0.65rem;
   border-top: 1px solid var(--border-subtle);
   background: #FCFDFE;
