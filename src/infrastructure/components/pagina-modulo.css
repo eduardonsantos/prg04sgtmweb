@@ -229,6 +229,7 @@
 
 .modulo__acoes-coluna {
   width: 1%;
+  min-width: 174px;
   text-align: right !important;
   white-space: nowrap;
 }
