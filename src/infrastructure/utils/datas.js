@@ -1,5 +1,37 @@
+/**
+ * Converte Date, "AAAA-MM-DD" ou data/hora ISO em uma Date local à meia-noite.
+ * Datas só com dia ("AAAA-MM-DD") são lidas como locais, sem deslocar pelo fuso.
+ * Retorna null para valores vazios ou inválidos.
+ */
+export function paraDataLocal(valor) {
+  if (valor instanceof Date) {
+    if (Number.isNaN(valor.getTime())) return null
+    return new Date(valor.getFullYear(), valor.getMonth(), valor.getDate())
+  }
+
+  if (typeof valor !== 'string' && typeof valor !== 'number') return null
+
+  const texto = String(valor).trim()
+  if (!texto) return null
+
+  const somenteData = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (somenteData) {
+    const data = new Date(
+      Number(somenteData[1]),
+      Number(somenteData[2]) - 1,
+      Number(somenteData[3]),
+    )
+    return Number.isNaN(data.getTime()) ? null : data
+  }
+
+  const data = new Date(valor)
+  if (Number.isNaN(data.getTime())) return null
+  return new Date(data.getFullYear(), data.getMonth(), data.getDate())
+}
+
 export function dataParaIso(data = new Date()) {
-  const referencia = data instanceof Date ? data : new Date(data)
+  const referencia = paraDataLocal(data)
+  if (!referencia) return ''
   const ano = referencia.getFullYear()
   const mes = String(referencia.getMonth() + 1).padStart(2, '0')
   const dia = String(referencia.getDate()).padStart(2, '0')
@@ -12,13 +44,10 @@ export function hojeIso() {
 
 /** Dias corridos de atraso a partir da data de vencimento (0 se ainda não venceu). */
 export function diasDeAtraso(dataVencimento, referencia = new Date()) {
-  if (!dataVencimento) return 0
-  const texto = String(dataVencimento).slice(0, 10)
-  const partes = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (!partes) return 0
+  const vencimento = paraDataLocal(dataVencimento)
+  const hoje = paraDataLocal(referencia)
+  if (!vencimento || !hoje) return 0
 
-  const vencimento = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]))
-  const hoje = new Date(referencia.getFullYear(), referencia.getMonth(), referencia.getDate())
   const diferenca = Math.floor((hoje.getTime() - vencimento.getTime()) / 86400000)
   return diferenca > 0 ? diferenca : 0
 }

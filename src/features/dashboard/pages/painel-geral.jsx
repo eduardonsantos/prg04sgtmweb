@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { BotaoAjuda } from '../../../infrastructure/components/ajuda-tela.jsx'
+import { LimiteDeErro } from '../../../infrastructure/components/error-boundary.jsx'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
 import { boletoAtivo, boletoEmAtraso } from '../../../infrastructure/utils/boleto.js'
 import { hojeIso } from '../../../infrastructure/utils/datas.js'
@@ -560,56 +561,58 @@ export function PainelGeral() {
             <span>Valores originais, sem multa e juros</span>
           </div>
 
-          <div className="painel-geral__graficos">
-            <GraficoBarras
-              titulo="Arrecadação por mês"
-              descricao={`Pagamentos confirmados em ${EXERCICIO_ATUAL}.`}
-              itens={
-                totalArrecadadoAno > 0
-                  ? arrecadacaoPorMes.map((mes) => ({
-                      rotulo: mes.rotulo,
-                      valor: mes.valor,
-                      nota: `${mes.quantidade} pagamento(s)`,
-                    }))
-                  : []
-              }
-              carregando={dadosFinanceiros.carregando}
-              mensagemVazia={`Nenhum pagamento confirmado em ${EXERCICIO_ATUAL}. Registre pagamentos na tela de Boletos para acompanhar a arrecadação.`}
-              aoVerDetalhes={abrirDetalhesArrecadacao}
-              larguraTotal
-            />
+          <LimiteDeErro titulo="Gráficos indisponíveis">
+            <div className="painel-geral__graficos">
+              <GraficoBarras
+                titulo="Arrecadação por mês"
+                descricao={`Pagamentos confirmados em ${EXERCICIO_ATUAL}.`}
+                itens={
+                  totalArrecadadoAno > 0
+                    ? arrecadacaoPorMes.map((mes) => ({
+                        rotulo: mes.rotulo,
+                        valor: mes.valor,
+                        nota: `${mes.quantidade} pagamento(s)`,
+                      }))
+                    : []
+                }
+                carregando={dadosFinanceiros.carregando}
+                mensagemVazia={`Nenhum pagamento confirmado em ${EXERCICIO_ATUAL}. Registre pagamentos na tela de Boletos para acompanhar a arrecadação.`}
+                aoVerDetalhes={abrirDetalhesArrecadacao}
+                larguraTotal
+              />
 
-            <GraficoBarras
-              titulo="Situação dos boletos"
-              descricao="Pago, a vencer e em atraso."
-              itens={
-                boletosValidos.length > 0
-                  ? distribuicaoStatus.map((grupo) => ({
-                      rotulo: grupo.rotulo,
-                      valor: grupo.valor,
-                      cor: grupo.cor,
-                      nota: `${grupo.quantidade} boleto(s)`,
-                    }))
-                  : []
-              }
-              carregando={dadosFinanceiros.carregando}
-              mensagemVazia="Nenhum boleto emitido. Emita boletos a partir dos lançamentos para ver a situação."
-              aoVerDetalhes={abrirDetalhesStatus}
-            />
+              <GraficoBarras
+                titulo="Situação dos boletos"
+                descricao="Pago, a vencer e em atraso."
+                itens={
+                  boletosValidos.length > 0
+                    ? distribuicaoStatus.map((grupo) => ({
+                        rotulo: grupo.rotulo,
+                        valor: grupo.valor,
+                        cor: grupo.cor,
+                        nota: `${grupo.quantidade} boleto(s)`,
+                      }))
+                    : []
+                }
+                carregando={dadosFinanceiros.carregando}
+                mensagemVazia="Nenhum boleto emitido. Emita boletos a partir dos lançamentos para ver a situação."
+                aoVerDetalhes={abrirDetalhesStatus}
+              />
 
-            <GraficoBarras
-              titulo="Valor lançado por imposto"
-              descricao={`Lançamentos do exercício ${EXERCICIO_ATUAL}.`}
-              itens={porImposto.map((imposto) => ({
-                rotulo: imposto.rotulo,
-                valor: imposto.valor,
-                nota: `${imposto.quantidade} lançamento(s)`,
-              }))}
-              carregando={dadosFinanceiros.carregando}
-              mensagemVazia={`Nenhum lançamento no exercício ${EXERCICIO_ATUAL}. Crie lançamentos para ver a distribuição por imposto.`}
-              aoVerDetalhes={abrirDetalhesImposto}
-            />
-          </div>
+              <GraficoBarras
+                titulo="Valor lançado por imposto"
+                descricao={`Lançamentos do exercício ${EXERCICIO_ATUAL}.`}
+                itens={porImposto.map((imposto) => ({
+                  rotulo: imposto.rotulo,
+                  valor: imposto.valor,
+                  nota: `${imposto.quantidade} lançamento(s)`,
+                }))}
+                carregando={dadosFinanceiros.carregando}
+                mensagemVazia={`Nenhum lançamento no exercício ${EXERCICIO_ATUAL}. Crie lançamentos para ver a distribuição por imposto.`}
+                aoVerDetalhes={abrirDetalhesImposto}
+              />
+            </div>
+          </LimiteDeErro>
         </section>
       )}
 
@@ -660,22 +663,26 @@ export function PainelGeral() {
       </div>
 
       {detalheGrafico && (
-        <ModalDetalhesGrafico
-          {...detalheGrafico}
-          aoFechar={() => setDetalheGrafico(null)}
-        />
+        <LimiteDeErro titulo="Detalhes indisponíveis">
+          <ModalDetalhesGrafico
+            {...detalheGrafico}
+            aoFechar={() => setDetalheGrafico(null)}
+          />
+        </LimiteDeErro>
       )}
 
       {relatorioAberto && (
-        <ModalRelatorio
-          ano={EXERCICIO_ATUAL}
-          mesAtual={MES_ATUAL}
-          pagamentos={dadosFinanceiros.pagamentos}
-          emAtraso={emAtraso}
-          lancamentos={dadosFinanceiros.lancamentos}
-          contribuintes={contribuintes}
-          aoFechar={() => setRelatorioAberto(false)}
-        />
+        <LimiteDeErro titulo="Relatório indisponível">
+          <ModalRelatorio
+            ano={EXERCICIO_ATUAL}
+            mesAtual={MES_ATUAL}
+            pagamentos={dadosFinanceiros.pagamentos}
+            emAtraso={emAtraso}
+            lancamentos={dadosFinanceiros.lancamentos}
+            contribuintes={contribuintes}
+            aoFechar={() => setRelatorioAberto(false)}
+          />
+        </LimiteDeErro>
       )}
     </div>
   )

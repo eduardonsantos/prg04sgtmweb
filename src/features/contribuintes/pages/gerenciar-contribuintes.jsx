@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { descreverTotalRegistros } from '../../../infrastructure/api/resposta-api.js'
 import { useAutenticacao } from '../../../infrastructure/auth/use-autenticacao.js'
 import { Icone } from '../../../infrastructure/components/icone.jsx'
+import { LimiteDeErro } from '../../../infrastructure/components/error-boundary.jsx'
 import { PaginaModulo } from '../../../infrastructure/components/pagina-modulo.jsx'
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { TabelaFiscal } from '../../../infrastructure/components/tabela-fiscal.jsx'
@@ -304,10 +305,12 @@ export function GerenciarContribuintes() {
       )}
 
       {contribuinteExtrato && (
-        <ModalExtratoContribuinte
-          contribuinte={contribuinteExtrato}
-          aoFechar={() => setContribuinteExtrato(null)}
-        />
+        <LimiteDeErro titulo="Extrato indisponível">
+          <ModalExtratoContribuinte
+            contribuinte={contribuinteExtrato}
+            aoFechar={() => setContribuinteExtrato(null)}
+          />
+        </LimiteDeErro>
       )}
 
       {elementoConfirmacao}

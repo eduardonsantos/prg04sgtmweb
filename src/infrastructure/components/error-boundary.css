@@ -1,0 +1,33 @@
+.limite-erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--text-primary);
+}
+
+.limite-erro__icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  color: var(--color-danger);
+}
+
+.limite-erro strong {
+  display: block;
+  font-size: var(--font-size-corpo);
+}
+
+.limite-erro p {
+  margin-top: 0.15rem;
+  color: var(--text-secondary);
+  font-size: var(--font-size-secundario);
+  line-height: 1.5;
+}
