@@ -414,23 +414,24 @@ export function GerenciarPagamentos() {
             <Icone nome="documento" tamanho={15} />
             Exportar CSV
           </button>
-          <button type="button" className="botao botao--primario" onClick={recarregar}>
-            <Icone nome="filtro" tamanho={15} />
-            Filtrar
-          </button>
-          <button
-            type="button"
-            className="botao botao--secundario"
-            onClick={() => {
-              setBuscaInscricao('')
-              setOperadorFiltro('')
-              setBuscaBoleto('')
-              setStatusFiltro('TODOS')
-            }}
-          >
-            <Icone nome="fechar" tamanho={15} />
-            Limpar
-          </button>
+          {(buscaInscricao ||
+            operadorFiltro ||
+            buscaBoleto ||
+            statusFiltro !== 'TODOS') && (
+            <button
+              type="button"
+              className="botao botao--secundario"
+              onClick={() => {
+                setBuscaInscricao('')
+                setOperadorFiltro('')
+                setBuscaBoleto('')
+                setStatusFiltro('TODOS')
+              }}
+            >
+              <Icone nome="fechar" tamanho={15} />
+              Limpar
+            </button>
+          )}
         </>
       }
       alerta={

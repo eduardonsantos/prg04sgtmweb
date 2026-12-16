@@ -298,18 +298,16 @@ export function GerenciarLancamentos() {
                 ))}
               </select>
             </label>
-            <button type="button" className="botao botao--primario" onClick={recarregar}>
-              <Icone nome="filtro" tamanho={15} />
-              Filtrar
-            </button>
-            <button type="button" className="botao botao--secundario" onClick={limparFiltros}>
-              <Icone nome="fechar" tamanho={15} />
-              Limpar
-            </button>
-            <button type="button" className="botao botao--secundario" onClick={limparFiltros}>
-              <Icone nome="fechar" tamanho={15} />
-              Limpar
-            </button>
+            {(busca || exercicioFiltro !== 'TODOS' || tributoFiltro !== 'TODOS') && (
+              <button
+                type="button"
+                className="botao botao--secundario"
+                onClick={limparFiltros}
+              >
+                <Icone nome="fechar" tamanho={15} />
+                Limpar
+              </button>
+            )}
           </>
         }
         alerta={

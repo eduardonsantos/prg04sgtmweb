@@ -26,7 +26,6 @@ export function PaginaModulo({
   ferramentas,
   conteudo,
   trilha,
-  aoFiltrar,
   children,
 }) {
   const [busca, setBusca] = useState('')
@@ -162,19 +161,16 @@ export function PaginaModulo({
               </label>
             ))}
 
-            <button type="button" className="botao botao--primario" onClick={aoFiltrar}>
-              <Icone nome="filtro" tamanho={15} />
-              Filtrar
-            </button>
-            <button
-              type="button"
-              className="botao botao--secundario"
-              onClick={limparFiltros}
-              disabled={!temFiltrosAtivos}
-            >
-              <Icone nome="fechar" tamanho={15} />
-              Limpar
-            </button>
+            {temFiltrosAtivos && (
+              <button
+                type="button"
+                className="botao botao--secundario"
+                onClick={limparFiltros}
+              >
+                <Icone nome="fechar" tamanho={15} />
+                Limpar
+              </button>
+            )}
 
             <span className="modulo__contagem">
               <strong>{linhasFiltradas.length}</strong> registro(s)

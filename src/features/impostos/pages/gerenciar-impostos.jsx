@@ -170,21 +170,19 @@ export function GerenciarImpostos() {
                 ))}
               </select>
             </label>
-            <button type="button" className="botao botao--primario" onClick={recarregar}>
-              <Icone nome="filtro" tamanho={15} />
-              Filtrar
-            </button>
-            <button
-              type="button"
-              className="botao botao--secundario"
-              onClick={() => {
-                setBusca('')
-                setExercicioFiltro('TODOS')
-              }}
-            >
-              <Icone nome="fechar" tamanho={15} />
-              Limpar
-            </button>
+            {(busca || exercicioFiltro !== 'TODOS') && (
+              <button
+                type="button"
+                className="botao botao--secundario"
+                onClick={() => {
+                  setBusca('')
+                  setExercicioFiltro('TODOS')
+                }}
+              >
+                <Icone nome="fechar" tamanho={15} />
+                Limpar
+              </button>
+            )}
           </>
         }
         alerta={

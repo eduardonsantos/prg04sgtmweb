@@ -255,21 +255,19 @@ export function GerenciarImoveis() {
                 <option value="INATIVO">Inativo</option>
               </select>
             </label>
-            <button type="button" className="botao botao--primario" onClick={recarregar}>
-              <Icone nome="filtro" tamanho={15} />
-              Filtrar
-            </button>
-            <button
-              type="button"
-              className="botao botao--secundario"
-              onClick={() => {
-                setBusca('')
-                setSituacaoFiltro('TODOS')
-              }}
-            >
-              <Icone nome="fechar" tamanho={15} />
-              Limpar
-            </button>
+            {(busca || situacaoFiltro !== 'TODOS') && (
+              <button
+                type="button"
+                className="botao botao--secundario"
+                onClick={() => {
+                  setBusca('')
+                  setSituacaoFiltro('TODOS')
+                }}
+              >
+                <Icone nome="fechar" tamanho={15} />
+                Limpar
+              </button>
+            )}
           </>
         }
         alerta={

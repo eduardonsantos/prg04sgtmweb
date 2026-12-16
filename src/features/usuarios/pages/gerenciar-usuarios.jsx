@@ -162,18 +162,16 @@ export function GerenciarUsuarios() {
             <span className="modulo__contagem">
               <strong>{usuariosFiltrados.length}</strong> usuário(s) ativo(s)
             </span>
-            <button type="button" className="botao botao--primario" onClick={recarregar}>
-              <Icone nome="filtro" tamanho={15} />
-              Filtrar
-            </button>
-            <button
-              type="button"
-              className="botao botao--secundario"
-              onClick={() => setBusca('')}
-            >
-              <Icone nome="fechar" tamanho={15} />
-              Limpar
-            </button>
+            {busca && (
+              <button
+                type="button"
+                className="botao botao--secundario"
+                onClick={() => setBusca('')}
+              >
+                <Icone nome="fechar" tamanho={15} />
+                Limpar
+              </button>
+            )}
           </>
         }
         alerta={alerta}
