@@ -15,8 +15,34 @@ import { listarBoletosPorLancamento } from '../../boletos/services/boleto-servic
 import { obterValorAtualizadoEmCache } from '../../boletos/services/valor-atualizado-cache.js'
 import { listarLancamentosPorImovel } from '../../lancamentos/services/lancamento-service.js'
 import { listarPagamentos } from '../../pagamentos/services/pagamento-service.js'
-import { listarImoveisPorContribuinte } from '../../imoveis/services/imovel-service.js'
+import { listarImoveisPorContribuinte, listarImoveis } from '../../imoveis/services/imovel-service.js'
 import '../styles/extrato-contribuinte.css'
+
+function bairroDoImovel(imovel) {
+  return imovel?.bairro || imovel?.endereco?.bairro || ''
+}
+
+function situacaoDoImovel(imovel) {
+  const situacao = imovel?.situacao
+  if (typeof situacao === 'string' && situacao.trim()) return situacao.trim()
+  if (imovel?.ativo === true) return 'Ativo'
+  if (imovel?.ativo === false) return 'Inativo'
+  return ''
+}
+
+/** Preenche campos ausentes do imóvel vinculado com os dados completos do cadastro. */
+function combinarImovel(vinculado, completo) {
+  const resultado = { ...(completo || {}), ...(vinculado || {}) }
+  if (!bairroDoImovel(vinculado) && completo) {
+    resultado.bairro = completo.bairro
+    resultado.endereco = vinculado?.endereco || completo.endereco
+  }
+  if (situacaoDoImovel(vinculado) === '' && completo) {
+    resultado.ativo = completo.ativo
+    resultado.situacao = completo.situacao
+  }
+  return resultado
+}
 
 function LinhaTabela({ linha }) {
   return (
@@ -86,12 +112,12 @@ function DocumentoExtrato({
         <div>
           <span>Total em aberto</span>
           <strong>{formatarMoeda(totalEmAberto)}</strong>
-          <small>{emAberto.length} boleto(s)</small>
-        </div>
-        <div>
-          <span>Em atraso</span>
-          <strong>{formatarMoeda(totalEmAtraso)}</strong>
-          <small>{emAtraso.length} boleto(s)</small>
+          <small>
+            {emAberto.length} boleto(s)
+            {emAtraso.length > 0
+              ? ` · ${emAtraso.length} em atraso (${formatarMoeda(totalEmAtraso)})`
+              : ''}
+          </small>
         </div>
         <div className="extrato__totais-devido">
           <span>Total devido</span>
@@ -140,15 +166,21 @@ function DocumentoExtrato({
           <p className="extrato__vazio">Nenhum imóvel vinculado.</p>
         ) : (
           <ul className="extrato__imoveis">
-            {imoveis.map((imovel) => (
-              <li key={imovel.id}>
-                <strong>{imovel.inscricaoImobiliaria}</strong>
-                <span>
-                  {imovel.bairro || 'Bairro não informado'} ·{' '}
-                  {imovel.situacao || 'Situação não informada'}
-                </span>
-              </li>
-            ))}
+            {imoveis.map((imovel) => {
+              const bairro = bairroDoImovel(imovel)
+              const situacao = situacaoDoImovel(imovel)
+              const inscricao = imovel.inscricaoImobiliaria || 'Sem inscrição'
+
+              return (
+                <li key={imovel.id}>
+                  <strong>
+                    {inscricao}
+                    {bairro ? ` — ${bairro}` : ''}
+                  </strong>
+                  {situacao && <span>{situacao}</span>}
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>
@@ -182,11 +214,30 @@ export function ModalExtratoContribuinte({ contribuinte, aoFechar }) {
 
     async function carregar() {
       try {
-        const listaImoveis = await listarImoveisPorContribuinte(contribuinte.id)
-        const listaPagamentos = await listarPagamentos()
+        const [listaImoveis, listaCompleta, listaPagamentos] = await Promise.all([
+          listarImoveisPorContribuinte(contribuinte.id),
+          listarImoveis().catch(() => []),
+          listarPagamentos(),
+        ])
+
+        const completos = Array.isArray(listaCompleta) ? listaCompleta : []
+        const porId = new Map(completos.map((imovel) => [String(imovel.id), imovel]))
+        const porInscricao = new Map(
+          completos
+            .filter((imovel) => imovel.inscricaoImobiliaria)
+            .map((imovel) => [String(imovel.inscricaoImobiliaria), imovel]),
+        )
+        const imoveisVinculados = (Array.isArray(listaImoveis) ? listaImoveis : []).map(
+          (vinculado) => {
+            const completo =
+              porId.get(String(vinculado.id)) ||
+              porInscricao.get(String(vinculado.inscricaoImobiliaria))
+            return combinarImovel(vinculado, completo)
+          },
+        )
 
         const listasLancamentos = await Promise.all(
-          (listaImoveis || []).map((imovel) =>
+          imoveisVinculados.map((imovel) =>
             listarLancamentosPorImovel(imovel.id).catch(() => []),
           ),
         )
@@ -197,7 +248,7 @@ export function ModalExtratoContribuinte({ contribuinte, aoFechar }) {
         )
 
         if (!ativo) return
-        setImoveis(Array.isArray(listaImoveis) ? listaImoveis : [])
+        setImoveis(imoveisVinculados)
         setLancamentos(listasLancamentos.flat())
         setBoletos(listasBoletos.flat())
         setPagamentos(Array.isArray(listaPagamentos) ? listaPagamentos : [])
@@ -323,6 +374,7 @@ export function ModalExtratoContribuinte({ contribuinte, aoFechar }) {
         sobretitulo={contribuinte.nome}
         aoFechar={aoFechar}
         largura="ampla"
+        className="modal__caixa--extrato"
       >
         {erro && (
           <div className="alerta alerta--erro" role="alert">
