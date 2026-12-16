@@ -9,13 +9,13 @@
 
 .modal-confirmacao__mensagem {
   color: #0F172A;
-  font-size: 16px;
+  font-size: var(--font-size-corpo);
   font-weight: 500;
   line-height: 1.5;
 }
 
 .modal-confirmacao__detalhe {
   color: #475569;
-  font-size: 14px;
+  font-size: var(--font-size-secundario);
   line-height: 1.5;
 }

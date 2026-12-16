@@ -44,7 +44,7 @@
   display: block;
   margin-top: 0.2rem;
   color: #CBD5E1;
-  font-size: 0.86rem;
+  font-size: var(--font-size-secundario);
   letter-spacing: 0.02em;
 }
 
@@ -55,7 +55,7 @@
 .login__sobretitulo {
   margin-bottom: 0.85rem;
   color: var(--color-gold);
-  font-size: 0.72rem;
+  font-size: var(--font-size-selo);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -96,7 +96,7 @@
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.06);
   color: #E2E8F0;
-  font-size: 0.82rem;
+  font-size: var(--font-size-secundario);
 }
 
 .login__rodape {
@@ -105,7 +105,7 @@
   bottom: clamp(1rem, 2.5vw, 1.75rem);
   left: 0;
   color: #94A3B8;
-  font-size: 0.76rem;
+  font-size: var(--font-size-secundario);
   text-align: center;
 }
 
@@ -128,12 +128,12 @@
 
 .login__cartao .campo {
   min-height: 44px;
-  font-size: 15px;
+  font-size: var(--font-size-corpo);
 }
 
 .login__cartao .rotulo {
   color: #334155;
-  font-size: 15px;
+  font-size: var(--font-size-secundario);
 }
 
 .login__cabecalho h2 {
@@ -144,7 +144,7 @@
 .login__cabecalho p {
   margin-top: 0.35rem;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--font-size-secundario);
   line-height: 1.5;
 }
 
@@ -187,7 +187,7 @@
 .login__esqueci {
   justify-self: center;
   padding: 0.2rem 0.5rem;
-  font-size: 0.78rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
 }
 
@@ -198,7 +198,7 @@
   gap: 0.3rem;
   margin-top: 1.1rem;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: var(--font-size-secundario);
 }
 
 @media (max-width: 900px) {

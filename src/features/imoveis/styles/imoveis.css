@@ -10,7 +10,7 @@
 
 .imovel-info span {
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--font-size-secundario);
 }
 
 .imovel-valor {
@@ -33,7 +33,7 @@
   align-items: flex-start;
   gap: 0.5rem;
   color: #92400E;
-  font-size: 0.8rem;
+  font-size: var(--font-size-secundario);
 }
 
 .confirmacao-debitos input {
@@ -45,7 +45,7 @@
   border: 1px solid #FDE68A;
   border-radius: var(--radius-sm);
   background: #FFFFFF;
-  font-size: 0.7rem;
+  font-size: var(--font-size-secundario);
 }
 
 .previa-valor {
@@ -66,7 +66,7 @@
 
 .previa-valor__rotulo {
   color: var(--color-primary-dark);
-  font-size: 0.72rem;
+  font-size: var(--font-size-selo);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -80,12 +80,12 @@
 
 .previa-valor p {
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--font-size-secundario);
 }
 
 .previa-valor__manual {
   color: var(--color-accent-gold);
-  font-size: 0.75rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
 }
 

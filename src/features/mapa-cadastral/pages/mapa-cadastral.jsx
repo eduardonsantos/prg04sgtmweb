@@ -254,7 +254,7 @@ export function MapaCadastral() {
         acaoCabecalho={
           <button type="button" className="botao botao--secundario" onClick={recarregar}>
             <Icone nome="filtro" tamanho={15} />
-            Atualizar dados
+            Atualizar mapa
           </button>
         }
         alerta={
@@ -285,7 +285,7 @@ export function MapaCadastral() {
                     key={situacao.codigo}
                     type="button"
                     className={`legenda-situacao${ativo ? ' legenda-situacao--ativo' : ''}`}
-                    style={{ '--cor': situacao.cor }}
+                    style={{ '--cor': situacao.cor, '--cor-texto': situacao.corTexto }}
                     aria-pressed={ativo}
                     title={situacao.descricao}
                     onClick={() =>

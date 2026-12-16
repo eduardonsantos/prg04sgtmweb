@@ -40,10 +40,14 @@
   /* Tipografia */
   --font-sans: 'Rawline', 'Raleway', sans-serif;
   --font-display: 'Rawline', 'Raleway', sans-serif;
+  --font-size-corpo: 1rem; /* 16px */
+  --font-size-secundario: 0.875rem; /* 14px */
+  --font-size-selo: 0.8125rem; /* 13px */
 
   /* Dimensões */
   --header-height: 88px;
   --container-max: 1440px;
+  --alvo-toque: 40px;
 
   /* Espaçamento */
   --space-1: 0.25rem;

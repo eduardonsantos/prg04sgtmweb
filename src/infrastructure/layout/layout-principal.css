@@ -40,7 +40,7 @@
 
 .topbar-institucional__orgao {
   color: #FBBF24;
-  font-size: 0.7rem;
+  font-size: var(--font-size-secundario);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -61,7 +61,7 @@
 
 .topbar-institucional__secretaria {
   color: #E2E8F0;
-  font-size: clamp(0.75rem, 1vw, 0.875rem);
+  font-size: clamp(var(--font-size-secundario), 1vw, 1rem);
   line-height: 1.35;
 }
 
@@ -105,7 +105,7 @@
 }
 
 .usuario-institucional__dados strong {
-  font-size: 0.75rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
 }
 
@@ -117,7 +117,7 @@
   border-radius: 2px;
   background: rgba(147, 197, 253, 0.12);
   color: #BFDBFE;
-  font-size: 0.56rem;
+  font-size: var(--font-size-selo);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -128,7 +128,7 @@
   border-color: #CBD5E1;
   background: #FFFFFF;
   color: var(--color-navy);
-  font-size: 0.74rem;
+  font-size: var(--font-size-secundario);
 }
 
 .botao--claro:hover {
@@ -141,7 +141,7 @@
   border-color: rgba(255, 255, 255, 0.32);
   background: transparent;
   color: #E2E8F0;
-  font-size: 0.72rem;
+  font-size: var(--font-size-secundario);
 }
 
 .botao--claro-discreto:hover {
@@ -155,7 +155,7 @@
   border-color: rgba(255, 255, 255, 0.35);
   background: transparent;
   color: #FFFFFF;
-  font-size: 0.78rem;
+  font-size: var(--font-size-secundario);
 }
 
 .botao--menu:hover {
@@ -192,7 +192,7 @@
   padding: 0.75rem 1rem;
   border-bottom: 3px solid transparent;
   color: var(--text-secondary);
-  font-size: 15px;
+  font-size: var(--font-size-corpo);
   font-weight: 600;
   white-space: nowrap;
   transition: all var(--transition-fast);
@@ -273,13 +273,13 @@
 }
 
 .drawer-mobile__marca strong {
-  font-size: 0.86rem;
+  font-size: var(--font-size-secundario);
   letter-spacing: 0.12em;
 }
 
 .drawer-mobile__marca span {
   color: #CBD5E1;
-  font-size: 0.66rem;
+  font-size: var(--font-size-secundario);
 }
 
 .botao-icone--claro {
@@ -311,7 +311,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: var(--font-size-secundario);
   font-weight: 500;
   transition: all var(--transition-fast);
 }
@@ -370,7 +370,7 @@
   margin: 0 auto;
   padding: 0.75rem 1.5rem;
   color: var(--text-secondary);
-  font-size: 0.68rem;
+  font-size: var(--font-size-secundario);
 }
 
 .rodape-institucional__versao {
@@ -378,7 +378,7 @@
   border: 0;
   background: transparent;
   color: var(--color-primary);
-  font-size: 0.68rem;
+  font-size: var(--font-size-secundario);
   font-weight: 700;
 }
 
@@ -408,7 +408,7 @@
 
 .informacoes-sistema__identidade span {
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--font-size-secundario);
 }
 
 .lista-informacoes {
@@ -428,14 +428,14 @@
 
 .lista-informacoes dt {
   color: var(--text-secondary);
-  font-size: 0.73rem;
+  font-size: var(--font-size-secundario);
   font-weight: 600;
 }
 
 .lista-informacoes dd {
   margin: 0;
   color: var(--text-primary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-secundario);
   word-break: break-word;
 }
 
@@ -444,7 +444,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-neutral-soft);
-  font-size: 0.72rem;
+  font-size: var(--font-size-secundario);
 }
 
 @media (max-width: 1100px) {
@@ -487,7 +487,7 @@
   }
 
   .topbar-institucional__orgao {
-    font-size: 0.58rem;
+    font-size: var(--font-size-selo);
   }
 
   .topbar-institucional__titulo {
@@ -496,11 +496,11 @@
 
   .topbar-institucional__titulo span {
     display: block;
-    font-size: 0.7rem;
+    font-size: var(--font-size-secundario);
   }
 
   .topbar-institucional__secretaria {
-    font-size: 0.62rem;
+    font-size: var(--font-size-secundario);
   }
 
   .layout-principal__conteudo {

@@ -5,7 +5,7 @@
   padding: 0.18rem 0.45rem;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  font-size: 0.66rem;
+  font-size: var(--font-size-selo);
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -47,5 +47,5 @@
 
 .usuario-info span {
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--font-size-secundario);
 }
