@@ -6,7 +6,10 @@ import { useValidacaoFormulario } from '../../../infrastructure/hooks/use-valida
 import { Selo } from '../../../infrastructure/components/selo.jsx'
 import { formatarData, formatarMoeda } from '../../../infrastructure/utils/formatadores.js'
 import { hojeIso } from '../../../infrastructure/utils/datas.js'
-import { obterValorAtualizado } from '../services/boleto-service.js'
+import {
+  limparValorAtualizadoEmCache,
+  obterValorAtualizadoEmCache,
+} from '../services/valor-atualizado-cache.js'
 import { registrarPagamento } from '../../pagamentos/services/pagamento-service.js'
 
 const TONS_STATUS = { PAGO: 'pago', PENDENTE: 'pendente', VENCIDO: 'vencido' }
@@ -44,7 +47,7 @@ export function ModalPagamentoBoleto({
   useEffect(() => {
     let ativo = true
 
-    obterValorAtualizado(boleto.id)
+    obterValorAtualizadoEmCache(boleto.id)
       .then((dados) => {
         if (!ativo) return
         setValor(dados)
@@ -94,6 +97,7 @@ export function ModalPagamentoBoleto({
         meioPagamento,
         codigoAutenticacao: codigoAutenticacao.trim() || undefined,
       })
+      limparValorAtualizadoEmCache(boleto.id)
       aoPagar()
       aoFechar()
     } catch (error) {

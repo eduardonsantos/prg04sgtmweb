@@ -218,6 +218,14 @@ const CONTEUDO = {
       <path d="M12 14c4 0 7-3 7-7-4 0-7 3-7 7Z" />
     </>
   ),
+  imprimir: (
+    <>
+      <path d="M6 9V3h12v6" />
+      <rect x="4" y="9" width="16" height="8" rx="2" />
+      <path d="M7 17h10v4H7z" />
+      <path d="M17 12.5h.01" />
+    </>
+  ),
 }
 
 export function Icone({ nome, tamanho = 20, className = '' }) {

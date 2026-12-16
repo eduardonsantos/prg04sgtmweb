@@ -9,6 +9,10 @@ export async function listarContribuintes() {
   )
 }
 
+export function obterContribuinte(id) {
+  return clienteHttp.get(`${RECURSO}/${id}`)
+}
+
 export function criarContribuinte(dados) {
   return clienteHttp.post(`${RECURSO}/save`, dados)
 }
