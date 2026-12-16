@@ -254,6 +254,7 @@ export function GerenciarContribuintes() {
             tituloCard={(contribuinte) =>
               `#${contribuinte.id} · ${formatarCpfCnpj(contribuinte.cpfCnpj)}`
             }
+            classeAcoes="acoes-tabela--contribuintes"
             acoes={(contribuinte) => [
               {
                 rotulo: 'Extrato',

@@ -10,6 +10,7 @@ export function TabelaFiscal({
   colunas = [],
   linhas = [],
   acoes,
+  classeAcoes = '',
   tituloCard,
   carregando = false,
   mensagemVazia = 'Nenhum registro encontrado.',
@@ -99,7 +100,7 @@ export function TabelaFiscal({
                   </td>
                 ))}
                 <td className="modulo__acoes-coluna">
-                  <div className="acoes-tabela">
+                  <div className={`acoes-tabela ${classeAcoes}`.trim()}>
                     {obterAcoes(linha).map((acao, indice) =>
                       renderizarAcao(acao, indice),
                     )}

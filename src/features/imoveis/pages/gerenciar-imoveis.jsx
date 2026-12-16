@@ -325,6 +325,7 @@ export function GerenciarImoveis() {
             mensagemVazia="Nenhum imóvel encontrado."
             iconeVazio="imoveis"
             tituloCard={(imovel) => `#${imovel.id} · ${imovel.inscricaoImobiliaria}`}
+            classeAcoes="acoes-tabela--imoveis"
             acoes={(imovel) => [
               {
                 rotulo: 'Lançar tributo',
