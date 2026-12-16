@@ -233,6 +233,10 @@
   white-space: nowrap;
 }
 
+.modulo__tabela th.modulo__acoes-coluna {
+  text-align: center !important;
+}
+
 /* Estado vazio */
 .modulo__vazio {
   display: grid;
