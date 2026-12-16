@@ -12,6 +12,7 @@ import { normalizarTexto } from '../../../infrastructure/utils/texto.js'
 import { listarContribuintes } from '../../contribuintes/services/contribuinte-service.js'
 import { listarBoletos } from '../../boletos/services/boleto-service.js'
 import { listarLancamentos } from '../../lancamentos/services/lancamento-service.js'
+import { ModalCND } from '../components/modal-cnd.jsx'
 import { ModalImovel } from '../components/modal-imovel.jsx'
 import {
   atualizarImovel,
@@ -36,6 +37,7 @@ export function GerenciarImoveis() {
   const [situacaoFiltro, setSituacaoFiltro] = useState('TODOS')
   const [modalAberto, setModalAberto] = useState(false)
   const [imovelEmEdicao, setImovelEmEdicao] = useState(null)
+  const [imovelCND, setImovelCND] = useState(null)
   const [versao, setVersao] = useState(0)
 
   const podeInativar = sessao?.nivelAcesso !== 'ATENDENTE'
@@ -116,6 +118,37 @@ export function GerenciarImoveis() {
       )
     }
   }, [boletos, lancamentos])
+
+  const obterBoletosDoImovel = useMemo(() => {
+    const lancamentosPorImovel = new Map()
+    lancamentos.forEach((lancamento) => {
+      const lista = lancamentosPorImovel.get(String(lancamento.imovelId)) || []
+      lista.push(String(lancamento.id))
+      lancamentosPorImovel.set(String(lancamento.imovelId), lista)
+    })
+
+    return (imovel) => {
+      const idsLancamentos = new Set(lancamentosPorImovel.get(String(imovel?.id)) || [])
+      const inscricao = String(imovel?.inscricaoImobiliaria || '')
+
+      return boletos.filter((boleto) => {
+        if (boleto.ativo === false) return false
+        if (idsLancamentos.has(String(boleto.lancamentoId))) return true
+
+        const inscricaoBoleto = String(
+          boleto.inscricaoImobiliaria || boleto.imovelInscricao || '',
+        )
+        return Boolean(inscricao) && inscricaoBoleto === inscricao
+      })
+    }
+  }, [boletos, lancamentos])
+
+  const obterContribuinteDoImovel = useMemo(() => {
+    const contribuintePorId = new Map(
+      contribuintes.map((contribuinte) => [String(contribuinte.id), contribuinte]),
+    )
+    return (imovel) => contribuintePorId.get(String(imovel?.contribuinteId)) || null
+  }, [contribuintes])
 
   const imoveisFiltrados = useMemo(() => {
     const termo = normalizarTexto(busca.trim())
@@ -303,6 +336,12 @@ export function GerenciarImoveis() {
                   navegar('/lancamentos', { state: { imovelId: imovel.id } }),
               },
               {
+                rotulo: 'Emitir CND',
+                icone: 'documento',
+                titulo: 'Emitir Certidão Negativa de Débitos',
+                onClick: () => setImovelCND(imovel),
+              },
+              {
                 rotulo: 'Editar',
                 icone: 'lapis',
                 onClick: () => {
@@ -336,6 +375,15 @@ export function GerenciarImoveis() {
             setImovelEmEdicao(null)
           }}
           aoSalvar={salvarImovel}
+        />
+      )}
+
+      {imovelCND && (
+        <ModalCND
+          imovel={imovelCND}
+          boletos={obterBoletosDoImovel(imovelCND)}
+          contribuinte={obterContribuinteDoImovel(imovelCND)}
+          aoFechar={() => setImovelCND(null)}
         />
       )}
 
