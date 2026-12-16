@@ -414,26 +414,16 @@ svg {
 
 .acoes-tabela {
   display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
 }
 
-.acoes-tabela > * {
-  min-width: 0;
-}
-
-/* Três ou mais ações: grade de 2 colunas com larguras iguais */
-.acoes-tabela:has(> :nth-child(3)) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.acoes-tabela:has(> :nth-child(3)) .botao-tabela {
+.acoes-tabela .botao-tabela {
   width: 100%;
-  white-space: normal;
-  line-height: 1.2;
-  text-align: center;
+  min-height: var(--alvo-toque);
+  font-size: var(--font-size-secundario);
+  white-space: nowrap;
 }
 
 .codigo-barras {
